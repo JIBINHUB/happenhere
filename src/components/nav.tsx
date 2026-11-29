@@ -33,7 +33,7 @@ export function Logo({ className }: { className?: string }) {
   return (
     <Link href="/" className={clsx("flex items-center gap-2.5", className)} aria-label="Happen Here home">
       <LogoMark size={32} />
-      <span className="text-[18px] font-bold tracking-[-0.045em]">
+      <span className="font-display text-[19px] font-bold tracking-[-0.04em]">
         happen<span className="font-light text-fg-2">here</span>
       </span>
     </Link>

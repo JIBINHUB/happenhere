@@ -32,7 +32,7 @@
   --color-seat-sold: rgb(20 17 17 / 0.08);
 
   --font-sans: var(--font-urbanist), system-ui, sans-serif;
-  --font-display: var(--font-urbanist), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
   --font-mono: var(--font-urbanist), system-ui, sans-serif;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -41,8 +41,11 @@
 :root { color-scheme: light; }
 html { background: var(--color-ink); }
 
+/* Headings: Bricolage Grotesque — clean but with a playful, party edge */
+h1, h2, h3 { font-family: var(--font-display); font-optical-sizing: auto; }
+
 body {
-  background: var(--color-ink);
+  background: transparent; /* lets the fixed .ambient red/white blend show through */
   color: var(--color-fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -55,20 +58,20 @@ body {
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  /* Same red in all four corners, melting into a white centre */
   background:
-    radial-gradient(38vw 36vh at 96% 0%, rgb(229 53 43 / 0.55), transparent 72%),
-    radial-gradient(34vw 32vh at 74% 14%, rgb(244 150 138 / 0.55), transparent 72%),
-    radial-gradient(40vw 40vh at -4% 48%, rgb(229 53 43 / 0.32), transparent 72%),
-    radial-gradient(36vw 34vh at 22% 70%, rgb(248 196 188 / 0.55), transparent 72%),
-    radial-gradient(50vw 40vh at 100% 100%, rgb(229 53 43 / 0.30), transparent 72%),
-    linear-gradient(180deg, #faf7f6, #f3eeed);
-  filter: blur(0.5px) saturate(115%);
+    radial-gradient(ellipse 62% 58% at 50% 50%, #fffdfc 0%, rgb(255 253 252 / 0.92) 38%, rgb(255 253 252 / 0) 100%),
+    radial-gradient(circle at 0% 0%, rgb(229 53 43 / 0.62), rgb(229 53 43 / 0) 46%),
+    radial-gradient(circle at 100% 0%, rgb(229 53 43 / 0.62), rgb(229 53 43 / 0) 46%),
+    radial-gradient(circle at 0% 100%, rgb(229 53 43 / 0.62), rgb(229 53 43 / 0) 46%),
+    radial-gradient(circle at 100% 100%, rgb(229 53 43 / 0.62), rgb(229 53 43 / 0) 46%),
+    #fbefed;
 }
 
 @layer components {
   .font-display { font-family: var(--font-display); letter-spacing: -0.03em; font-weight: 700; }
   /* Mixed-weight headline accent: light grey words next to bold black ones */
-  .accent { font-weight: 300; color: var(--accent-c, var(--color-fg-3)); letter-spacing: -0.03em; }
+  .accent { font-weight: 300; font-family: var(--font-display); color: var(--accent-c, var(--color-fg-3)); letter-spacing: -0.03em; }
   /* Inside photo/red areas the text tokens flip to white */
   .on-photo {
     --accent-c: rgb(255 255 255 / 0.75);

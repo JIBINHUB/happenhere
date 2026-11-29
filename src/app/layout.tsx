@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Urbanist } from "next/font/google";
+import { Bricolage_Grotesque, Urbanist } from "next/font/google";
 import "./globals.css";
 import { Nav, BottomNav } from "@/components/nav";
 import { Footer } from "@/components/footer";
 import { BookingProvider } from "@/lib/booking";
 
 const urbanist = Urbanist({ subsets: ["latin"], weight: ["300", "400", "500", "600", "700", "800"], variable: "--font-urbanist", display: "swap" });
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], weight: ["300", "400", "500", "600", "700", "800"], variable: "--font-bricolage", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "Happen Here — Don't just discover events. Make them happen.", template: "%s · Happen Here" },
@@ -17,7 +18,7 @@ export const viewport: Viewport = { themeColor: "#f4f1f0", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB" className={urbanist.variable}>
+    <html lang="en-GB" className={`${urbanist.variable} ${bricolage.variable}`}>
       <body className="min-h-dvh">
         <div className="ambient" aria-hidden />
         <BookingProvider>
