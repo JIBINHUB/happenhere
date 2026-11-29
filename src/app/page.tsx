@@ -6,6 +6,7 @@ import { IArrowRight, IParty, IPlus } from "@/components/icons";
 import { LocationPill } from "@/components/location-pill";
 import { Reveal } from "@/components/reveal";
 import { HomeFeed } from "./home-feed";
+import { StoriesRow } from "@/components/stories";
 
 const PILLARS = [
   { href: "/discover", tag: "Discover", title: ["Find it", "tonight."], body: "Gigs, comedy, club nights and community events across the UK.", photo: PHOTOS.crowdLights, cta: "Explore events" },
@@ -19,8 +20,13 @@ export default function Home() {
   const req = REQUESTS[0];
   return (
     <div className="mx-auto max-w-[1240px] px-5 md:px-8">
+      {/* STORIES — ongoing events */}
+      <div className="pt-2">
+        <StoriesRow />
+      </div>
+
       {/* HERO */}
-      <section className="grid gap-7 pt-4 md:pt-8 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-14">
+      <section className="grid gap-7 pt-8 md:pt-10 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-14">
         <Reveal>
           <p className="text-[13px] text-fg-2">Your nights out, effortlessly.</p>
           <h1 className="mt-3 text-[36px] font-semibold leading-[1.06] tracking-[-0.04em] sm:text-[50px] lg:text-[62px]">
