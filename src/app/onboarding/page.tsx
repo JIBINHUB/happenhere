@@ -41,7 +41,7 @@ export default function Onboarding() {
       <div className="relative z-10 mt-auto px-6 pb-10">
         <AnimatePresence mode="wait">
           <motion.div key={i} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>
-            <h1 className="font-display text-[40px] leading-[1.02]">
+            <h1 className="font-display text-[30px] leading-[1.02]">
               <span aria-hidden>{s.emoji} </span>
               {s.title[0]}
               <br />

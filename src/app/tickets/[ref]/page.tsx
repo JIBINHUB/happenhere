@@ -55,7 +55,7 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
         <div className="mt-7 flex items-end justify-between gap-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/75">Confirmed · Order #{t.ref}</p>
-            <p className="mt-2 text-[42px] font-semibold leading-[0.98] tracking-[-0.045em]">
+            <p className="font-display mt-2 text-[24px] font-bold leading-[1.02] tracking-[-0.03em]">
               You&apos;re in,
               <br />
               <span className="accent !text-white text-[1.12em]">{name ? `${name.split(" ")[0]}.` : "see you there."}</span>

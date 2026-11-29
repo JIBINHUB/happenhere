@@ -13,7 +13,7 @@ export default function Organise() {
       <section className="grid gap-10 md:grid-cols-[1.1fr_1fr] md:items-end">
         <div>
           <p className="label mb-3">Organise &amp; sell tickets</p>
-          <h1 className="font-display text-[44px] leading-[0.98] md:text-[80px]">
+          <h1 className="font-display text-[33px] leading-[1.06] md:text-[59px]">
             Keep what you sell. <span className="accent text-[1.1em]">0% platform fee.</span>
           </h1>
         </div>
@@ -44,7 +44,7 @@ export default function Organise() {
               <p className="max-w-[50%] text-[22px] font-medium leading-[1.12] tracking-[-0.02em]">
                 <span className="num">£8,412</span> sold. <span className="num">112</span> seats to go.
               </p>
-              <p className="font-display text-[56px] leading-none md:text-[72px]"><span className="accent text-[1.15em] !text-fg">Sales</span></p>
+              <p className="font-display text-[41px] leading-[1.05] md:text-[53px]"><span className="accent text-[1.15em] !text-fg">Sales</span></p>
             </div>
             <div className="mt-6 max-w-[560px]"><GlowLine points={[4, 9, 7, 14, 18, 16, 26, 31, 29, 40]} dashed={[3, 6, 8, 10, 13, 15, 18, 21, 23, 26]} label="Fri · £1,240" /></div>
           </div>
@@ -138,7 +138,7 @@ export default function Organise() {
         </div>
         <div>
           <p className="label mb-3">For organisers</p>
-          <h2 className="font-display text-[36px] leading-[1] md:text-[52px]">Book acts people already asked for.</h2>
+          <h2 className="font-display text-[27px] leading-[1] md:text-[38px]">Book acts people already asked for.</h2>
           <p className="mt-4 max-w-md text-fg-2">See aggregated, anonymous demand by city, date and budget. Send a proposal with your venue, price and minimum sales — the community compares and votes.</p>
           <div className="mt-6"><Pill href="/make-it-happen" variant="flame">Browse requests</Pill></div>
         </div>

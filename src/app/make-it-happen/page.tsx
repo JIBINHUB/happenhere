@@ -14,7 +14,7 @@ export default function MakeItHappen() {
       <div className="grid gap-10 md:grid-cols-[1.2fr_1fr] md:items-end">
         <div>
           <p className="label mb-3">Make events happen</p>
-          <h1 className="font-display text-[44px] leading-[0.98] md:text-[80px]">Can&apos;t find it? <span className="accent text-[1.1em]">Ask for it.</span></h1>
+          <h1 className="font-display text-[33px] leading-[1.06] md:text-[59px]">Can&apos;t find it? <span className="accent text-[1.1em]">Ask for it.</span></h1>
         </div>
         <ol className="grid grid-cols-2 gap-x-6 gap-y-4 text-[14px] text-fg-2">
           {["Request an event", "Your community votes", "Organisers propose", "Tickets go on sale"].map((s, i) => (
@@ -55,7 +55,7 @@ export default function MakeItHappen() {
 
       <section className="mt-20 grid gap-8 md:grid-cols-[1fr_1.1fr]">
         <div>
-          <h2 className="font-display text-[36px] leading-[1] md:text-[48px]">Start a request</h2>
+          <h2 className="font-display text-[27px] leading-[1] md:text-[36px]">Start a request</h2>
           <p className="mt-4 max-w-md text-fg-2">Similar requests may be merged after review so demand isn&apos;t split. Don&apos;t include anyone&apos;s personal details.</p>
           <div className="mt-6"><Pill href="/organise" variant="ghost">I&apos;m an organiser</Pill></div>
         </div>

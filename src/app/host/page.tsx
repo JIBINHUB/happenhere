@@ -44,7 +44,7 @@ export default function HostParty() {
       <div className="grid gap-10 lg:grid-cols-[1fr_440px]">
         <div>
           <p className="label mb-3">Host a party · Free</p>
-          <h1 className="font-display text-[44px] leading-[0.98] md:text-[72px]">Throw it. We&apos;ll handle the <span className="accent text-[1.1em]">invites.</span></h1>
+          <h1 className="font-display text-[33px] leading-[1.06] md:text-[53px]">Throw it. We&apos;ll handle the <span className="accent text-[1.1em]">invites.</span></h1>
           <p className="mt-5 max-w-lg text-[16px] text-fg-2">Private parties are free. Guests RSVP from a link — no app, no account. Your exact address is only shown to guests you&apos;ve approved.</p>
 
           {!done ? (

@@ -27,7 +27,7 @@ export function HeroCard({ e, className }: { e: EventItem; className?: string })
         </div>
         <div className="mt-auto">
           <p className="text-[12px] font-semibold uppercase tracking-[0.1em] opacity-85">{e.tags.slice(0, 2).join(" · ")}</p>
-          <h3 className="mt-1 text-[28px] font-bold leading-[1.05] tracking-[-0.035em]">
+          <h3 className="mt-1 text-[22px] font-bold leading-[1.1] tracking-[-0.02em]">
             {e.title} <span className="accent">{e.subtitle}</span>
           </h3>
           <Link

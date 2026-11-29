@@ -68,7 +68,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
 
           <div className="absolute inset-x-0 bottom-0 p-5 lg:p-8">
             <p className="eyebrow">{e.category} · {e.city}</p>
-            <h1 className="mt-2 text-[46px] font-semibold leading-[0.95] tracking-[-0.045em] md:text-[60px]">
+            <h1 className="mt-2 text-[34px] font-bold leading-[1.02] tracking-[-0.03em] md:text-[46px]">
               {e.title}
               {e.subtitle && <span className="accent block text-[1.08em] leading-[1]">{e.subtitle}</span>}
             </h1>

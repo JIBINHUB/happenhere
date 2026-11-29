@@ -10,7 +10,7 @@ export default function MyTickets() {
   return (
     <div className="mx-auto max-w-[760px] px-5 pt-10">
       <p className="label mb-3">Account</p>
-      <h1 className="font-display text-[44px] leading-none md:text-[64px]">My <span className="accent text-[1.1em]">tickets</span></h1>
+      <h1 className="font-display text-[33px] leading-[1.05] md:text-[47px]">My <span className="accent text-[1.1em]">tickets</span></h1>
       {tickets.length === 0 ? (
         <div className="mt-12 rounded-[36px] border border-hair p-10 text-center">
           <p className="text-[18px] font-medium">No tickets yet.</p>

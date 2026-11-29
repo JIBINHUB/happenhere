@@ -23,7 +23,7 @@ export default function Home() {
       <section className="grid gap-7 pt-4 md:pt-8 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-14">
         <Reveal>
           <p className="text-[13px] text-fg-2">Your nights out, effortlessly.</p>
-          <h1 className="mt-3 text-[42px] font-bold leading-[1.04] tracking-[-0.045em] sm:text-[56px] lg:text-[72px]">
+          <h1 className="mt-3 text-[32px] font-bold leading-[1.08] tracking-[-0.03em] sm:text-[44px] lg:text-[56px]">
             <span className="accent">Don&apos;t just discover</span> events. Make them <span className="accent">happen.</span>
           </h1>
 
@@ -82,7 +82,7 @@ export default function Home() {
                   <span className="glass-btn absolute left-1/2 top-3 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1 text-[11.5px] font-semibold">{p.tag}</span>
                 </div>
                 <div className="px-2.5 pb-1.5 pt-4">
-                  <h3 className="text-[24px] font-bold leading-[1.05] tracking-[-0.04em]">
+                  <h3 className="text-[20px] font-bold leading-[1.1] tracking-[-0.02em]">
                     {p.title[0]} <span className="accent">{p.title[1]}</span>
                   </h3>
                   <p className="mt-1.5 text-[13.5px] leading-snug text-fg-2">{p.body}</p>
@@ -103,7 +103,7 @@ export default function Home() {
       <section className="mt-14 grid gap-4 lg:grid-cols-[1.1fr_1fr]">
         <div className="on-photo relative isolate overflow-hidden rounded-[34px] bg-gradient-to-br from-[#e5352b] via-[#a3201a] to-[#2a0b0a] p-6 text-white md:p-9">
           <p className="text-[12px] font-semibold uppercase tracking-[0.12em] opacity-85">Trending request · {req.city}</p>
-          <h2 className="mt-3 text-[34px] font-bold leading-[1.04] tracking-[-0.045em] md:text-[46px]">
+          <h2 className="mt-3 text-[28px] font-bold leading-[1.08] tracking-[-0.03em] md:text-[38px]">
             The concert didn&apos;t exist. <span className="accent">So they asked.</span>
           </h2>
           <p className="mt-4 max-w-md text-[14.5px] opacity-90">{req.summary}</p>

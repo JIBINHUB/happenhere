@@ -44,7 +44,7 @@ export default function Checkout() {
   if (!draft || !event) {
     return (
       <div className="mx-auto max-w-[560px] px-5 py-32 text-center">
-        <p className="font-display text-[32px]">Nothing in your basket.</p>
+        <p className="font-display text-[24px]">Nothing in your basket.</p>
         <Pill href="/discover" className="mt-6">Find an event</Pill>
       </div>
     );
@@ -69,7 +69,7 @@ export default function Checkout() {
   return (
     <div className="mx-auto max-w-[560px] px-5 pt-8">
       <button onClick={() => router.back()} aria-label="Back" className="grid h-10 w-10 place-items-center rounded-full hover:bg-tint-2"><IArrowLeft /></button>
-      <h1 className="font-display mt-4 text-[40px] leading-none">Checkout</h1>
+      <h1 className="font-display mt-4 text-[30px] leading-[1.05]">Checkout</h1>
 
       {/* Hold timer – Aura "Day 14/30" card */}
       <div className="relative mt-6 overflow-hidden rounded-[36px] card p-6">

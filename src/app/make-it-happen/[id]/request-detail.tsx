@@ -29,7 +29,7 @@ export function RequestDetail({ r }: { r: EventRequest }) {
           <MonoPill tone="track">{r.status === "proposals" ? "Proposals open" : "Gathering"}</MonoPill>
           <DemoBadge className="bg-black/40 text-white/70" />
         </div>
-        <h1 className="font-display mt-24 max-w-[18ch] text-[40px] leading-[0.98] md:text-[68px]">{r.title}</h1>
+        <h1 className="font-display mt-24 max-w-[18ch] text-[30px] leading-[1.06] md:text-[50px]">{r.title}</h1>
         <p className="mt-4 max-w-xl text-[15px] text-fg/75">{r.summary}</p>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Pill onClick={() => setInterested((v) => !v)} variant={interested ? "white" : "flame"} size="lg">
@@ -48,7 +48,7 @@ export function RequestDetail({ r }: { r: EventRequest }) {
             <p className="max-w-[55%] text-[22px] font-medium leading-[1.12] tracking-[-0.02em]">
               <span className="num">{r.interested}</span> people want this. Organisers can see it.
             </p>
-            <p className="font-display text-[48px] leading-none md:text-[60px]"><span className="accent text-[1.15em] !text-fg">Demand</span></p>
+            <p className="font-display text-[36px] leading-[1.05] md:text-[44px]"><span className="accent text-[1.15em] !text-fg">Demand</span></p>
           </div>
           <div className="mt-6"><GlowLine points={r.weekly} label={`${r.interested}`} /></div>
         </div>
@@ -79,7 +79,7 @@ export function RequestDetail({ r }: { r: EventRequest }) {
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="label mb-2">Organiser proposals</p>
-            <h2 id="proposals" className="font-display text-[34px] leading-none md:text-[48px]">Compare and vote</h2>
+            <h2 id="proposals" className="font-display text-[25px] leading-[1.05] md:text-[36px]">Compare and vote</h2>
           </div>
           <p className="max-w-sm text-[13px] text-fg-3">Votes help choose an organiser, but the final booking is confirmed through a reviewed process — not automatically.</p>
         </div>
@@ -115,7 +115,7 @@ export function RequestDetail({ r }: { r: EventRequest }) {
                   </div>
                   <div className="px-6 pb-6">
                     <div className="flex items-baseline justify-between">
-                      <p className="font-display text-[44px] leading-none">
+                      <p className="font-display text-[33px] leading-[1.05]">
                         <span className="num">{pct}%</span>
                       </p>
                       <p className="num text-[12px] text-black/50">{votes} votes · {p.expires}</p>
