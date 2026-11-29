@@ -44,13 +44,19 @@ export function Invitation({ d }: { d: PartyDraft }) {
 
   return (
     <div className="on-photo relative isolate mx-auto aspect-[9/16] w-full max-w-[400px] overflow-hidden rounded-[44px] shadow-[0_30px_70px_rgb(80_20_20/.22)] bg-[#1a0b09]">
-      <div className={`blob blob-${d.theme} -z-10 opacity-60`} />
-      <div className="relative h-[46%] overflow-hidden">
+      {/* Blurred copy of the cover fills the whole card so its colours carry down */}
+      <Photo id={d.cover} alt="" w={400} className="absolute inset-0 -z-20 h-full w-full scale-125 blur-3xl saturate-150" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/0 via-black/45 to-black/75" />
+      <div className={`blob blob-${d.theme} -z-10 opacity-25 mix-blend-soft-light`} />
+
+      {/* Sharp cover that dissolves into the card — no hard edge */}
+      <div className="absolute inset-x-0 top-0 h-[62%] [mask-image:linear-gradient(to_bottom,#000_40%,rgb(0_0_0/.55)_65%,transparent_100%)]">
         <Photo id={d.cover} alt="" w={800} className="h-full w-full" />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#1a0b09]/95" />
-        <p className="label absolute left-0 right-0 top-6 text-center text-white/85">You&apos;re invited</p>
       </div>
-      <div className="relative -mt-10 px-7 text-center">
+      <p className="label absolute left-0 right-0 top-6 text-center text-white/85">You&apos;re invited</p>
+
+      <div className="h-[40%]" aria-hidden />
+      <div className="relative px-7 text-center">
         <p className="label text-white/70">{d.type}</p>
         <h3 className="mt-2 text-[34px] font-semibold leading-[1] tracking-[-0.04em]">{d.title || "Your party"}</h3>
         <p className="mt-3 text-[14px] leading-relaxed text-white/75">{d.message}</p>
