@@ -109,9 +109,15 @@ function FocusPanel({ item }: { item: ArcItem }) {
       </motion.div>
 
       <div className="min-w-0">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-flame/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-flame-deep">
-          <span className="h-1.5 w-1.5 rounded-full bg-flame" /> {e.category}
-        </span>
+        {/* Gig-poster sticker */}
+        <motion.span
+          initial={{ rotate: 6, scale: 0.6, opacity: 0 }}
+          animate={{ rotate: -3, scale: 1, opacity: 1 }}
+          transition={{ type: "spring", stiffness: 420, damping: 14 }}
+          className="inline-block rounded-[7px] bg-[#16110e] px-2.5 py-[3px] text-[11.5px] font-bold uppercase tracking-[0.16em] text-white shadow-[3px_3px_0_var(--color-flame)]"
+        >
+          {e.category}
+        </motion.span>
         <h2 className="mt-2 text-[24px] font-semibold leading-[1.1] tracking-[-0.035em] md:text-[30px]">
           {words.map((w, k) => (
             <motion.span
