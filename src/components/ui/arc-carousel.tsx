@@ -285,8 +285,8 @@ export function ArcCarousel({ items, initialIndex = 0, gapAngle = 15, autoplayMs
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        className="relative w-full cursor-grab touch-pan-y select-none overflow-hidden outline-none active:cursor-grabbing [mask-image:linear-gradient(to_right,transparent,#000_16%,#000_84%,transparent)]"
-        style={{ height: dims.height }}
+        className="arc-mask relative w-full cursor-grab touch-pan-y select-none overflow-hidden outline-none active:cursor-grabbing"
+        style={{ height: dims.height + 40 }}
       >
         {/* Soft arch glow */}
         <div
@@ -319,10 +319,10 @@ export function ArcCarousel({ items, initialIndex = 0, gapAngle = 15, autoplayMs
               >
                 <span
                   className={clsx(
-                    "absolute inset-0 overflow-hidden rounded-[28px] bg-ink-3 ring-1 ring-white/10 transition-[transform,box-shadow] duration-700 ease-[var(--ease-out-soft)]",
+                    "absolute inset-0 overflow-hidden rounded-[28px] bg-ink-3 ring-[3px] ring-white transition-[transform,box-shadow] duration-700 ease-[var(--ease-out-soft)]",
                     i === focused
-                      ? "shadow-[0_30px_70px_rgb(0_0_0/.55),0_0_0_1px_rgb(255_255_255/.08)] group-hover:-translate-y-2"
-                      : "shadow-[0_18px_40px_rgb(0_0_0/.45)]",
+                      ? "shadow-[0_28px_60px_rgb(120_50_10/.35)] group-hover:-translate-y-2"
+                      : "shadow-[0_16px_36px_rgb(120_50_10/.22)]",
                   )}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -354,36 +354,65 @@ export function ArcCarousel({ items, initialIndex = 0, gapAngle = 15, autoplayMs
         </div>
       </div>
 
-      {/* Progress pills (replace arrows) */}
-      <div className="relative z-20 mt-1 flex items-center justify-center gap-1.5" role="tablist" aria-label="Choose event">
-        {items.map((it, i) => (
-          <button
-            key={it.id}
-            role="tab"
-            aria-selected={i === focused}
-            aria-label={`Show ${it.title}`}
-            onClick={() => go(i)}
-            className={clsx(
-              "relative h-1.5 overflow-hidden rounded-full transition-[width,background-color] duration-500 ease-[var(--ease-out-soft)]",
-              i === focused ? "w-8 bg-black/10" : "w-1.5 bg-black/20 hover:bg-black/35",
-            )}
-          >
-            {i === focused && (
-              <span
-                key={`${it.id}-${paused}`}
-                className="arc-fill absolute inset-y-0 left-0 rounded-full bg-flame"
-                style={paused ? { width: "100%" } : { animation: `arc-fill ${autoplayMs}ms linear forwards` }}
-              />
-            )}
-          </button>
-        ))}
+      {/* Thumbnail dock — current event grows with an orange countdown ring */}
+      <div className="relative z-20 -mt-6 flex justify-center">
+        <div className="flex items-center gap-1.5 rounded-full bg-white/70 p-1.5 shadow-[0_12px_30px_rgb(120_50_10/.15)] ring-1 ring-white backdrop-blur-xl" role="tablist" aria-label="Choose event">
+          {items.map((it, i) => {
+            const on = i === focused;
+            return (
+              <button
+                key={it.id}
+                role="tab"
+                aria-selected={on}
+                aria-label={`Show ${it.title}`}
+                onClick={() => go(i)}
+                className={clsx(
+                  "relative shrink-0 rounded-full transition-[width,height,opacity] duration-500 ease-[var(--ease-out-soft)]",
+                  on ? "h-11 w-11" : "h-7 w-7 opacity-60 hover:opacity-100",
+                )}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={it.image} alt="" draggable={false} className={clsx("absolute rounded-full object-cover transition-all duration-500", on ? "inset-[4px] h-[calc(100%-8px)] w-[calc(100%-8px)]" : "inset-0 h-full w-full")} />
+                {on && (
+                  <svg viewBox="0 0 44 44" className="absolute inset-0 -rotate-90" aria-hidden>
+                    <circle cx="22" cy="22" r="20" fill="none" stroke="rgb(255 106 31 / .18)" strokeWidth="2.5" />
+                    <circle
+                      key={`${it.id}-${paused}`}
+                      cx="22"
+                      cy="22"
+                      r="20"
+                      fill="none"
+                      stroke="var(--color-flame)"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      pathLength={100}
+                      strokeDasharray="100"
+                      className="arc-ring"
+                      style={paused ? { strokeDashoffset: 0 } : { animation: `arc-ring ${autoplayMs}ms linear forwards` }}
+                    />
+                  </svg>
+                )}
+              </button>
+            );
+          })}
+          <span className="num pl-1.5 pr-2.5 text-[12.5px] font-semibold text-fg-2">
+            {String(focused + 1).padStart(2, "0")}
+            <span className="text-fg-3">/{String(n).padStart(2, "0")}</span>
+          </span>
+        </div>
       </div>
 
       <style>{`
-        @keyframes arc-fill { from { width: 0% } to { width: 100% } }
-        @media (prefers-reduced-motion: reduce) { .arc-fill { animation: none !important; width: 100% !important; } }
+        @keyframes arc-ring { from { stroke-dashoffset: 100 } to { stroke-dashoffset: 0 } }
+        .arc-mask {
+          -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent), linear-gradient(to bottom, #000 62%, transparent 96%);
+          -webkit-mask-composite: source-in;
+          mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent), linear-gradient(to bottom, #000 62%, transparent 96%);
+          mask-composite: intersect;
+        }
+        @media (prefers-reduced-motion: reduce) { .arc-ring { animation: none !important; stroke-dashoffset: 0 !important; } }
       `}</style>
-      <p className="sr-only">Drag or swipe the cards, use the left and right arrow keys, or pick an event from the dots. Select the centre card to open it.</p>
+      <p className="sr-only">Drag or swipe the cards, use the left and right arrow keys, or pick an event from the thumbnails. Select the centre card to open it.</p>
     </div>
   );
 }

@@ -5,7 +5,8 @@ import Link from "next/link";
 import { EVENTS, EventItem, fmtDate, fmtTime, gbp, img } from "@/lib/data";
 import { ArcCarousel, type ArcItem } from "./ui/arc-carousel";
 import { fromPrice } from "./event-card";
-import { IArrowRight } from "./icons";
+import { IArrowRight, IPin } from "./icons";
+import { motion } from "motion/react";
 
 /** Home hero: upcoming events in the viewer's chosen city, on a spring arc. */
 export function UpcomingHero({ match, filterKey = "all" }: { match?: (e: EventItem) => boolean; filterKey?: string } = {}) {
@@ -64,26 +65,84 @@ export function UpcomingHero({ match, filterKey = "all" }: { match?: (e: EventIt
         initialIndex={start}
         ariaLabel={`Upcoming events near ${city}`}
         className="mt-2"
-        renderFocus={(it, i) => (
-          <div className="mx-auto flex max-w-[560px] flex-col items-center text-center">
-            <p className="num text-[44px] font-light leading-none tracking-[-0.04em] text-fg/90 md:text-[56px]">
-              {String(i + 1).padStart(2, "0")}
-              <span className="text-[18px] text-fg-3 md:text-[20px]"> / {String(items.length).padStart(2, "0")}</span>
-            </p>
-            <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.3em] text-flame-2">{it.eyebrow}</p>
-            <h2 className="mt-1.5 text-[22px] font-semibold leading-[1.15] tracking-[-0.03em] md:text-[28px]">{it.title}</h2>
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-              <span className="num soft-btn rounded-full px-3.5 py-1.5 text-[12.5px]">{it.meta}</span>
-              <Link href={it.href} className="group flex h-9 items-center gap-1.5 rounded-full bg-flame pl-4 pr-1 text-[13px] font-semibold text-white">
-                View event
-                <span className="grid h-7 w-7 place-items-center rounded-full bg-white text-black transition-transform group-hover:translate-x-0.5">
-                  <IArrowRight size={14} />
-                </span>
-              </Link>
-            </div>
-          </div>
-        )}
+        renderFocus={(it) => <FocusPanel item={it} />}
       />
     </section>
+  );
+}
+
+/** Days until an event, computed on the client (avoids server/client clock mismatch). */
+function useDaysAway(iso: string) {
+  const [d, setD] = useState<number | null>(null);
+  useEffect(() => {
+    setD(Math.ceil((new Date(iso).getTime() - Date.now()) / 864e5));
+  }, [iso]);
+  return d;
+}
+
+/** Focus panel: tilted tear-off calendar + word-by-word title + info chips. */
+function FocusPanel({ item }: { item: ArcItem }) {
+  const e = EVENTS.find((x) => x.slug === item.id)!;
+  const days = useDaysAway(e.startsAt);
+  const from = fromPrice(e);
+  const words = `${e.title}${e.subtitle ? ` ${e.subtitle}` : ""}`.split(" ");
+
+  return (
+    <div className="mx-auto flex max-w-[680px] flex-col items-center gap-4 text-center sm:flex-row sm:items-center sm:gap-6 sm:text-left">
+      {/* Tear-off calendar */}
+      <motion.div
+        initial={{ rotate: -14, y: 10, opacity: 0 }}
+        animate={{ rotate: -5, y: 0, opacity: 1 }}
+        transition={{ type: "spring", stiffness: 260, damping: 18 }}
+        className="relative w-[84px] shrink-0 overflow-hidden rounded-[22px] bg-white shadow-[0_14px_34px_rgb(120_50_10/.18)] ring-1 ring-white"
+        aria-hidden
+      >
+        <div className="bg-gradient-to-br from-[#ffa15c] to-[#ff6a1f] py-1.5 text-center text-[11px] font-bold uppercase tracking-[0.18em] text-white">
+          {fmtDate(e.startsAt, { month: "short" })}
+        </div>
+        <div className="flex flex-col items-center py-2">
+          <span className="num text-[34px] font-bold leading-none tracking-[-0.04em]">{fmtDate(e.startsAt, { day: "numeric" })}</span>
+          <span className="mt-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-fg-3">{fmtDate(e.startsAt, { weekday: "short" })}</span>
+        </div>
+        {/* perforation */}
+        <span className="absolute inset-x-2 top-[29px] border-t border-dashed border-white/70" />
+      </motion.div>
+
+      <div className="min-w-0">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-flame/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-flame-deep">
+          <span className="h-1.5 w-1.5 rounded-full bg-flame" /> {e.category}
+        </span>
+        <h2 className="mt-2 text-[24px] font-semibold leading-[1.1] tracking-[-0.035em] md:text-[30px]">
+          {words.map((w, k) => (
+            <motion.span
+              key={k}
+              className="mr-[0.25em] inline-block"
+              initial={{ y: "60%", opacity: 0, filter: "blur(6px)" }}
+              animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
+              transition={{ duration: 0.5, delay: 0.06 * k, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {w}
+            </motion.span>
+          ))}
+        </h2>
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 sm:justify-start">
+          <span className="soft-btn flex items-center gap-1 rounded-full px-3 py-1.5 text-[12.5px]">
+            <IPin size={14} className="text-flame" /> {e.venue}, {e.city}
+          </span>
+          <span className="num soft-btn rounded-full px-3 py-1.5 text-[12.5px]">{fmtTime(e.startsAt)}</span>
+          {days !== null && days >= 0 && (
+            <span className="num rounded-full bg-[#16110e] px-3 py-1.5 text-[12.5px] text-white">
+              {days === 0 ? "Today" : days === 1 ? "Tomorrow" : `in ${days} days`}
+            </span>
+          )}
+          <Link href={item.href} className="group flex h-[34px] items-center gap-1.5 rounded-full bg-flame pl-3.5 pr-1 text-[12.5px] font-semibold text-white shadow-[0_8px_20px_rgb(255_106_31/.35)]">
+            <span className="num">{from === 0 ? "Free" : `from ${gbp(from)}`}</span>
+            <span className="grid h-[26px] w-[26px] place-items-center rounded-full bg-white text-black transition-transform group-hover:translate-x-0.5">
+              <IArrowRight size={13} />
+            </span>
+          </Link>
+        </div>
+      </div>
+    </div>
   );
 }
