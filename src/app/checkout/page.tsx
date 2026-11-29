@@ -68,7 +68,7 @@ export default function Checkout() {
 
   return (
     <div className="mx-auto max-w-[560px] px-5 pt-8">
-      <button onClick={() => router.back()} aria-label="Back" className="grid h-10 w-10 place-items-center rounded-full hover:bg-black/[0.07]"><IArrowLeft /></button>
+      <button onClick={() => router.back()} aria-label="Back" className="grid h-10 w-10 place-items-center rounded-full hover:bg-tint-2"><IArrowLeft /></button>
       <h1 className="font-display mt-4 text-[40px] leading-none">Checkout</h1>
 
       {/* Hold timer – Aura "Day 14/30" card */}
@@ -108,7 +108,7 @@ export default function Checkout() {
             </li>
           ))}
         </ul>
-        <div className="flex items-center justify-between bg-black/[0.03] px-5 py-4">
+        <div className="flex items-center justify-between bg-tint px-5 py-4">
           <div>
             <p className="label text-black/50">Total to pay</p>
             <p className="text-[12px] text-black/50">Includes all mandatory fees and VAT</p>
@@ -120,11 +120,11 @@ export default function Checkout() {
       <form className="mt-6 space-y-4" onSubmit={(e) => { e.preventDefault(); pay(); }}>
         <label className="block">
           <span className="label">Name on the tickets</span>
-          <input required value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Full name" className="mt-2 h-14 w-full rounded-[20px] border border-black/[0.08] bg-black/[0.03] px-5 text-[15px] outline-none placeholder:text-fg-3 focus:border-black/[0.08]" />
+          <input required value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Full name" className="mt-2 h-14 w-full rounded-[20px] border border-hair bg-tint px-5 text-[15px] outline-none placeholder:text-fg-3 focus:border-hair" />
         </label>
         <label className="block">
           <span className="label">Email for your tickets</span>
-          <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.co.uk" className="mt-2 h-14 w-full rounded-[20px] border border-black/[0.08] bg-black/[0.03] px-5 text-[15px] outline-none placeholder:text-fg-3 focus:border-black/[0.08]" />
+          <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.co.uk" className="mt-2 h-14 w-full rounded-[20px] border border-hair bg-tint px-5 text-[15px] outline-none placeholder:text-fg-3 focus:border-hair" />
         </label>
         <label className="flex items-start gap-3 text-[13.5px] text-fg-2">
           <input type="checkbox" required checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 accent-[#e5352b]" />

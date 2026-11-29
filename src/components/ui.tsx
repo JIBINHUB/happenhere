@@ -23,10 +23,10 @@ export function Pill({ href, onClick, variant = "white", arrow, glow, size = "md
     "group inline-flex items-center justify-center gap-2 rounded-full font-medium transition-[transform,background-color,opacity,box-shadow] duration-300 ease-[var(--ease-out-soft)] active:scale-[0.97] select-none",
     size === "lg" ? "h-14 text-[16px]" : "h-12 text-[15px]",
     arrow ? (size === "lg" ? "pl-7 pr-1.5" : "pl-6 pr-1.5") : size === "lg" ? "px-8" : "px-6",
-    variant === "white" && "bg-[#141111] text-white hover:bg-black",
+    variant === "white" && "bg-fg text-ink hover:bg-black",
     variant === "flame" && "bg-flame text-white hover:bg-flame-2 shadow-[0_10px_28px_rgb(229_53_43/.30)]",
-    variant === "ghost" && "soft-btn text-fg hover:bg-white",
-    variant === "dark" && "bg-black/[0.05] text-fg hover:bg-black/[0.08]",
+    variant === "ghost" && "soft-btn text-fg hover:bg-tint-2",
+    variant === "dark" && "bg-tint text-fg hover:bg-tint-2",
     glow && "shadow-[0_0_30px_6px_rgb(229_53_43/.30)]",
     disabled && "pointer-events-none opacity-40",
     className,
@@ -67,7 +67,7 @@ export function MonoPill({ children, tone = "light", className }: { children: Re
       className={clsx(
         "num inline-flex h-8 items-center rounded-full px-3 text-[13px] font-medium",
         tone === "light" && "bg-black/[0.06] text-black",
-        tone === "dark" && "bg-black/[0.05] text-fg",
+        tone === "dark" && "bg-tint text-fg",
         tone === "flame" && "bg-flame text-white",
         tone === "track" && "bg-track text-track-fg text-[11px] uppercase tracking-[0.1em]",
         className,
@@ -85,7 +85,7 @@ export function Chip({ children, active, onClick, className }: { children: React
       {...(onClick ? { type: "button" as const, onClick, "aria-pressed": active } : {})}
       className={clsx(
         "inline-flex h-10 shrink-0 items-center rounded-full border px-5 text-[14px] transition-colors duration-200",
-        active ? "border-fg bg-fg font-semibold text-white" : "border-white bg-white/70 text-fg/80 hover:bg-white",
+        active ? "border-fg bg-fg font-semibold text-ink" : "border-hair bg-tint text-fg/80 hover:bg-tint-2",
         className,
       )}
     >
@@ -106,7 +106,7 @@ export function AvatarStack({ count, label = "going", size = 28 }: { count: numb
       <div className="flex -space-x-2.5">
         {AVATARS.slice(0, 4).map((a) => (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={a} src={img(a, 80, 80)} alt="" style={{ width: size, height: size }} className="rounded-full border-2 border-white object-cover" />
+          <img key={a} src={img(a, 80, 80)} alt="" style={{ width: size, height: size }} className="rounded-full border-2 border-ink object-cover" />
         ))}
       </div>
       <p className="text-[13px] text-fg-2">

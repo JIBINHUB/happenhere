@@ -22,8 +22,8 @@ const TABS = [
 export function LogoMark({ size = 32, className }: { size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden className={className}>
-      <rect width="32" height="32" rx="10" fill="#141111" />
-      <path d="M11 8.5v15M11 16.5a5 5 0 0 1 10 0v7" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <rect width="32" height="32" rx="10" fill="var(--color-fg)" />
+      <path d="M11 8.5v15M11 16.5a5 5 0 0 1 10 0v7" fill="none" stroke="var(--color-ink)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       <circle cx="21.5" cy="9.5" r="2.6" fill="var(--color-flame, #e5352b)" />
     </svg>
   );
@@ -59,7 +59,7 @@ export function Nav() {
     <header className="relative z-40">
       <div className="mx-auto grid h-[76px] max-w-[1240px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-5 md:px-8">
         <Link href="/onboarding" aria-label="Your profile" className="flex items-center gap-3 justify-self-start">
-          <span className="block h-11 w-11 overflow-hidden rounded-full ring-2 ring-white shadow-md">
+          <span className="block h-11 w-11 overflow-hidden rounded-full ring-2 ring-flame/70 shadow-md">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={img(AVATARS[5], 120, 120)} alt="" className="h-full w-full object-cover" />
           </span>
@@ -75,7 +75,7 @@ export function Nav() {
           </Link>
           <Link href="/tickets" aria-label="Notifications, 2 new" className="soft-btn relative grid h-11 w-11 place-items-center rounded-full">
             <IBell size={20} />
-            <span className="num absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-fg px-1 text-[10px] font-bold text-white">2</span>
+            <span className="num absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-flame px-1 text-[10px] font-bold text-white">2</span>
           </Link>
         </div>
       </div>
@@ -91,7 +91,7 @@ export function BottomNav() {
 
   return (
     <nav aria-label="Main" className="fixed inset-x-0 bottom-4 z-40 flex items-center justify-center gap-2.5 px-3 md:bottom-6">
-      <ul className="glass flex items-center gap-1 rounded-full p-1.5 shadow-[0_18px_50px_rgb(80_20_20/.16)]">
+      <ul className="glass flex items-center gap-1 rounded-full p-1.5 shadow-[0_18px_50px_rgb(0_0_0/.5)]">
         {TABS.map((t) => {
           const on = active(t.href);
           const Icon = t.icon;
@@ -103,13 +103,13 @@ export function BottomNav() {
                 aria-label={t.label}
                 className={clsx(
                   "relative flex h-[54px] flex-col items-center justify-center gap-0.5 rounded-full transition-colors duration-300 md:flex-row md:gap-2",
-                  on ? "w-[66px] text-fg md:w-auto md:px-5" : "w-12 text-fg/55 hover:text-fg md:w-auto md:px-4",
+                  on ? "w-[66px] text-white md:w-auto md:px-5" : "w-12 text-fg/55 hover:text-fg md:w-auto md:px-4",
                 )}
               >
                 {on && (
                   <motion.span
                     layoutId="nav-pill"
-                    className="absolute inset-0 rounded-full bg-white shadow-[0_6px_16px_rgb(80_20_20/.14),inset_0_1px_0_#fff]"
+                    className="absolute inset-0 rounded-full bg-flame shadow-[0_8px_22px_rgb(229_53_43/.45)]"
                     transition={{ type: "spring", stiffness: 420, damping: 34 }}
                   />
                 )}
@@ -125,8 +125,8 @@ export function BottomNav() {
         aria-label="Host a party"
         aria-current={path.startsWith("/host") ? "page" : undefined}
         className={clsx(
-          "group grid h-[62px] w-[62px] shrink-0 place-items-center rounded-full text-white shadow-[0_14px_34px_rgb(20_10_10/.35)] transition-[transform,background-color] hover:scale-105 active:scale-95",
-          path.startsWith("/host") ? "bg-flame" : "bg-[#141111]",
+          "group grid h-[62px] w-[62px] shrink-0 place-items-center rounded-full shadow-[0_14px_34px_rgb(0_0_0/.45)] transition-[transform,background-color] hover:scale-105 active:scale-95",
+          path.startsWith("/host") ? "bg-flame text-white" : "bg-fg text-ink",
         )}
       >
         <IParty size={26} bold={path.startsWith("/host")} className="transition-transform duration-300 group-hover:-rotate-12" />

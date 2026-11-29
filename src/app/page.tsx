@@ -32,7 +32,7 @@ export default function Home() {
             <Link href="/host" className="soft-btn flex h-12 items-center gap-2 rounded-full px-4 text-[14px] font-semibold">
               <IParty size={18} className="text-flame" /> Host a party
             </Link>
-            <Link href="/organise" aria-label="Create an event" className="grid h-12 w-12 place-items-center rounded-full bg-fg text-white shadow-lg transition-transform hover:scale-105">
+            <Link href="/organise" aria-label="Create an event" className="grid h-12 w-12 place-items-center rounded-full bg-fg text-ink shadow-lg transition-transform hover:scale-105">
               <IPlus size={20} />
             </Link>
           </div>
@@ -76,7 +76,7 @@ export default function Home() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PILLARS.map((p, i) => (
             <Reveal key={p.href} delay={i * 0.05}>
-              <Link href={p.href} className="group block rounded-[32px] bg-gradient-to-b from-white to-[#fbe9e6] p-2.5 shadow-[0_16px_40px_rgb(80_20_20/.08)] ring-1 ring-white">
+              <Link href={p.href} className="group block rounded-[32px] bg-gradient-to-b from-[#1a1415] to-[#2a1112] p-2.5 shadow-[0_16px_40px_rgb(0_0_0/.35)] ring-1 ring-white/[0.06]">
                 <div className="relative overflow-hidden rounded-[24px]">
                   <Photo id={p.photo} alt="" w={700} h={460} className="aspect-[4/2.9] w-full transition-transform duration-[900ms] group-hover:scale-105" />
                   <span className="glass-btn absolute left-1/2 top-3 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1 text-[11.5px] font-semibold">{p.tag}</span>
@@ -86,9 +86,9 @@ export default function Home() {
                     {p.title[0]} <span className="accent">{p.title[1]}</span>
                   </h3>
                   <p className="mt-1.5 text-[13.5px] leading-snug text-fg-2">{p.body}</p>
-                  <span className="mt-4 flex h-12 items-center justify-between rounded-full bg-black/[0.05] pl-5 pr-1.5 text-[14px] font-semibold">
+                  <span className="mt-4 flex h-12 items-center justify-between rounded-full bg-tint pl-5 pr-1.5 text-[14px] font-semibold">
                     {p.cta}
-                    <span className="grid h-9 w-9 place-items-center rounded-full bg-white shadow transition-transform duration-300 group-hover:translate-x-0.5">
+                    <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-black shadow transition-transform duration-300 group-hover:translate-x-0.5">
                       <IArrowRight size={17} />
                     </span>
                   </span>
@@ -101,7 +101,7 @@ export default function Home() {
 
       {/* MAKE IT HAPPEN */}
       <section className="mt-14 grid gap-4 lg:grid-cols-[1.1fr_1fr]">
-        <div className="on-photo relative isolate overflow-hidden rounded-[34px] bg-gradient-to-br from-[#e5352b] via-[#ee6a5f] to-[#f8cfc9] p-6 text-white md:p-9">
+        <div className="on-photo relative isolate overflow-hidden rounded-[34px] bg-gradient-to-br from-[#e5352b] via-[#a3201a] to-[#2a0b0a] p-6 text-white md:p-9">
           <p className="text-[12px] font-semibold uppercase tracking-[0.12em] opacity-85">Trending request · {req.city}</p>
           <h2 className="mt-3 text-[34px] font-bold leading-[1.04] tracking-[-0.045em] md:text-[46px]">
             The concert didn&apos;t exist. <span className="accent">So they asked.</span>
@@ -132,7 +132,7 @@ export default function Home() {
                     <span className="num text-[16px] font-bold text-flame">{gbp(p.pricePence)}</span>
                   </div>
                   <div className="mt-3 flex items-center gap-3">
-                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-black/[0.06]">
+                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-tint-2">
                       <div className="h-full rounded-full bg-flame" style={{ width: `${pct}%` }} />
                     </div>
                     <span className="num text-[12px] font-semibold text-fg-2">{pct}%</span>

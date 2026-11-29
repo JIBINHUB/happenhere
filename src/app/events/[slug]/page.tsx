@@ -58,7 +58,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           </span>
           {e.doors && (
             <div className="absolute right-6 top-[42%] flex items-center gap-2">
-              <span className="h-px w-10 bg-black/[0.07]" />
+              <span className="h-px w-10 bg-tint-2" />
               <span className="glass-btn rounded-[14px] px-3 py-2 text-right">
                 <span className="block text-[9.5px] font-semibold uppercase tracking-[0.12em] text-fg/60">Doors open</span>
                 <span className="num text-[13px] font-medium">{e.doors}</span>

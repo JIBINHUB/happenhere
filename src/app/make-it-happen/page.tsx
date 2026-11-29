@@ -18,7 +18,7 @@ export default function MakeItHappen() {
         </div>
         <ol className="grid grid-cols-2 gap-x-6 gap-y-4 text-[14px] text-fg-2">
           {["Request an event", "Your community votes", "Organisers propose", "Tickets go on sale"].map((s, i) => (
-            <li key={s} className="border-t border-black/[0.08] pt-3">
+            <li key={s} className="border-t border-hair pt-3">
               <span className="num text-flame">0{i + 1}</span>
               <p className="mt-1 text-fg">{s}</p>
             </li>

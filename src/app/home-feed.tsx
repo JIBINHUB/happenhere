@@ -45,7 +45,7 @@ export function HomeFeed() {
               role="tab"
               aria-selected={seg === s.id}
               onClick={() => setSeg(s.id)}
-              className={clsx("relative h-11 rounded-full text-[14.5px] font-semibold transition-colors", seg === s.id ? "text-white" : "text-fg-2 hover:text-fg")}
+              className={clsx("relative h-11 rounded-full text-[14.5px] font-semibold transition-colors", seg === s.id ? "text-ink" : "text-fg-2 hover:text-fg")}
             >
               {seg === s.id && <motion.span layoutId="seg" className="absolute inset-0 rounded-full bg-fg" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
               <span className="relative">{s.label}</span>
@@ -65,11 +65,11 @@ export function HomeFeed() {
                 aria-label={fmtDate(iso, { weekday: "long", day: "numeric", month: "long" })}
                 className={clsx(
                   "flex h-[76px] w-[52px] shrink-0 flex-col items-center justify-center gap-1 rounded-full transition-colors",
-                  on ? "bg-fg text-white shadow-lg" : "soft-btn text-fg",
+                  on ? "bg-fg text-ink shadow-lg" : "soft-btn text-fg",
                 )}
               >
                 <span className="num text-[18px] font-bold leading-none">{fmtDate(iso, { day: "numeric" })}</span>
-                <span className={clsx("text-[11px]", on ? "text-white/75" : "text-fg-3")}>{fmtDate(iso, { weekday: "short" })}</span>
+                <span className={clsx("text-[11px]", on ? "text-ink/60" : "text-fg-3")}>{fmtDate(iso, { weekday: "short" })}</span>
               </button>
             );
           })}

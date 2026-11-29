@@ -121,7 +121,7 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
         </motion.div>
 
         <div className="mt-5 grid grid-cols-[1.4fr_1fr] gap-3">
-          <button className="flex h-14 items-center justify-center gap-2 rounded-full bg-fg text-[15px] font-semibold text-white" onClick={() => window.print()}>
+          <button className="flex h-14 items-center justify-center gap-2 rounded-full bg-fg text-[15px] font-semibold text-ink" onClick={() => window.print()}>
             <IWallet size={19} /> Add to Wallet
           </button>
           <button className="soft-btn flex h-14 items-center justify-center gap-2 rounded-full text-[15px] font-semibold">

@@ -52,7 +52,7 @@ export function RequestDetail({ r }: { r: EventRequest }) {
           </div>
           <div className="mt-6"><GlowLine points={r.weekly} label={`${r.interested}`} /></div>
         </div>
-        <div className="rounded-[44px] border border-black/[0.08] p-7">
+        <div className="rounded-[44px] border border-hair p-7">
           <div className="mb-6 flex items-center justify-between">
             <h2 className="text-[18px] font-semibold tracking-[-0.02em]">From interest to tickets</h2>
             <DemoBadge />
@@ -85,7 +85,7 @@ export function RequestDetail({ r }: { r: EventRequest }) {
         </div>
 
         {r.proposals.length === 0 ? (
-          <div className="rounded-[36px] border border-dashed border-black/[0.08] p-10 text-center">
+          <div className="rounded-[36px] border border-dashed border-hair p-10 text-center">
             <p className="text-[18px] font-medium">No proposals yet.</p>
             <p className="mt-2 text-fg-2">Verified organisers are notified as interest grows. Share the request to speed it up.</p>
           </div>
@@ -143,7 +143,7 @@ export function RequestDetail({ r }: { r: EventRequest }) {
 
 function VoteCard({ title, data, pick, onPick, caption }: { title: string; data: { label: string; votes: number }[]; pick: string | null; onPick: (v: string | null) => void; caption: string }) {
   return (
-    <div className="rounded-[44px] border border-black/[0.08] bg-card p-7">
+    <div className="rounded-[44px] border border-hair bg-card p-7">
       <h2 className="text-[18px] font-semibold tracking-[-0.02em]">{title}</h2>
       <div className="mt-6"><Bars data={data} highlight={pick ?? undefined} caption={caption} /></div>
       <div className="mt-6 flex flex-wrap gap-2" role="radiogroup" aria-label={title}>
@@ -153,7 +153,7 @@ function VoteCard({ title, data, pick, onPick, caption }: { title: string; data:
             role="radio"
             aria-checked={pick === d.label}
             onClick={() => onPick(pick === d.label ? null : d.label)}
-            className={clsx("num h-10 rounded-full border px-4 text-[13px] transition-colors", pick === d.label ? "border-flame bg-flame text-white" : "border-black/[0.08] text-fg-2 hover:border-black/[0.08]")}
+            className={clsx("num h-10 rounded-full border px-4 text-[13px] transition-colors", pick === d.label ? "border-flame bg-flame text-white" : "border-hair text-fg-2 hover:border-hair")}
           >
             {d.label}
           </button>

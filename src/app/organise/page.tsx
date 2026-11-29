@@ -100,7 +100,7 @@ export default function Organise() {
             </div>
           </div>
 
-          <div className="rounded-[40px] border border-black/[0.08] p-6">
+          <div className="rounded-[40px] border border-hair p-6">
             <div className="flex items-center justify-between">
               <p className="text-[15px] font-medium">Your events</p>
               <Pill variant="dark" className="!h-9 !px-4 text-[13px]">New event</Pill>

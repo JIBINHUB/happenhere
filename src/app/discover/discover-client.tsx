@@ -37,12 +37,12 @@ export function DiscoverClient() {
       <h1 className="font-display text-[44px] leading-[0.98] md:text-[72px]">What&apos;s <span className="accent text-[1.1em]">happening.</span></h1>
 
       <div className="mt-8 flex flex-col gap-3 md:flex-row">
-        <label className="flex h-14 flex-1 items-center gap-3 rounded-full border border-line-strong bg-black/[0.03] px-5 focus-within:border-black/[0.08]">
+        <label className="flex h-14 flex-1 items-center gap-3 rounded-full border border-line-strong bg-tint px-5 focus-within:border-hair">
           <ISearch size={18} className="text-fg-3" />
           <span className="sr-only">Search</span>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search events, venues, artists" className="flex-1 bg-transparent text-[15px] outline-none placeholder:text-fg-3" />
         </label>
-        <label className="flex h-14 items-center gap-2 rounded-full border border-line-strong bg-black/[0.03] px-5">
+        <label className="flex h-14 items-center gap-2 rounded-full border border-line-strong bg-tint px-5">
           <IPin size={18} className="text-fg-3" />
           <span className="sr-only">City</span>
           <select value={city} onChange={(e) => setCity(e.target.value)} className="bg-transparent pr-2 text-[15px] outline-none [&>option]:bg-ink">
@@ -62,7 +62,7 @@ export function DiscoverClient() {
         ))}
       </div>
 
-      <div className="mt-6 flex items-center justify-between border-b border-black/[0.08] pb-4 text-[14px]">
+      <div className="mt-6 flex items-center justify-between border-b border-hair pb-4 text-[14px]">
         <p className="text-fg-2" aria-live="polite">
           <span className="num text-fg">{results.length}</span> {results.length === 1 ? "event" : "events"}
         </p>

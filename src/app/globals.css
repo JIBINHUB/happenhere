@@ -5,16 +5,19 @@
    Warm near-black, ember/orange glow, white chips, orange actions.
 ---------------------------------------------------------------- */
 @theme {
-  /* Light, red-and-white blend (Branja-style) */
-  --color-ink: #f4f1f0;
-  --color-ink-2: #ffffff;
-  --color-ink-3: #ebe6e4;
-  --color-card: #ffffff;
-  --color-line: rgb(20 10 10 / 0.08);
-  --color-line-strong: rgb(20 10 10 / 0.14);
-  --color-fg: #141111;
-  --color-fg-2: rgb(20 17 17 / 0.66);
-  --color-fg-3: rgb(20 17 17 / 0.44);
+  /* Red & black */
+  --color-ink: #0b0809;
+  --color-ink-2: #141011;
+  --color-ink-3: #1d1718;
+  --color-card: #151012;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.14);
+  --color-hair: rgb(255 255 255 / 0.09);
+  --color-tint: rgb(255 255 255 / 0.05);
+  --color-tint-2: rgb(255 255 255 / 0.09);
+  --color-fg: #ffffff;
+  --color-fg-2: rgb(255 255 255 / 0.70);
+  --color-fg-3: rgb(255 255 255 / 0.46);
 
   --color-flame: #e5352b;
   --color-flame-2: #f0544a;
@@ -24,12 +27,12 @@
   --color-paper: #ffffff;
   --color-paper-2: #f4f1f0;
 
-  --color-track: rgb(22 163 74 / 0.12);
-  --color-track-fg: #15803d;
-  --color-tickets: #2563eb;
+  --color-track: rgb(74 222 128 / 0.14);
+  --color-track-fg: #6ee79a;
+  --color-tickets: #8fd0ff;
 
-  --color-seat-free: rgb(20 17 17 / 0.35);
-  --color-seat-sold: rgb(20 17 17 / 0.08);
+  --color-seat-free: rgb(255 255 255 / 0.5);
+  --color-seat-sold: rgb(255 255 255 / 0.1);
 
   --font-sans: var(--font-urbanist), system-ui, sans-serif;
   --font-display: var(--font-outfit), system-ui, sans-serif;
@@ -38,7 +41,7 @@
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-:root { color-scheme: light; }
+:root { color-scheme: dark; }
 html { background: var(--color-ink); }
 
 /* Headings: Outfit — minimal, soft geometric */
@@ -58,14 +61,13 @@ body {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  /* Same red in all four corners, melting into a white centre */
+  /* Same red glow in all four corners, sinking into a black centre */
   background:
-    radial-gradient(ellipse 62% 58% at 50% 50%, #fffdfc 0%, rgb(255 253 252 / 0.92) 38%, rgb(255 253 252 / 0) 100%),
-    radial-gradient(circle at 0% 0%, rgb(229 53 43 / 0.62), rgb(229 53 43 / 0) 46%),
-    radial-gradient(circle at 100% 0%, rgb(229 53 43 / 0.62), rgb(229 53 43 / 0) 46%),
-    radial-gradient(circle at 0% 100%, rgb(229 53 43 / 0.62), rgb(229 53 43 / 0) 46%),
-    radial-gradient(circle at 100% 100%, rgb(229 53 43 / 0.62), rgb(229 53 43 / 0) 46%),
-    #fbefed;
+    radial-gradient(circle at 0% 0%, rgb(229 53 43 / 0.5), rgb(229 53 43 / 0) 34%),
+    radial-gradient(circle at 100% 0%, rgb(229 53 43 / 0.5), rgb(229 53 43 / 0) 34%),
+    radial-gradient(circle at 0% 100%, rgb(229 53 43 / 0.5), rgb(229 53 43 / 0) 34%),
+    radial-gradient(circle at 100% 100%, rgb(229 53 43 / 0.5), rgb(229 53 43 / 0) 34%),
+    #0b0809;
 }
 
 @layer components {
@@ -86,31 +88,33 @@ body {
 
   /* Frosted circle on photos (white icons) */
   .glass-btn {
-    background: rgb(255 255 255 / 0.22);
-    border: 1px solid rgb(255 255 255 / 0.38);
+    background: rgb(255 255 255 / 0.16);
+    border: 1px solid rgb(255 255 255 / 0.26);
     color: #fff;
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
   }
-  /* Soft raised white control on light backgrounds */
+  /* Soft raised control on the dark page */
   .soft-btn {
-    background: rgb(255 255 255 / 0.85);
-    border: 1px solid rgb(255 255 255 / 0.9);
-    box-shadow: 0 6px 18px rgb(80 20 20 / 0.08), inset 0 1px 0 #fff;
+    background: rgb(255 255 255 / 0.06);
+    border: 1px solid rgb(255 255 255 / 0.10);
+    box-shadow: 0 8px 22px rgb(0 0 0 / 0.30), inset 0 1px 0 rgb(255 255 255 / 0.06);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
   }
   .glass {
-    background: rgb(255 255 255 / 0.6);
-    border: 1px solid rgb(255 255 255 / 0.8);
-    backdrop-filter: blur(20px) saturate(140%);
-    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    background: rgb(24 18 19 / 0.72);
+    border: 1px solid rgb(255 255 255 / 0.10);
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
   }
-  .icon-chip { background: rgb(229 53 43 / 0.08); color: var(--color-flame); }
+  .icon-chip { background: rgb(229 53 43 / 0.14); color: var(--color-flame-2); }
   .card {
-    background: #fff;
-    border: 1px solid rgb(255 255 255 / 0.9);
-    box-shadow: 0 10px 30px rgb(80 20 20 / 0.06);
+    background: rgb(21 16 18 / 0.82);
+    border: 1px solid rgb(255 255 255 / 0.07);
+    box-shadow: 0 14px 34px rgb(0 0 0 / 0.30);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
   }
 
   .blob { position: absolute; inset: -20%; filter: blur(48px); pointer-events: none; }
@@ -134,7 +138,7 @@ body {
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
-:focus-visible { outline: 2px solid #141111; outline-offset: 3px; border-radius: 10px; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 10px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

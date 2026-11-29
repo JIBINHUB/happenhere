@@ -53,7 +53,7 @@ export default function HostParty() {
                 {STEPS.map((s, i) => (
                   <li key={s} className="flex-1">
                     <button onClick={() => setStep(i)} className="w-full text-left" aria-current={step === i ? "step" : undefined}>
-                      <span className={clsx("block h-[3px] rounded-full transition-colors duration-500", i <= step ? "bg-flame" : "bg-black/[0.07]")} />
+                      <span className={clsx("block h-[3px] rounded-full transition-colors duration-500", i <= step ? "bg-flame" : "bg-tint-2")} />
                       <span className={clsx("mt-2 block text-[12.5px]", i === step ? "text-fg" : "text-fg-3")}>
                         <span className="num">0{i + 1}</span> {s}
                       </span>
@@ -73,7 +73,7 @@ export default function HostParty() {
                       </Field>
                       <Field label="Party name"><Input value={d.title} onChange={(v) => set("title", v)} /></Field>
                       <Field label="Message to guests">
-                        <textarea value={d.message} onChange={(e) => set("message", e.target.value)} rows={3} className="w-full rounded-[22px] border border-black/[0.08] bg-black/[0.03] p-5 text-[15px] outline-none focus:border-black/[0.08]" />
+                        <textarea value={d.message} onChange={(e) => set("message", e.target.value)} rows={3} className="w-full rounded-[22px] border border-hair bg-tint p-5 text-[15px] outline-none focus:border-hair" />
                       </Field>
                     </>
                   )}
@@ -96,7 +96,7 @@ export default function HostParty() {
                           {COVERS.map((c) => (
                             <button key={c} onClick={() => set("cover", c)} aria-pressed={d.cover === c} aria-label="Choose cover photo" className={clsx("relative shrink-0 overflow-hidden rounded-[20px] ring-2 transition", d.cover === c ? "ring-fg" : "ring-transparent opacity-70 hover:opacity-100")}>
                               <Photo id={c} alt="" w={240} h={300} className="h-28 w-22 w-[88px]" />
-                              {d.cover === c && <span className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-fg text-white"><ICheck size={14} /></span>}
+                              {d.cover === c && <span className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-fg text-ink"><ICheck size={14} /></span>}
                             </button>
                           ))}
                         </div>
@@ -140,18 +140,18 @@ export default function HostParty() {
               </div>
             </>
           ) : (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mt-10 rounded-[36px] border border-black/[0.08] p-7">
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mt-10 rounded-[36px] border border-hair p-7">
               <p className="label">Ready to send</p>
               <p className="mt-2 text-[22px] font-semibold tracking-[-0.02em]">Your invite is live 🎉</p>
               <p className="mt-2 text-fg-2">Share the link. It&apos;s private, unguessable and never appears in search.</p>
-              <div className="num mt-5 truncate rounded-[18px] bg-black/[0.05] px-4 py-3.5 text-[13px] text-fg-2">happenhere.co.uk/invite/k7Q2-mX9p-4Lr8</div>
+              <div className="num mt-5 truncate rounded-[18px] bg-tint px-4 py-3.5 text-[13px] text-fg-2">happenhere.co.uk/invite/k7Q2-mX9p-4Lr8</div>
               <div className="mt-5 flex flex-wrap gap-3">
                 <Pill href={`https://wa.me/?text=${encodeURIComponent(`You're invited to ${d.title}!`)}`} variant="flame">Share on WhatsApp</Pill>
                 <Pill href="/invite/k7Q2-mX9p-4Lr8" variant="ghost">Open guest view</Pill>
               </div>
               <div className="mt-8 grid grid-cols-4 gap-2 text-center">
                 {[["Going", 0], ["Maybe", 0], ["Can't", 0], ["Pending", 0]].map(([l, n]) => (
-                  <div key={l} className="rounded-[20px] bg-black/[0.04] py-4">
+                  <div key={l} className="rounded-[20px] bg-tint py-4">
                     <p className="num text-[22px]">{n}</p>
                     <p className="label mt-1 text-[10px]">{l}</p>
                   </div>
@@ -180,13 +180,13 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   );
 }
 function Input({ value, onChange, type = "text", placeholder }: { value: string; onChange: (v: string) => void; type?: string; placeholder?: string }) {
-  return <input type={type} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} className="num-input h-14 w-full rounded-[20px] border border-black/[0.08] bg-black/[0.03] px-5 text-[15px] outline-none [color-scheme:dark] placeholder:text-fg-3 focus:border-black/[0.08]" />;
+  return <input type={type} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} className="num-input h-14 w-full rounded-[20px] border border-hair bg-tint px-5 text-[15px] outline-none [color-scheme:dark] placeholder:text-fg-3 focus:border-hair" />;
 }
 function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <button role="switch" aria-checked={checked} onClick={() => onChange(!checked)} className="flex w-full items-center justify-between rounded-[22px] bg-black/[0.04] p-4 text-left text-[15px]">
+    <button role="switch" aria-checked={checked} onClick={() => onChange(!checked)} className="flex w-full items-center justify-between rounded-[22px] bg-tint p-4 text-left text-[15px]">
       {label}
-      <span className={clsx("relative h-7 w-12 rounded-full transition-colors", checked ? "bg-flame" : "bg-black/[0.07]")}>
+      <span className={clsx("relative h-7 w-12 rounded-full transition-colors", checked ? "bg-flame" : "bg-tint-2")}>
         <span className={clsx("absolute top-1 h-5 w-5 rounded-full bg-white transition-transform", checked ? "translate-x-6" : "translate-x-1")} />
       </span>
     </button>
