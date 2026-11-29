@@ -1,0 +1,194 @@
+"use client";
+
+import { useState } from "react";
+import clsx from "clsx";
+import { AnimatePresence, motion } from "motion/react";
+import { PHOTOS } from "@/lib/data";
+import { Chip, Photo, Pill } from "@/components/ui";
+import { ICheck } from "@/components/icons";
+import { Invitation, type PartyDraft } from "@/components/invitation";
+
+const TYPES = ["Birthday", "House party", "Anniversary", "Engagement", "Student night", "Family", "Something else"];
+const THEMES: { id: PartyDraft["theme"]; name: string }[] = [
+  { id: "flame", name: "Ember" },
+  { id: "teal", name: "Lagoon" },
+  { id: "blue", name: "Midnight" },
+  { id: "violet", name: "Disco" },
+  { id: "amber", name: "Golden" },
+];
+const COVERS = [PHOTOS.birthday, PHOTOS.party, PHOTOS.sparkle, PHOTOS.friends, PHOTOS.dinner];
+const STEPS = ["Basics", "When & where", "Look", "Guests"];
+
+export default function HostParty() {
+  const [step, setStep] = useState(0);
+  const [done, setDone] = useState(false);
+  const [d, setD] = useState<PartyDraft>({
+    type: "Birthday",
+    title: "Maya turns 25",
+    message: "Drinks, cake and a little too much dancing. Come as you are ✨",
+    date: "2026-12-19",
+    time: "20:00",
+    area: "Hackney, London",
+    theme: "flame",
+    cover: PHOTOS.birthday,
+    dress: "Something sparkly",
+    capacity: 40,
+    plusOnes: true,
+    approval: false,
+    deadline: "2026-12-15",
+  });
+  const set = <K extends keyof PartyDraft>(k: K, v: PartyDraft[K]) => setD((p) => ({ ...p, [k]: v }));
+
+  return (
+    <div className="mx-auto max-w-[1240px] px-4 pt-10 md:px-8">
+      <div className="grid gap-10 lg:grid-cols-[1fr_440px]">
+        <div>
+          <p className="label mb-3">Host a party · Free</p>
+          <h1 className="font-display text-[44px] leading-[0.98] md:text-[72px]">Throw it. We&apos;ll handle the <span className="accent text-[1.1em]">invites.</span></h1>
+          <p className="mt-5 max-w-lg text-[16px] text-fg-2">Private parties are free. Guests RSVP from a link — no app, no account. Your exact address is only shown to guests you&apos;ve approved.</p>
+
+          {!done ? (
+            <>
+              <ol className="mt-10 flex gap-2" aria-label="Steps">
+                {STEPS.map((s, i) => (
+                  <li key={s} className="flex-1">
+                    <button onClick={() => setStep(i)} className="w-full text-left" aria-current={step === i ? "step" : undefined}>
+                      <span className={clsx("block h-[3px] rounded-full transition-colors duration-500", i <= step ? "bg-flame" : "bg-black/[0.07]")} />
+                      <span className={clsx("mt-2 block text-[12.5px]", i === step ? "text-fg" : "text-fg-3")}>
+                        <span className="num">0{i + 1}</span> {s}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+
+              <AnimatePresence mode="wait">
+                <motion.div key={step} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }} className="mt-8 space-y-6">
+                  {step === 0 && (
+                    <>
+                      <Field label="What are you celebrating?">
+                        <div className="flex flex-wrap gap-2">
+                          {TYPES.map((t) => <Chip key={t} active={d.type === t} onClick={() => set("type", t)}>{t}</Chip>)}
+                        </div>
+                      </Field>
+                      <Field label="Party name"><Input value={d.title} onChange={(v) => set("title", v)} /></Field>
+                      <Field label="Message to guests">
+                        <textarea value={d.message} onChange={(e) => set("message", e.target.value)} rows={3} className="w-full rounded-[22px] border border-black/[0.08] bg-black/[0.03] p-5 text-[15px] outline-none focus:border-black/[0.08]" />
+                      </Field>
+                    </>
+                  )}
+                  {step === 1 && (
+                    <>
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <Field label="Date"><Input type="date" value={d.date} onChange={(v) => set("date", v)} /></Field>
+                        <Field label="Start time"><Input type="time" value={d.time} onChange={(v) => set("time", v)} /></Field>
+                      </div>
+                      <Field label="Area shown on invite" hint="Your full address is only revealed to approved guests.">
+                        <Input value={d.area} onChange={(v) => set("area", v)} />
+                      </Field>
+                      <Field label="Full address (private)"><Input value="" placeholder="e.g. Flat 3, 12 Example Road, E8" onChange={() => {}} /></Field>
+                    </>
+                  )}
+                  {step === 2 && (
+                    <>
+                      <Field label="Cover">
+                        <div className="flex gap-3 overflow-x-auto no-scrollbar">
+                          {COVERS.map((c) => (
+                            <button key={c} onClick={() => set("cover", c)} aria-pressed={d.cover === c} aria-label="Choose cover photo" className={clsx("relative shrink-0 overflow-hidden rounded-[20px] ring-2 transition", d.cover === c ? "ring-fg" : "ring-transparent opacity-70 hover:opacity-100")}>
+                              <Photo id={c} alt="" w={240} h={300} className="h-28 w-22 w-[88px]" />
+                              {d.cover === c && <span className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-fg text-white"><ICheck size={14} /></span>}
+                            </button>
+                          ))}
+                        </div>
+                      </Field>
+                      <Field label="Invitation style">
+                        <div className="flex flex-wrap gap-3">
+                          {THEMES.map((t) => (
+                            <button key={t.id} onClick={() => set("theme", t.id)} aria-pressed={d.theme === t.id} className={clsx("relative h-16 w-16 overflow-hidden rounded-full ring-2 transition", d.theme === t.id ? "ring-fg" : "ring-black/10")}>
+                              <span className={`blob blob-${t.id} !inset-0 !blur-md`} />
+                              <span className="sr-only">{t.name}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </Field>
+                      <Field label="Dress code"><Input value={d.dress} onChange={(v) => set("dress", v)} /></Field>
+                    </>
+                  )}
+                  {step === 3 && (
+                    <>
+                      <Field label="Guest limit">
+                        <div className="flex items-center gap-4">
+                          <input type="range" min={5} max={200} value={d.capacity} onChange={(e) => set("capacity", +e.target.value)} className="flex-1 accent-[#e5352b]" aria-label="Guest limit" />
+                          <span className="num w-12 text-right text-[18px]">{d.capacity}</span>
+                        </div>
+                      </Field>
+                      <Field label="RSVP by"><Input type="date" value={d.deadline} onChange={(v) => set("deadline", v)} /></Field>
+                      <Toggle label="Allow plus-ones" checked={d.plusOnes} onChange={(v) => set("plusOnes", v)} />
+                      <Toggle label="I approve each guest before they see the address" checked={d.approval} onChange={(v) => set("approval", v)} />
+                    </>
+                  )}
+                </motion.div>
+              </AnimatePresence>
+
+              <div className="mt-10 flex gap-3">
+                {step > 0 && <Pill variant="ghost" onClick={() => setStep(step - 1)}>Back</Pill>}
+                {step < STEPS.length - 1 ? (
+                  <Pill onClick={() => setStep(step + 1)}>Continue</Pill>
+                ) : (
+                  <Pill variant="flame" onClick={() => setDone(true)}>Create invitation</Pill>
+                )}
+              </div>
+            </>
+          ) : (
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mt-10 rounded-[36px] border border-black/[0.08] p-7">
+              <p className="label">Ready to send</p>
+              <p className="mt-2 text-[22px] font-semibold tracking-[-0.02em]">Your invite is live 🎉</p>
+              <p className="mt-2 text-fg-2">Share the link. It&apos;s private, unguessable and never appears in search.</p>
+              <div className="num mt-5 truncate rounded-[18px] bg-black/[0.05] px-4 py-3.5 text-[13px] text-fg-2">happenhere.co.uk/invite/k7Q2-mX9p-4Lr8</div>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <Pill href={`https://wa.me/?text=${encodeURIComponent(`You're invited to ${d.title}!`)}`} variant="flame">Share on WhatsApp</Pill>
+                <Pill href="/invite/k7Q2-mX9p-4Lr8" variant="ghost">Open guest view</Pill>
+              </div>
+              <div className="mt-8 grid grid-cols-4 gap-2 text-center">
+                {[["Going", 0], ["Maybe", 0], ["Can't", 0], ["Pending", 0]].map(([l, n]) => (
+                  <div key={l} className="rounded-[20px] bg-black/[0.04] py-4">
+                    <p className="num text-[22px]">{n}</p>
+                    <p className="label mt-1 text-[10px]">{l}</p>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </div>
+
+        <div className="lg:sticky lg:top-24 lg:self-start">
+          <p className="label mb-3 text-center">Live preview</p>
+          <Invitation d={d} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <p className="mb-2.5 text-[14px] font-medium">{label}</p>
+      {children}
+      {hint && <p className="mt-2 text-[12.5px] text-fg-3">{hint}</p>}
+    </div>
+  );
+}
+function Input({ value, onChange, type = "text", placeholder }: { value: string; onChange: (v: string) => void; type?: string; placeholder?: string }) {
+  return <input type={type} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} className="num-input h-14 w-full rounded-[20px] border border-black/[0.08] bg-black/[0.03] px-5 text-[15px] outline-none [color-scheme:dark] placeholder:text-fg-3 focus:border-black/[0.08]" />;
+}
+function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button role="switch" aria-checked={checked} onClick={() => onChange(!checked)} className="flex w-full items-center justify-between rounded-[22px] bg-black/[0.04] p-4 text-left text-[15px]">
+      {label}
+      <span className={clsx("relative h-7 w-12 rounded-full transition-colors", checked ? "bg-flame" : "bg-black/[0.07]")}>
+        <span className={clsx("absolute top-1 h-5 w-5 rounded-full bg-white transition-transform", checked ? "translate-x-6" : "translate-x-1")} />
+      </span>
+    </button>
+  );
+}

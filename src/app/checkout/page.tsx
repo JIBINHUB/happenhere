@@ -1,0 +1,143 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { fmtDate, fmtTime, gbp, getEvent } from "@/lib/data";
+import { useBooking } from "@/lib/booking";
+import { IArrowLeft, IShield } from "@/components/icons";
+import { MonoPill, Photo, Pill } from "@/components/ui";
+
+const HOLD_SECONDS = 8 * 60; // proposed hold window; configurable server-side
+
+export default function Checkout() {
+  const router = useRouter();
+  const { draft, addTicket, setDraft } = useBooking();
+  const [left, setLeft] = useState(HOLD_SECONDS);
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const [agree, setAgree] = useState(false);
+  const [paying, setPaying] = useState(false);
+
+  useEffect(() => {
+    const t = setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  const event = draft ? getEvent(draft.eventSlug) : undefined;
+  const lines = useMemo(() => {
+    if (!draft || !event) return [];
+    if (draft.seats.length) {
+      const byTier = new Map<string, string[]>();
+      draft.seats.forEach((s) => byTier.set(s.tierId, [...(byTier.get(s.tierId) ?? []), s.id]));
+      return [...byTier].map(([tierId, ids]) => {
+        const t = event.tiers.find((x) => x.id === tierId)!;
+        return { name: t.name, detail: ids.join(", "), qty: ids.length, unit: t.pricePence };
+      });
+    }
+    return (draft.gaQty ?? []).map((g) => {
+      const t = event.tiers.find((x) => x.id === g.tierId)!;
+      return { name: t.name, detail: "General admission", qty: g.qty, unit: t.pricePence };
+    });
+  }, [draft, event]);
+
+  if (!draft || !event) {
+    return (
+      <div className="mx-auto max-w-[560px] px-5 py-32 text-center">
+        <p className="font-display text-[32px]">Nothing in your basket.</p>
+        <Pill href="/discover" className="mt-6">Find an event</Pill>
+      </div>
+    );
+  }
+
+  const total = lines.reduce((s, l) => s + l.qty * l.unit, 0);
+  const mm = String(Math.floor(left / 60)).padStart(2, "0");
+  const ss = String(left % 60).padStart(2, "0");
+  const expired = left === 0;
+  const pct = left / HOLD_SECONDS;
+
+  const pay = () => {
+    setPaying(true);
+    setTimeout(() => {
+      const ref = `HH-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 1e6)).padStart(6, "0")}`;
+      addTicket({ ref, eventSlug: event.slug, performance: draft.performance, seats: draft.seats.map((s) => s.id), label: lines.map((l) => `${l.qty}× ${l.name}`).join(", "), totalPence: total, name: name.trim() });
+      setDraft(null);
+      router.push(`/tickets/${ref}`);
+    }, 1100);
+  };
+
+  return (
+    <div className="mx-auto max-w-[560px] px-5 pt-8">
+      <button onClick={() => router.back()} aria-label="Back" className="grid h-10 w-10 place-items-center rounded-full hover:bg-black/[0.07]"><IArrowLeft /></button>
+      <h1 className="font-display mt-4 text-[40px] leading-none">Checkout</h1>
+
+      {/* Hold timer – Aura "Day 14/30" card */}
+      <div className="relative mt-6 overflow-hidden rounded-[36px] card p-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="label">Seats held for you</p>
+            <p className="num mt-2 text-[34px] leading-none" aria-live="off">{mm}:{ss}</p>
+          </div>
+          <MonoPill tone={expired ? "dark" : "track"}>{expired ? "Expired" : "On hold"}</MonoPill>
+        </div>
+        <div className="mt-5 grid grid-cols-12 gap-1.5" aria-hidden>
+          {Array.from({ length: 12 }).map((_, i) => (
+            <span key={i} className="aspect-square rounded-full transition-colors duration-700" style={{ background: i < Math.ceil(pct * 12) ? "var(--color-flame)" : "rgb(255 255 255 / .12)" }} />
+          ))}
+        </div>
+        <p className="mt-4 text-[12.5px] text-fg-3">When the timer ends your seats are released for others. The server decides availability — this clock is only a guide.</p>
+      </div>
+
+      {/* Order */}
+      <div className="mt-3 overflow-hidden rounded-[36px] bg-white text-black">
+        <div className="flex items-center gap-4 border-b border-black/8 p-5">
+          <Photo id={event.cover} alt="" w={200} h={200} className="h-16 w-16 rounded-[18px]" />
+          <div className="min-w-0">
+            <p className="truncate text-[18px] font-semibold tracking-[-0.02em]">{event.title} {event.subtitle}</p>
+            <p className="num text-[12.5px] text-black/55">{fmtDate(draft.performance, { weekday: "short", day: "numeric", month: "short" })} · {fmtTime(draft.performance)} · {event.venue}</p>
+          </div>
+        </div>
+        <ul className="divide-y divide-black/8 px-5">
+          {lines.map((l) => (
+            <li key={l.name} className="flex items-center justify-between py-4">
+              <div>
+                <p className="text-[15px] font-medium">{l.qty} × {l.name}</p>
+                <p className="num text-[12px] text-black/50">{l.detail}</p>
+              </div>
+              <span className="num text-[15px]">{gbp(l.qty * l.unit)}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="flex items-center justify-between bg-black/[0.03] px-5 py-4">
+          <div>
+            <p className="label text-black/50">Total to pay</p>
+            <p className="text-[12px] text-black/50">Includes all mandatory fees and VAT</p>
+          </div>
+          <MonoPill tone="light" className="h-10 text-[16px]">{gbp(total)}</MonoPill>
+        </div>
+      </div>
+
+      <form className="mt-6 space-y-4" onSubmit={(e) => { e.preventDefault(); pay(); }}>
+        <label className="block">
+          <span className="label">Name on the tickets</span>
+          <input required value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Full name" className="mt-2 h-14 w-full rounded-[20px] border border-black/[0.08] bg-black/[0.03] px-5 text-[15px] outline-none placeholder:text-fg-3 focus:border-black/[0.08]" />
+        </label>
+        <label className="block">
+          <span className="label">Email for your tickets</span>
+          <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.co.uk" className="mt-2 h-14 w-full rounded-[20px] border border-black/[0.08] bg-black/[0.03] px-5 text-[15px] outline-none placeholder:text-fg-3 focus:border-black/[0.08]" />
+        </label>
+        <label className="flex items-start gap-3 text-[13.5px] text-fg-2">
+          <input type="checkbox" required checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 accent-[#e5352b]" />
+          <span>I agree to the organiser&apos;s terms: {event.terms}</span>
+        </label>
+        <Pill type="submit" variant="white" size="lg" className="w-full" disabled={expired || paying || !agree || !email || !name}>
+          {paying ? "Confirming…" : <>Pay <span className="num">{gbp(total)}</span></>}
+        </Pill>
+        <p className="flex items-center justify-center gap-2 text-center text-[12px] text-fg-3">
+          <IShield size={14} /> Demo checkout — no payment is taken. Card payments will run through Stripe.
+        </p>
+        {expired && <Link href={`/events/${event.slug}`} className="block text-center text-[14px] underline">Start again</Link>}
+      </form>
+    </div>
+  );
+}
