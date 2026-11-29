@@ -131,11 +131,11 @@ export function BottomNav() {
                   aria-current={t.on ? "page" : undefined}
                   aria-label={t.label}
                   className={clsx(
-                    "relative flex h-[46px] items-center justify-center rounded-full bg-[#16110e] text-white transition-[width,padding,background-color] duration-300 sm:h-[54px]",
-                    t.on ? "w-[58px] gap-2 min-[410px]:w-auto min-[410px]:px-4 sm:px-5" : "w-[46px] hover:bg-black sm:w-[54px]",
+                    "relative flex h-[46px] items-center justify-center rounded-full text-white transition-[width,padding,background-color] duration-300 sm:h-[54px]",
+                    t.on ? "w-[58px] gap-2 bg-flame shadow-[0_10px_24px_rgb(255_106_31/.45)] min-[410px]:w-auto min-[410px]:px-4 sm:px-5" : "w-[46px] bg-[#16110e] hover:bg-black sm:w-[54px]",
                   )}
                 >
-                  {t.on && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-[#16110e]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+                  {t.on && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-flame" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
                   <Icon size={20} bold={t.on} className="relative" />
                   {t.on && <span className="relative hidden text-[14px] font-medium min-[410px]:inline">{t.label}</span>}
                 </Link>
@@ -146,7 +146,7 @@ export function BottomNav() {
                     href="/host"
                     aria-label="Host a party"
                     aria-current={onParty ? "page" : undefined}
-                    className="group grid h-[46px] w-[46px] place-items-center rounded-full bg-flame text-white shadow-[0_10px_24px_rgb(255_106_31/.45)] transition-transform hover:scale-105 active:scale-95 sm:h-[54px] sm:w-[54px]"
+                    className={clsx("group grid h-[46px] w-[46px] place-items-center rounded-full text-white transition-[transform,background-color] hover:scale-105 active:scale-95 sm:h-[54px] sm:w-[54px]", onParty ? "bg-flame shadow-[0_10px_24px_rgb(255_106_31/.45)]" : "bg-[#16110e] hover:bg-black")}
                   >
                     <IParty size={22} bold={onParty} className="transition-transform duration-300 group-hover:-rotate-12" />
                   </Link>
