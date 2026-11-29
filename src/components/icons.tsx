@@ -132,3 +132,4 @@ export const ISpark = ({ className, size }: P) => (<svg {...svg(size)} className
 export const IZoomIn = ({ className, size }: P) => (<svg {...svg(size)} className={className}><path {...line} d="M11 3.8a7.2 7.2 0 1 0 0 14.4 7.2 7.2 0 1 0 0-14.4zM16.3 16.3L20 20M11 8v6M8 11h6" /></svg>);
 export const IZoomOut = ({ className, size }: P) => (<svg {...svg(size)} className={className}><path {...line} d="M11 3.8a7.2 7.2 0 1 0 0 14.4 7.2 7.2 0 1 0 0-14.4zM16.3 16.3L20 20M8 11h6" /></svg>);
 export const IMusic = ({ className, size }: P) => (<svg {...svg(size)} className={className}><path {...line} d="M9 17.5V6.2l10-2v11.3M9 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 15.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z" /></svg>);
+export const IMoon = ({ className, size }: P) => (<svg {...svg(size)} className={className}><path {...line} d="M19.5 14.6A7.6 7.6 0 0 1 9.4 4.5a7.6 7.6 0 1 0 10.1 10.1z" /></svg>);

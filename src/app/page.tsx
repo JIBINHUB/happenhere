@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { PHOTOS, REQUESTS, gbp } from "@/lib/data";
 import { AvatarStack, DemoBadge, Photo, Pill, SectionHead, SeeAll } from "@/components/ui";
-import { IArrowRight } from "@/components/icons";
+import { IArrowRight, IMoon } from "@/components/icons";
 import { LocationPill } from "@/components/location-pill";
 import { Reveal } from "@/components/reveal";
 import { SocialFeed } from "@/components/social-feed";
@@ -26,7 +26,7 @@ export default function Home() {
       {/* Greeting + city */}
       <section className="mt-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[13px] text-fg-3">Good evening 👋</p>
+          <p className="flex items-center gap-1.5 text-[13px] text-fg-3"><IMoon size={14} className="text-flame" /> Good evening</p>
           <h1 className="mt-0.5 text-[26px] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-[32px]">
             Don&apos;t just discover events. <span className="text-flame">Make them happen.</span>
           </h1>
