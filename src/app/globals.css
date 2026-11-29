@@ -35,7 +35,7 @@
   --color-seat-sold: rgb(255 255 255 / 0.1);
 
   --font-sans: var(--font-urbanist), system-ui, sans-serif;
-  --font-display: var(--font-unbounded), system-ui, sans-serif;
+  --font-display: var(--font-heading), system-ui, sans-serif;
   --font-numeric: var(--font-outfit), system-ui, sans-serif;
   --font-mono: var(--font-urbanist), system-ui, sans-serif;
 
@@ -45,8 +45,8 @@
 :root { color-scheme: dark; }
 html { background: var(--color-ink); }
 
-/* Headings: Unbounded — wide, rounded, festival-poster energy */
-h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
+/* Headings: Sora (Codec Pro stand-in) — minimal, geometric */
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.035em; }
 
 body {
   background: transparent; /* lets the fixed .ambient red/white blend show through */
@@ -123,7 +123,7 @@ body {
   .blob-rose { background: radial-gradient(45% 45% at 50% 55%, #9f1239 0%, #f43f5e 40%, #fecdd3 70%, transparent 85%); }
 }
 
-/* Numbers stay in Outfit (Unbounded digits are too wide for times/prices): Outfit, semibold, even-width digits — sits outside the layer so it wins over light utility weights */
+/* Numbers stay in Outfit for even, compact digits: Outfit, semibold, even-width digits — sits outside the layer so it wins over light utility weights */
 .num {
   font-family: var(--font-numeric);
   font-variant-numeric: tabular-nums lining-nums;

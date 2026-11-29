@@ -23,7 +23,7 @@ export default function Home() {
       <section className="grid gap-7 pt-4 md:pt-8 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-14">
         <Reveal>
           <p className="text-[13px] text-fg-2">Your nights out, effortlessly.</p>
-          <h1 className="mt-3 text-[32px] font-bold leading-[1.08] tracking-[-0.03em] sm:text-[44px] lg:text-[56px]">
+          <h1 className="mt-3 text-[36px] font-semibold leading-[1.06] tracking-[-0.04em] sm:text-[50px] lg:text-[62px]">
             <span className="accent">Don&apos;t just discover</span> events. Make them <span className="accent">happen.</span>
           </h1>
 
