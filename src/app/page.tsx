@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { EVENTS, PHOTOS, REQUESTS, gbp } from "@/lib/data";
-import { FeaturedCard, HeroCard } from "@/components/event-card";
+import { FeaturedCard } from "@/components/event-card";
 import { AvatarStack, DemoBadge, Photo, Pill, SectionHead, SeeAll } from "@/components/ui";
 import { IArrowRight, IParty, IPlus } from "@/components/icons";
 import { LocationPill } from "@/components/location-pill";
 import { Reveal } from "@/components/reveal";
 import { HomeFeed } from "./home-feed";
 import { StoriesRow } from "@/components/stories";
+import { UpcomingHero } from "@/components/upcoming-hero";
 
 const PILLARS = [
   { href: "/discover", tag: "Discover", title: ["Find it", "tonight."], body: "Gigs, comedy, club nights and community events across the UK.", photo: PHOTOS.crowdLights, cta: "Explore events" },
@@ -16,7 +17,6 @@ const PILLARS = [
 ];
 
 export default function Home() {
-  const hero = EVENTS[0];
   const req = REQUESTS[0];
   return (
     <div className="mx-auto max-w-[1240px] px-5 md:px-8">
@@ -25,15 +25,13 @@ export default function Home() {
         <StoriesRow />
       </div>
 
-      {/* HERO */}
-      <section className="grid gap-7 pt-8 md:pt-10 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-14">
-        <Reveal>
-          <p className="text-[13px] text-fg-2">Your nights out, effortlessly.</p>
-          <h1 className="mt-3 text-[36px] font-semibold leading-[1.06] tracking-[-0.04em] sm:text-[50px] lg:text-[62px]">
+      {/* HERO — upcoming events in your city, on a spring arc */}
+      <section className="pt-8 md:pt-10">
+        <Reveal className="text-center">
+          <h1 className="mx-auto max-w-[18ch] text-[32px] font-semibold leading-[1.08] tracking-[-0.04em] sm:text-[44px] lg:text-[54px]">
             <span className="accent">Don&apos;t just discover</span> events. Make them <span className="accent">happen.</span>
           </h1>
-
-          <div className="mt-7 flex flex-wrap items-center gap-2.5">
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
             <LocationPill />
             <Link href="/host" className="soft-btn flex h-12 items-center gap-2 rounded-full px-4 text-[14px] font-semibold">
               <IParty size={18} className="text-flame" /> Host a party
@@ -42,25 +40,10 @@ export default function Home() {
               <IPlus size={20} />
             </Link>
           </div>
-
-          <dl className="mt-8 hidden max-w-[440px] grid-cols-3 gap-3 lg:grid">
-            {[
-              ["Tonight", "24 events"],
-              ["Near you", "8 parties"],
-              ["From", gbp(1200)],
-            ].map(([k, v]) => (
-              <div key={k} className="soft-btn rounded-[22px] px-4 py-3">
-                <dt className="text-[12px] text-fg-3">{k}</dt>
-                <dd className="num text-[18px] font-bold tracking-[-0.02em]">{v}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-2 hidden text-[11px] text-fg-3 lg:block">Demo figures</p>
         </Reveal>
-
-        <Reveal delay={0.1}>
-          <HeroCard e={hero} className="aspect-[4/4.3] sm:aspect-[16/13]" />
-        </Reveal>
+        <div className="mt-8">
+          <UpcomingHero />
+        </div>
       </section>
 
       {/* WHAT'S ON — segmented control, date pills, timeline */}

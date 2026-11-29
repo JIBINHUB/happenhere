@@ -22,6 +22,7 @@ export function LocationPill() {
         onChange={(e) => {
           setCity(e.target.value);
           try { localStorage.setItem("hh.city", e.target.value); } catch {}
+          window.dispatchEvent(new CustomEvent("hh:city", { detail: e.target.value }));
         }}
         className="appearance-none bg-transparent pr-6 font-semibold outline-none"
       >

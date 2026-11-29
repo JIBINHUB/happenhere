@@ -1,7 +1,7 @@
 import Link from "next/link";
 import clsx from "clsx";
 import { AVATARS, img } from "@/lib/data";
-import { IArrowRight } from "./icons";
+import { IArrowRight } from "../icons";
 
 type PillProps = {
   href?: string;
