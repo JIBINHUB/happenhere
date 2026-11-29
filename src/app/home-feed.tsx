@@ -33,7 +33,7 @@ export function HomeFeed() {
   }).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
 
   return (
-    <section className="mt-12 grid gap-6 lg:grid-cols-[420px_1fr] lg:gap-10" aria-labelledby="whats-on">
+    <section className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-[420px_minmax(0,1fr)] lg:gap-10" aria-labelledby="whats-on">
       <div>
         <h2 id="whats-on" className="text-[20px] font-bold tracking-[-0.03em] md:text-[26px]">What&apos;s on</h2>
 
@@ -84,9 +84,9 @@ export function HomeFeed() {
       <ol className="relative">
         <AnimatePresence mode="popLayout" initial={false}>
           {list.map((e) => (
-            <motion.li key={e.slug} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} className="grid grid-cols-[64px_1fr] items-center gap-3 border-t border-line py-3 first:border-t-0">
+            <motion.li key={e.slug} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} className="grid grid-cols-[52px_minmax(0,1fr)] items-center gap-2.5 sm:grid-cols-[64px_minmax(0,1fr)] sm:gap-3 border-t border-line py-3 first:border-t-0">
               <div className="leading-tight">
-                <p className="num text-[20px] font-bold tracking-[-0.02em]">{fmtTime(e.startsAt).replace(/\s?[AP]M/, "")}</p>
+                <p className="num text-[17px] font-bold tracking-[-0.02em] sm:text-[20px]">{fmtTime(e.startsAt).replace(/\s?[AP]M/, "")}</p>
                 <p className="num text-[11.5px] text-fg-2">{fmtTime(e.startsAt).slice(-2).toLowerCase()} · {fmtDate(e.startsAt, { day: "numeric", month: "short" })}</p>
               </div>
               <NearCard e={e} />

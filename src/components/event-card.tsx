@@ -87,14 +87,14 @@ export function FeaturedCard({ e, className }: { e: EventItem; className?: strin
 export function NearCard({ e, className }: { e: EventItem; className?: string }) {
   const from = fromPrice(e);
   return (
-    <Link href={`/events/${e.slug}`} className={clsx("card group flex items-center gap-3.5 rounded-[24px] p-2.5 pr-4 transition-transform hover:-translate-y-0.5", className)}>
-      <Photo id={e.cover} alt="" w={220} h={220} className="h-[64px] w-[64px] shrink-0 rounded-full" />
+    <Link href={`/events/${e.slug}`} className={clsx("card group flex items-center gap-3 rounded-[22px] p-2 pr-3.5 sm:gap-3.5 sm:rounded-[24px] sm:p-2.5 sm:pr-4 transition-transform hover:-translate-y-0.5", className)}>
+      <Photo id={e.cover} alt="" w={220} h={220} className="h-12 w-12 shrink-0 rounded-full sm:h-[64px] sm:w-[64px]" />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[15.5px] font-bold tracking-[-0.02em]">{e.title} {e.subtitle}</p>
+        <p className="line-clamp-2 text-[14.5px] font-bold leading-snug tracking-[-0.02em] sm:text-[15.5px]">{e.title} {e.subtitle}</p>
         <p className="truncate text-[12.5px] text-fg-3">{e.category} · {e.venue}, {e.city}</p>
       </div>
       <div className="shrink-0 text-right">
-        <p className="num flex items-center justify-end gap-1 text-[13.5px]"><IClock size={14} /> {fmtTime(e.startsAt)}</p>
+        <p className="num hidden items-center justify-end gap-1 text-[13.5px] sm:flex"><IClock size={14} /> {fmtTime(e.startsAt)}</p>
         <p className="num mt-0.5 text-[15px] font-bold text-flame-2">{from === 0 ? "Free" : gbp(from)}</p>
       </div>
     </Link>

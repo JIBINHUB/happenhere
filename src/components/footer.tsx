@@ -4,7 +4,7 @@ import { Logo } from "./nav";
 export function Footer() {
   return (
     <footer className="mx-auto mt-24 max-w-[1240px] px-4 pb-32 md:px-8 md:pb-12">
-      <div className="grid gap-10 border-t border-hair pt-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="grid grid-cols-1 gap-10 border-t border-hair pt-10 md:grid-cols-[1.4fr_1fr_1fr_minmax(0,1fr)]">
         <div>
           <Logo />
           <p className="mt-4 max-w-sm text-[14px] leading-relaxed text-fg-3">

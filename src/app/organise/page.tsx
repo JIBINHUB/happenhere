@@ -10,7 +10,7 @@ export default function Organise() {
   const ev = EVENTS[0];
   return (
     <div className="mx-auto max-w-[1240px] px-4 pt-10 md:px-8">
-      <section className="grid gap-10 md:grid-cols-[1.1fr_1fr] md:items-end">
+      <section className="grid grid-cols-1 gap-10 md:grid-cols-[1.1fr_minmax(0,1fr)] md:items-end">
         <div>
           <p className="label mb-3">Organise &amp; sell tickets</p>
           <h1 className="font-display text-[33px] leading-[1.06] md:text-[59px]">
@@ -35,7 +35,7 @@ export default function Organise() {
           <DemoBadge />
         </div>
 
-        <div className="grid gap-5 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
           {/* Sales card – Spend style */}
           <div className="relative isolate overflow-hidden rounded-[48px] bg-card p-7 lg:col-span-2">
             <div className="blob blob-flame -z-10 !inset-[10%_-20%_-30%_20%]" />
@@ -82,7 +82,7 @@ export default function Organise() {
         </div>
 
         {/* Check-in strip – Day 14/30 style */}
-        <div className="mt-5 grid gap-5 md:grid-cols-[1fr_1.3fr]">
+        <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-[1fr_1.3fr]">
           <div className="relative overflow-hidden rounded-[40px] card p-6">
             <p className="text-[15px] font-medium">Check-ins</p>
             <div className="my-6 grid grid-cols-10 gap-1.5" aria-hidden>
@@ -123,7 +123,7 @@ export default function Organise() {
       </section>
 
       {/* Demand for organisers */}
-      <section className="mt-16 grid items-center gap-8 md:grid-cols-2">
+      <section className="mt-16 grid grid-cols-1 items-center gap-8 md:grid-cols-2">
         <div className="on-photo relative isolate aspect-[4/3] overflow-hidden rounded-[44px]">
           <Photo id={PHOTOS.crowd2} alt="" w={1200} className="absolute inset-0 -z-10 h-full w-full" />
           <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 to-black/10" />

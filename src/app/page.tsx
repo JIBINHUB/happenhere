@@ -62,7 +62,7 @@ export default function Home() {
       {/* FOUR PILLARS */}
       <section className="mt-12" aria-labelledby="pillars">
         <SectionHead title={<span id="pillars"><span className="accent">Four ways to</span> make it happen</span>} />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PILLARS.map((p, i) => (
             <Reveal key={p.href} delay={i * 0.05}>
               <Link href={p.href} className="group block rounded-[32px] bg-gradient-to-b from-[#1a1415] to-[#2a1112] p-2.5 shadow-[0_16px_40px_rgb(0_0_0/.35)] ring-1 ring-white/[0.06]">
@@ -89,7 +89,7 @@ export default function Home() {
       </section>
 
       {/* MAKE IT HAPPEN */}
-      <section className="mt-14 grid gap-4 lg:grid-cols-[1.1fr_1fr]">
+      <section className="mt-14 grid grid-cols-1 gap-4 lg:grid-cols-[1.1fr_minmax(0,1fr)]">
         <div className="on-photo relative isolate overflow-hidden rounded-[34px] bg-gradient-to-br from-[#e5352b] via-[#a3201a] to-[#2a0b0a] p-6 text-white md:p-9">
           <p className="text-[12px] font-semibold uppercase tracking-[0.12em] opacity-85">Trending request · {req.city}</p>
           <h2 className="mt-3 text-[28px] font-bold leading-[1.08] tracking-[-0.03em] md:text-[38px]">

@@ -37,7 +37,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   };
 
   return (
-    <article className="mx-auto max-w-[1240px] lg:grid lg:grid-cols-[1fr_1fr] lg:gap-10 lg:px-8 lg:pt-8">
+    <article className="mx-auto max-w-[1240px] lg:grid lg:grid-cols-[1fr_minmax(0,1fr)] lg:gap-10 lg:px-8 lg:pt-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* HERO PHOTO */}

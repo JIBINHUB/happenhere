@@ -11,7 +11,7 @@ const STATUS = { gathering: "Gathering interest", proposals: "Proposals open", c
 export default function MakeItHappen() {
   return (
     <div className="mx-auto max-w-[1240px] px-4 pt-10 md:px-8">
-      <div className="grid gap-10 md:grid-cols-[1.2fr_1fr] md:items-end">
+      <div className="grid grid-cols-1 gap-10 md:grid-cols-[1.2fr_minmax(0,1fr)] md:items-end">
         <div>
           <p className="label mb-3">Make events happen</p>
           <h1 className="font-display text-[33px] leading-[1.06] md:text-[59px]">Can&apos;t find it? <span className="accent text-[1.1em]">Ask for it.</span></h1>
@@ -31,7 +31,7 @@ export default function MakeItHappen() {
         <p className="text-[13px] text-fg-3">Voting is free and is never a purchase. The top proposal isn&apos;t automatically binding.</p>
       </div>
 
-      <section className="mt-10 grid gap-5 md:grid-cols-3" aria-label="Trending requests">
+      <section className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3" aria-label="Trending requests">
         {REQUESTS.map((r) => (
           <Link key={r.id} href={`/make-it-happen/${r.id}`} className="group overflow-hidden rounded-[36px] bg-white text-black transition-transform duration-500 hover:-translate-y-1">
             <div className="relative h-44 overflow-hidden">
@@ -53,7 +53,7 @@ export default function MakeItHappen() {
         ))}
       </section>
 
-      <section className="mt-20 grid gap-8 md:grid-cols-[1fr_1.1fr]">
+      <section className="mt-20 grid grid-cols-1 gap-8 md:grid-cols-[1fr_1.1fr]">
         <div>
           <h2 className="font-display text-[27px] leading-[1] md:text-[36px]">Start a request</h2>
           <p className="mt-4 max-w-md text-fg-2">Similar requests may be merged after review so demand isn&apos;t split. Don&apos;t include anyone&apos;s personal details.</p>

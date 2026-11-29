@@ -41,7 +41,7 @@ export default function HostParty() {
 
   return (
     <div className="mx-auto max-w-[1240px] px-4 pt-10 md:px-8">
-      <div className="grid gap-10 lg:grid-cols-[1fr_440px]">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_440px]">
         <div>
           <p className="label mb-3">Host a party · Free</p>
           <h1 className="font-display text-[33px] leading-[1.06] md:text-[53px]">Throw it. We&apos;ll handle the <span className="accent text-[1.1em]">invites.</span></h1>
@@ -79,7 +79,7 @@ export default function HostParty() {
                   )}
                   {step === 1 && (
                     <>
-                      <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <Field label="Date"><Input type="date" value={d.date} onChange={(v) => set("date", v)} /></Field>
                         <Field label="Start time"><Input type="time" value={d.time} onChange={(v) => set("time", v)} /></Field>
                       </div>

@@ -20,7 +20,7 @@ export function RequestForm() {
         <span className="mb-2 block text-[14px] font-medium">What should happen?</span>
         <input required placeholder="e.g. A Malayalam concert in Manchester" className="h-14 w-full rounded-[20px] border border-hair bg-tint px-5 outline-none placeholder:text-fg-3 focus:border-hair" />
       </label>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="block">
           <span className="mb-2 block text-[14px] font-medium">City</span>
           <select className="h-14 w-full rounded-[20px] border border-hair bg-tint px-5 outline-none [&>option]:bg-ink">{CITIES.map((c) => <option key={c}>{c}</option>)}</select>

@@ -40,7 +40,7 @@ export function RequestDetail({ r }: { r: EventRequest }) {
       </header>
 
       {/* Momentum + funnel – Aura colour cards */}
-      <section className="mt-5 grid gap-5 md:grid-cols-[1.2fr_1fr]">
+      <section className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-[1.2fr_minmax(0,1fr)]">
         <div className="relative isolate overflow-hidden rounded-[44px] bg-card p-7">
           <div className="blob blob-teal -z-10" />
           <p className="text-center text-[14px] font-medium text-fg/90">Interest · last 8 weeks</p>
@@ -69,7 +69,7 @@ export function RequestDetail({ r }: { r: EventRequest }) {
       </section>
 
       {/* Votes */}
-      <section className="mt-5 grid gap-5 md:grid-cols-2">
+      <section className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
         <VoteCard title="When works best?" data={bump(r.dateVotes, dateVote)} pick={dateVote} onPick={setDateVote} caption="Preferred month" />
         <VoteCard title="What would you pay?" data={bump(r.budgetVotes, budgetVote)} pick={budgetVote} onPick={setBudgetVote} caption="Budget per ticket" />
       </section>
@@ -90,7 +90,7 @@ export function RequestDetail({ r }: { r: EventRequest }) {
             <p className="mt-2 text-fg-2">Verified organisers are notified as interest grows. Share the request to speed it up.</p>
           </div>
         ) : (
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             {r.proposals.map((p, i) => {
               const votes = p.votes + (proposalVote === p.id ? 1 : 0);
               const pct = Math.round((votes / totalPV) * 100);

@@ -16,15 +16,31 @@ const TABS = [
 ];
 
 /**
- * Brand mark: a black squircle with a lowercase "h" monogram and a red dot —
- * the dot is the "here", the pin on the map where things happen.
+ * Brand mark: a red gradient squircle with a white lowercase "h" whose stem pops a
+ * little confetti burst — part monogram, part party popper.
  */
 export function LogoMark({ size = 32, className }: { size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden className={className}>
-      <rect width="32" height="32" rx="10" fill="var(--color-fg)" />
-      <path d="M11 8.5v15M11 16.5a5 5 0 0 1 10 0v7" fill="none" stroke="var(--color-ink)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="21.5" cy="9.5" r="2.6" fill="var(--color-flame, #e5352b)" />
+      <defs>
+        <linearGradient id="hh-mark" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#ff7a4f" />
+          <stop offset=".55" stopColor="#e5352b" />
+          <stop offset="1" stopColor="#a11d16" />
+        </linearGradient>
+      </defs>
+      <rect width="32" height="32" rx="10" fill="url(#hh-mark)" />
+      <rect x=".5" y=".5" width="31" height="31" rx="9.5" fill="none" stroke="#fff" strokeOpacity=".18" />
+      {/* h */}
+      <path d="M10.5 11v12.5M10.5 18a4.75 4.75 0 0 1 9.5 0v5.5" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      {/* confetti burst from the top of the stem */}
+      <g stroke="#fff" strokeWidth="2" strokeLinecap="round">
+        <path d="M10.5 7.2V5.6" />
+        <path d="M13.6 8.1l1.1-1.1" />
+        <path d="M7.4 8.1L6.3 7" />
+      </g>
+      <circle cx="22.6" cy="9.4" r="1.7" fill="#fff" />
+      <circle cx="18.2" cy="6.6" r="1" fill="#fff" fillOpacity=".8" />
     </svg>
   );
 }
@@ -57,7 +73,7 @@ export function Nav() {
 
   return (
     <header className="relative z-40">
-      <div className="mx-auto grid h-[76px] max-w-[1240px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-5 md:px-8">
+      <div className="mx-auto grid h-[76px] max-w-[1240px] grid-cols-[1fr_auto_minmax(0,1fr)] items-center gap-3 px-5 md:px-8">
         <Link href="/onboarding" aria-label="Your profile" className="flex items-center gap-3 justify-self-start">
           <span className="block h-11 w-11 overflow-hidden rounded-full ring-2 ring-flame/70 shadow-md">
             {/* eslint-disable-next-line @next/next/no-img-element */}
