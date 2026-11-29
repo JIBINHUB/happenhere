@@ -291,7 +291,7 @@ export function ArcCarousel({ items, initialIndex = 0, gapAngle = 15, autoplayMs
         {/* Soft arch glow */}
         <div
           aria-hidden
-          className="pointer-events-none absolute left-1/2 z-0 -translate-x-1/2 rounded-[50%_50%_0_0] bg-[radial-gradient(50%_50%_at_50%_0%,rgb(229_53_43/.28),rgb(229_53_43/.05)_60%,transparent_75%)]"
+          className="pointer-events-none absolute left-1/2 z-0 -translate-x-1/2 rounded-[50%_50%_0_0] bg-[radial-gradient(50%_50%_at_50%_0%,rgb(255_106_31/.28),rgb(255_106_31/.05)_60%,transparent_75%)]"
           style={{ top: dims.top + dims.cardH * 0.72, width: dims.radius * 1.9, height: dims.radius }}
         />
 
@@ -365,7 +365,7 @@ export function ArcCarousel({ items, initialIndex = 0, gapAngle = 15, autoplayMs
             onClick={() => go(i)}
             className={clsx(
               "relative h-1.5 overflow-hidden rounded-full transition-[width,background-color] duration-500 ease-[var(--ease-out-soft)]",
-              i === focused ? "w-8 bg-white/15" : "w-1.5 bg-white/25 hover:bg-white/45",
+              i === focused ? "w-8 bg-black/10" : "w-1.5 bg-black/20 hover:bg-black/35",
             )}
           >
             {i === focused && (

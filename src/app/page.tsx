@@ -1,13 +1,11 @@
 import Link from "next/link";
-import { EVENTS, PHOTOS, REQUESTS, gbp } from "@/lib/data";
-import { FeaturedCard } from "@/components/event-card";
+import { PHOTOS, REQUESTS, gbp } from "@/lib/data";
 import { AvatarStack, DemoBadge, Photo, Pill, SectionHead, SeeAll } from "@/components/ui";
-import { IArrowRight, IParty, IPlus } from "@/components/icons";
+import { IArrowRight } from "@/components/icons";
 import { LocationPill } from "@/components/location-pill";
 import { Reveal } from "@/components/reveal";
-import { HomeFeed } from "./home-feed";
+import { SocialFeed } from "@/components/social-feed";
 import { StoriesRow } from "@/components/stories";
-import { UpcomingHero } from "@/components/upcoming-hero";
 
 const PILLARS = [
   { href: "/discover", tag: "Discover", title: ["Find it", "tonight."], body: "Gigs, comedy, club nights and community events across the UK.", photo: PHOTOS.crowdLights, cta: "Explore events" },
@@ -21,43 +19,25 @@ export default function Home() {
   return (
     <div className="mx-auto max-w-[1240px] px-5 md:px-8">
       {/* STORIES — ongoing events */}
-      <div className="pt-2">
+      <div className="pt-1">
         <StoriesRow />
       </div>
 
-      {/* HERO — upcoming events in your city, on a spring arc */}
-      <section className="pt-8 md:pt-10">
-        <Reveal className="text-center">
-          <h1 className="mx-auto max-w-[18ch] text-[32px] font-semibold leading-[1.08] tracking-[-0.04em] sm:text-[44px] lg:text-[54px]">
-            <span className="accent">Don&apos;t just discover</span> events. Make them <span className="accent">happen.</span>
+      {/* Greeting + city */}
+      <section className="mt-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-[13px] text-fg-3">Good evening 👋</p>
+          <h1 className="mt-0.5 text-[26px] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-[32px]">
+            Don&apos;t just discover events. <span className="text-flame">Make them happen.</span>
           </h1>
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-            <LocationPill />
-            <Link href="/host" className="soft-btn flex h-12 items-center gap-2 rounded-full px-4 text-[14px] font-semibold">
-              <IParty size={18} className="text-flame" /> Host a party
-            </Link>
-            <Link href="/organise" aria-label="Create an event" className="grid h-12 w-12 place-items-center rounded-full bg-fg text-ink shadow-lg transition-transform hover:scale-105">
-              <IPlus size={20} />
-            </Link>
-          </div>
-        </Reveal>
-        <div className="mt-8">
-          <UpcomingHero />
         </div>
+        <LocationPill />
       </section>
 
-      {/* WHAT'S ON — segmented control, date pills, timeline */}
-      <HomeFeed />
-
-      {/* UPCOMING */}
-      <section className="mt-14">
-        <SectionHead title="Upcoming near you" action={<SeeAll href="/discover" />} />
-        <div className="no-scrollbar -mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-4 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
-          {EVENTS.slice(1, 4).map((e) => (
-            <FeaturedCard key={e.slug} e={e} className="aspect-[4/4.2] w-[82vw] shrink-0 snap-start sm:w-[46vw] md:w-auto" />
-          ))}
-        </div>
-      </section>
+      {/* Categories + upcoming events on the spring arc */}
+      <div className="mt-6">
+        <SocialFeed />
+      </div>
 
       {/* FOUR PILLARS */}
       <section className="mt-12" aria-labelledby="pillars">
@@ -65,7 +45,7 @@ export default function Home() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PILLARS.map((p, i) => (
             <Reveal key={p.href} delay={i * 0.05}>
-              <Link href={p.href} className="group block rounded-[32px] bg-gradient-to-b from-[#1a1415] to-[#2a1112] p-2.5 shadow-[0_16px_40px_rgb(0_0_0/.35)] ring-1 ring-white/[0.06]">
+              <Link href={p.href} className="group block rounded-[32px] bg-gradient-to-b from-white to-[#fff1e6] p-2.5 shadow-[0_16px_40px_rgb(120_50_10/.08)] ring-1 ring-white">
                 <div className="relative overflow-hidden rounded-[24px]">
                   <Photo id={p.photo} alt="" w={700} h={460} className="aspect-[4/2.9] w-full transition-transform duration-[900ms] group-hover:scale-105" />
                   <span className="glass-btn absolute left-1/2 top-3 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1 text-[11.5px] font-semibold">{p.tag}</span>
@@ -90,7 +70,7 @@ export default function Home() {
 
       {/* MAKE IT HAPPEN */}
       <section className="mt-14 grid grid-cols-1 gap-4 lg:grid-cols-[1.1fr_minmax(0,1fr)]">
-        <div className="on-photo relative isolate overflow-hidden rounded-[34px] bg-gradient-to-br from-[#e5352b] via-[#a3201a] to-[#2a0b0a] p-6 text-white md:p-9">
+        <div className="on-photo relative isolate overflow-hidden rounded-[34px] bg-gradient-to-br from-[#ff6a1f] via-[#a3201a] to-[#2a0b0a] p-6 text-white md:p-9">
           <p className="text-[12px] font-semibold uppercase tracking-[0.12em] opacity-85">Trending request · {req.city}</p>
           <h2 className="mt-3 text-[28px] font-bold leading-[1.08] tracking-[-0.03em] md:text-[38px]">
             The concert didn&apos;t exist. <span className="accent">So they asked.</span>

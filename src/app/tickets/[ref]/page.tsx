@@ -41,7 +41,7 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
   return (
     <div className="relative isolate min-h-dvh overflow-hidden">
       {/* Orange wash */}
-      <div className="absolute inset-x-0 top-0 -z-10 h-[560px] bg-gradient-to-b from-[#e5352b] via-[#ee6a5f] to-transparent" />
+      <div className="absolute inset-x-0 top-0 -z-10 h-[560px] bg-gradient-to-b from-[#ff6a1f] via-[#ee6a5f] to-transparent" />
       <div className="absolute inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(60%_50%_at_85%_0%,rgb(255_255_255/.35),transparent_70%)]" />
 
       <div className="mx-auto max-w-[460px] px-5 pt-5">

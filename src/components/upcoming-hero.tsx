@@ -2,13 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { EVENTS, fmtDate, fmtTime, gbp, img } from "@/lib/data";
+import { EVENTS, EventItem, fmtDate, fmtTime, gbp, img } from "@/lib/data";
 import { ArcCarousel, type ArcItem } from "./ui/arc-carousel";
 import { fromPrice } from "./event-card";
 import { IArrowRight } from "./icons";
 
 /** Home hero: upcoming events in the viewer's chosen city, on a spring arc. */
-export function UpcomingHero() {
+export function UpcomingHero({ match, filterKey = "all" }: { match?: (e: EventItem) => boolean; filterKey?: string } = {}) {
   const [city, setCity] = useState("London");
 
   useEffect(() => {
@@ -22,7 +22,7 @@ export function UpcomingHero() {
   }, []);
 
   const { items, localCount, start } = useMemo(() => {
-    const sorted = [...EVENTS].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+    const sorted = [...EVENTS].filter((e) => (match ? match(e) : true)).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
     const local = sorted.filter((e) => e.city === city);
     const rest = sorted.filter((e) => e.city !== city);
     // Put your city's events in the centre of the arc, with other UK events either side
@@ -42,7 +42,8 @@ export function UpcomingHero() {
       };
     });
     return { items: list, localCount: local.length, start };
-  }, [city]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [city, filterKey]);
 
   return (
     <section aria-labelledby="upcoming-title" className="relative">
@@ -58,7 +59,7 @@ export function UpcomingHero() {
       </p>
 
       <ArcCarousel
-        key={city}
+        key={`${city}-${filterKey}`}
         items={items}
         initialIndex={start}
         ariaLabel={`Upcoming events near ${city}`}

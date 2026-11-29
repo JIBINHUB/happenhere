@@ -9,7 +9,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { EVENTS, EventItem, fmtDate, fmtTime, gbp } from "@/lib/data";
+import { AVATARS, EVENTS, EventItem, fmtDate, fmtTime, gbp } from "@/lib/data";
 import { Photo } from "./ui";
 import { ICheck, IClock, IPin, IPlus, IVerified, IX } from "./icons";
 import { fromPrice } from "./event-card";
@@ -51,21 +51,22 @@ export function StoriesRow() {
 
   return (
     <section aria-label="Happening now" className="relative">
-      <div className="mb-3 flex items-center justify-between">
-        <p className="flex items-center gap-2 text-[13px] font-semibold">
-          <span className="live-dot h-2 w-2 rounded-full bg-flame" /> Happening now
-        </p>
-        <p className="num text-[12px] text-fg-3">{stories.filter((s) => !seen[s.slug]).length} new</p>
-      </div>
-
-      <ul className="no-scrollbar -mx-5 flex gap-3.5 overflow-x-auto px-5 pb-1 md:mx-0 md:px-0">
+      <h2 className="sr-only">Happening now</h2>
+      <ul className="no-scrollbar -mx-5 flex gap-2.5 overflow-x-auto px-5 pb-2 md:mx-0 md:px-0">
         {/* Your story → host a party */}
         <li className="shrink-0">
-          <Link href="/host" className="group flex w-[76px] flex-col items-center gap-1.5" aria-label="Add your party">
-            <span className="relative grid h-[76px] w-[76px] place-items-center rounded-[24px] border border-dashed border-line-strong bg-tint transition-colors group-hover:bg-tint-2">
-              <span className="grid h-9 w-9 place-items-center rounded-full bg-flame text-white shadow-[0_6px_16px_rgb(229_53_43/.45)]"><IPlus size={18} /></span>
+          <Link
+            href="/host"
+            aria-label="Add your party"
+            className="card group flex h-[132px] w-[96px] flex-col items-center justify-center gap-2 rounded-[22px] transition-transform hover:-translate-y-0.5 sm:h-[150px] sm:w-[108px]"
+          >
+            <span className="relative">
+              <Photo id={AVATARS[5]} alt="" w={140} h={140} className="h-14 w-14 rounded-full" />
+              <span className="absolute -bottom-1 left-1/2 grid h-6 w-6 -translate-x-1/2 place-items-center rounded-full bg-flame text-white ring-2 ring-white">
+                <IPlus size={14} />
+              </span>
             </span>
-            <span className="w-full truncate text-center text-[11.5px] font-medium text-fg-2">Your party</span>
+            <span className="text-[12.5px] text-fg-2">Your party</span>
           </Link>
         </li>
 
@@ -75,28 +76,29 @@ export function StoriesRow() {
           const live = STATUS[i]?.startsWith("Live");
           return (
             <li key={e.slug} className="shrink-0">
-              <button onClick={() => setOpenAt(i)} className="group flex w-[76px] flex-col items-center gap-1.5" aria-label={`${e.title} story, ${STATUS[i] ?? ""}${choice === "joined" ? ", joined" : ""}`}>
-                <span
-                  className={clsx(
-                    "relative rounded-[26px] p-[2.5px] transition-transform duration-300 group-hover:scale-[1.04] group-active:scale-95",
-                    isSeen ? "bg-white/20" : "bg-[conic-gradient(from_200deg,#ff8a3d,#e5352b,#b3241c,#ff4d6d,#ff8a3d)]",
-                  )}
-                >
-                  <span className="block rounded-[23.5px] bg-ink p-[2.5px]">
-                    <Photo id={e.cover} alt="" w={200} h={200} className="h-[66px] w-[66px] rounded-[21px]" />
-                  </span>
-                  {live && (
-                    <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-md bg-flame px-1.5 py-[1px] text-[9px] font-bold uppercase tracking-[0.06em] text-white ring-2 ring-ink">
-                      Live
-                    </span>
-                  )}
-                  {choice === "joined" && (
-                    <span className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-track-fg text-ink ring-2 ring-ink">
-                      <ICheck size={12} />
-                    </span>
-                  )}
+              <button
+                onClick={() => setOpenAt(i)}
+                aria-label={`${e.title} story, ${STATUS[i] ?? ""}${choice === "joined" ? ", joined" : ""}`}
+                className={clsx(
+                  "group relative block h-[132px] w-[96px] overflow-hidden rounded-[22px] text-left transition-transform duration-300 hover:-translate-y-0.5 active:scale-95 sm:h-[150px] sm:w-[108px]",
+                  isSeen ? "opacity-80" : "shadow-[0_10px_24px_rgb(120_50_10/.18)]",
+                )}
+              >
+                <Photo id={e.cover} alt="" w={260} h={360} className="absolute inset-0 h-full w-full transition-transform duration-700 group-hover:scale-105" />
+                <span className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/60" />
+                {/* host avatar with ring */}
+                <span className={clsx("absolute left-2 top-2 rounded-full p-[2px]", isSeen ? "bg-white/60" : "bg-[conic-gradient(from_200deg,#ffa15c,#ff6a1f,#e2520f,#ffa15c)]")}>
+                  <Photo id={e.host.avatar} alt="" w={80} h={80} className="h-8 w-8 rounded-full ring-2 ring-white" />
                 </span>
-                <span className={clsx("w-full truncate text-center text-[11.5px] font-medium", isSeen ? "text-fg-3" : "text-fg")}>{e.title}</span>
+                {live && (
+                  <span className="absolute right-2 top-2 rounded-md bg-flame px-1.5 py-[1px] text-[9px] font-bold uppercase tracking-[0.06em] text-white">Live</span>
+                )}
+                {choice === "joined" && (
+                  <span className="absolute right-2 top-2 grid h-5 w-5 place-items-center rounded-full bg-track-fg text-white ring-2 ring-white">
+                    <ICheck size={12} />
+                  </span>
+                )}
+                <span className="absolute inset-x-2 bottom-2 line-clamp-2 text-[11.5px] font-semibold leading-tight text-white">{e.title}</span>
               </button>
             </li>
           );
@@ -275,7 +277,7 @@ function StoryViewer({
               <button onClick={() => act("skipped")} className={clsx("glass-btn h-14 rounded-full text-[15px] font-semibold", choice === "skipped" && "opacity-60")}>
                 {choice === "skipped" ? "Not going ✓" : "Not going"}
               </button>
-              <button onClick={() => act("joined")} className="flex h-14 items-center justify-center gap-2 rounded-full bg-flame text-[15px] font-semibold text-white shadow-[0_10px_30px_rgb(229_53_43/.5)]">
+              <button onClick={() => act("joined")} className="flex h-14 items-center justify-center gap-2 rounded-full bg-flame text-[15px] font-semibold text-white shadow-[0_10px_30px_rgb(255_106_31/.5)]">
                 Join event
               </button>
             </div>

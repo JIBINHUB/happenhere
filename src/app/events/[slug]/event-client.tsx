@@ -56,7 +56,7 @@ export function TicketCta({ event, fromPence, scarce }: { event: EventItem; from
   return (
     <>
       <div className="fixed inset-x-0 bottom-0 z-40 lg:left-auto lg:right-8 lg:bottom-6 lg:w-[calc(50%-52px)] lg:max-w-[580px]">
-        <div className="flex items-center justify-between gap-4 border-t border-line bg-[#141011]/90 px-5 pb-[max(14px,env(safe-area-inset-bottom))] pt-3.5 backdrop-blur-2xl lg:rounded-[30px] lg:border lg:p-3 lg:pl-6">
+        <div className="flex items-center justify-between gap-4 border-t border-line bg-white/90 px-5 pb-[max(14px,env(safe-area-inset-bottom))] pt-3.5 backdrop-blur-2xl lg:rounded-[30px] lg:border lg:p-3 lg:pl-6">
           <div>
             <p className="text-[11.5px] text-fg-3">from</p>
             <p className="num text-[26px] font-semibold leading-none tracking-[-0.03em]">
