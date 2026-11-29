@@ -17,7 +17,7 @@
   --color-tint-2: rgb(255 255 255 / 0.09);
   --color-fg: #ffffff;
   --color-fg-2: rgb(255 255 255 / 0.70);
-  --color-fg-3: rgb(255 255 255 / 0.46);
+  --color-fg-3: rgb(255 255 255 / 0.56);
 
   --color-flame: #e5352b;
   --color-flame-2: #f0544a;
@@ -82,7 +82,6 @@ body {
     --color-fg-3: rgb(255 255 255 / 0.66);
     color: #fff;
   }
-  .num { font-variant-numeric: tabular-nums; }
   .label { text-transform: uppercase; letter-spacing: 0.1em; font-size: 10.5px; font-weight: 600; color: var(--color-fg-3); }
   .eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 11px; font-weight: 700; color: var(--color-flame); }
 
@@ -122,6 +121,15 @@ body {
   .blob-amber { background: radial-gradient(45% 45% at 50% 55%, #c2410c 0%, #fb923c 40%, #fed7aa 70%, transparent 85%); }
   .blob-rose { background: radial-gradient(45% 45% at 50% 55%, #9f1239 0%, #f43f5e 40%, #fecdd3 70%, transparent 85%); }
 }
+
+/* Numbers: Outfit, semibold, even-width digits — sits outside the layer so it wins over light utility weights */
+.num {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+  letter-spacing: -0.01em;
+}
+.num:not(.font-bold):not(.font-extrabold) { font-weight: 600; }
 
 /* Ticket perforation notches */
 .ticket-shell {

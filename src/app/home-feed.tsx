@@ -68,8 +68,8 @@ export function HomeFeed() {
                   on ? "bg-fg text-ink shadow-lg" : "soft-btn text-fg",
                 )}
               >
-                <span className="num text-[18px] font-bold leading-none">{fmtDate(iso, { day: "numeric" })}</span>
-                <span className={clsx("text-[11px]", on ? "text-ink/60" : "text-fg-3")}>{fmtDate(iso, { weekday: "short" })}</span>
+                <span className="num text-[21px] font-bold leading-none">{fmtDate(iso, { day: "numeric" })}</span>
+                <span className={clsx("text-[11.5px] font-medium", on ? "text-ink/70" : "text-fg-2")}>{fmtDate(iso, { weekday: "short" })}</span>
               </button>
             );
           })}
@@ -86,8 +86,8 @@ export function HomeFeed() {
           {list.map((e) => (
             <motion.li key={e.slug} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} className="grid grid-cols-[64px_1fr] items-center gap-3 border-t border-line py-3 first:border-t-0">
               <div className="leading-tight">
-                <p className="num text-[18px] font-bold tracking-[-0.02em]">{fmtTime(e.startsAt).replace(/\s?[AP]M/, "")}</p>
-                <p className="text-[11px] text-fg-3">{fmtTime(e.startsAt).slice(-2).toLowerCase()} · {fmtDate(e.startsAt, { day: "numeric", month: "short" })}</p>
+                <p className="num text-[20px] font-bold tracking-[-0.02em]">{fmtTime(e.startsAt).replace(/\s?[AP]M/, "")}</p>
+                <p className="num text-[11.5px] text-fg-2">{fmtTime(e.startsAt).slice(-2).toLowerCase()} · {fmtDate(e.startsAt, { day: "numeric", month: "short" })}</p>
               </div>
               <NearCard e={e} />
             </motion.li>

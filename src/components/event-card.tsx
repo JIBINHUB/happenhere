@@ -94,8 +94,8 @@ export function NearCard({ e, className }: { e: EventItem; className?: string })
         <p className="truncate text-[12.5px] text-fg-3">{e.category} · {e.venue}, {e.city}</p>
       </div>
       <div className="shrink-0 text-right">
-        <p className="num flex items-center justify-end gap-1 text-[12.5px] font-semibold"><IClock size={14} /> {fmtTime(e.startsAt)}</p>
-        <p className="num mt-0.5 text-[13.5px] font-bold text-flame">{from === 0 ? "Free" : gbp(from)}</p>
+        <p className="num flex items-center justify-end gap-1 text-[13.5px]"><IClock size={14} /> {fmtTime(e.startsAt)}</p>
+        <p className="num mt-0.5 text-[15px] font-bold text-flame-2">{from === 0 ? "Free" : gbp(from)}</p>
       </div>
     </Link>
   );
