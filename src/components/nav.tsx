@@ -36,7 +36,7 @@ const CROWD: [number, number][] = [[35, -0.5], [41.5, 2], [48, -1.5], [54.5, 1.5
  * Animation: the ticket slides in along its slant, the crowd bounces gently, the sparkle twinkles;
  * hovering the logo pushes the ticket forward.
  */
-export function LogoMark({ size = 36, className, animate = true }: { size?: number; className?: string; animate?: boolean }) {
+export function LogoMark({ size = 36, className, animate = true, mono = false }: { size?: number; className?: string; animate?: boolean; mono?: boolean }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   return (
     <svg width={size * 1.04} height={size} viewBox="0 -2 108 104" aria-hidden className={clsx("overflow-visible", animate && "bx-animate", className)}>
@@ -55,19 +55,24 @@ export function LogoMark({ size = 36, className, animate = true }: { size?: numb
         <clipPath id={`bx-tclip${id}`}>
           <path d={TICKET_PATH} />
         </clipPath>
+        {/* white version: the gap around the ticket is cut out of the B so any background shows through */}
+        <mask id={`bx-m${id}`} maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160">
+          <rect x="-20" y="-20" width="160" height="160" fill="#fff" />
+          <path d={TICKET_PATH} fill="#000" stroke="#000" strokeWidth="8" strokeLinejoin="round" />
+        </mask>
       </defs>
-      <path d={B_PATH} fill={`url(#bx-b${id})`} />
+      <path d={B_PATH} fill={mono ? "#ffffff" : `url(#bx-b${id})`} mask={mono ? `url(#bx-m${id})` : undefined} />
       <g className="bx-ticket">
         {/* dark gap that cuts the ticket out of the B */}
-        <path d={TICKET_PATH} fill="var(--color-ink)" stroke="var(--color-ink)" strokeWidth="8" strokeLinejoin="round" />
-        <path d={TICKET_PATH} fill={`url(#bx-t${id})`} stroke={`url(#bx-t${id})`} strokeWidth="3" strokeLinejoin="round" />
+        {!mono && <path d={TICKET_PATH} fill="var(--color-ink)" stroke="var(--color-ink)" strokeWidth="8" strokeLinejoin="round" />}
+        <path d={TICKET_PATH} fill={mono ? "#ffffff" : `url(#bx-t${id})`} stroke={mono ? "#ffffff" : `url(#bx-t${id})`} strokeWidth="3" strokeLinejoin="round" />
         {/* perforation */}
         {[52, 58.5, 65, 71.5].map((y) => (
-          <circle key={y} cx="17.6" cy={y} r="1.8" fill="var(--color-ink)" />
+          <circle key={y} cx="17.6" cy={y} r="1.8" fill={mono ? "rgb(122 32 190 / .75)" : "var(--color-ink)"} />
         ))}
         {/* crowd */}
         <g clipPath={`url(#bx-tclip${id})`}>
-          <g className="bx-crowd" fill="#36105a" stroke="#36105a" strokeLinecap="round">
+          <g className="bx-crowd" fill={mono ? "rgb(122 32 190 / .75)" : "#36105a"} stroke={mono ? "rgb(122 32 190 / .75)" : "#36105a"} strokeLinecap="round">
             {CROWD.map(([x, off]) => {
               const base = 86.5 - (x - 3) * 0.287;
               const h = 11 + off;
@@ -82,7 +87,7 @@ export function LogoMark({ size = 36, className, animate = true }: { size?: numb
           </g>
         </g>
       </g>
-      <path className="bx-spark" d={spark(100, 17, 7.5)} fill="#ffb36b" />
+      <path className="bx-spark" d={spark(100, 17, 7.5)} fill={mono ? "#ffffff" : "#ffb36b"} />
     </svg>
   );
 }
@@ -91,11 +96,13 @@ export function Logo({ className }: { className?: string }) {
   return (
     <Link href="/" className={clsx("group inline-flex shrink-0 items-center gap-2", className)} aria-label="Brittix home">
       <LogoMark />
-      <span className="relative text-[24px] font-bold leading-none tracking-[-0.04em]" aria-hidden>
-        Brittix
-        <svg viewBox="0 0 20 20" className="bx-animate absolute -top-[9px] left-[56%] h-[9px] w-[9px] overflow-visible">
-          <path className="bx-spark bx-spark-2" d={spark(10, 10, 10)} fill="#ffb36b" />
-        </svg>
+      <span className="flex pt-[0.3em] text-[24px] font-bold leading-none tracking-[-0.04em]" aria-hidden>
+        {["B", "r", "i", "t", "t", "ı", "x"].map((ch, i) => (
+          <span key={i} className="relative">
+            {ch}
+            {ch === "ı" && <svg viewBox="0 0 12 12" className="bx-animate bx-spark absolute left-1/2 top-[-0.02em] h-[0.4em] w-[0.4em] -translate-x-1/2 overflow-visible"><path d="M6 0Q6 6 12 6Q6 6 6 12Q6 6 0 6Q6 6 6 0Z" fill="#ffb36b" /></svg>}
+          </span>
+        ))}
       </span>
     </Link>
   );

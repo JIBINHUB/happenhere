@@ -25,9 +25,9 @@ export function Splash() {
       <div className="bx-splash" aria-hidden>
         <div className="bx-splash-logo">
           <div className="relative">
-            {/* the logo sits on a dark tile so its colours stay true on the gradient */}
-            <span className="bx-splash-mark grid h-[150px] w-[150px] place-items-center rounded-[38px] bg-[var(--color-ink)] shadow-[0_24px_60px_-12px_rgb(20_0_60/.65)]">
-              <LogoMark size={104} animate={false} />
+            {/* white version of the logo straight on the gradient: the ticket gap and crowd are cut out of it */}
+            <span className="bx-splash-mark block drop-shadow-[0_10px_30px_rgb(70_0_140/.35)]">
+              <LogoMark size={132} animate={false} mono />
             </span>
             {SPARKS.map((p, i) => (
               <svg
