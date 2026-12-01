@@ -221,12 +221,8 @@ html[data-nav="back"]::view-transition-new(root) { animation: bx-return 0.48s cu
 /* Opening splash (once per visit) */
 .bx-splash {
   position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden;
-  /* exactly the page backdrop, so the splash melts into the site */
-  background:
-    radial-gradient(60% 30% at 18% -4%, rgb(123 47 247 / 0.2), transparent 100%),
-    radial-gradient(50% 24% at 56% -6%, rgb(241 7 163 / 0.11), transparent 100%),
-    radial-gradient(45% 22% at 94% -4%, rgb(255 164 92 / 0.08), transparent 100%),
-    var(--color-ink);
+  /* the same violet → pink → peach as the "From £" price tickets */
+  background: linear-gradient(145deg, #7b2ff7 0%, #f012b4 58%, #ff9a5e 100%);
   animation: bx-splash-out 0.55s cubic-bezier(0.32, 0.72, 0, 1) 2.1s forwards;
 }
 html[data-nosplash] .bx-splash { display: none; }
