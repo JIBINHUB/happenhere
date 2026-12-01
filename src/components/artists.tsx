@@ -1,10 +1,14 @@
 "use client";
 
+/** Commons photo, resized by Wikimedia (hot-linking is allowed; credits are shown under the row). */
+const photo = (file: string, w = 320) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=${w}`;
+const filePage = (file: string) => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file)}`;
+
 /**
  * "Artists on tour": a swipeable row. Each card has a monogram avatar in a gradient ring that
  * breaks through the top edge, a save button beside it, name, genre and home city, and the next
  * show. Names are real UK acts; tour dates and venues are illustrative (labelled Demo data).
- * No photos or statistics are invented for real people.
+ * Photos are openly licensed Wikimedia Commons images, credited under the row. No statistics are invented.
  */
 import { useEffect, useState } from "react";
 import { DemoBadge } from "./ui";
@@ -12,13 +16,13 @@ import { fmtDate, fmtTime } from "@/lib/data";
 import { ICalendar, IPin } from "./icons";
 
 const ARTISTS = [
-  { name: "Dua Lipa", genre: "Pop", home: "London", show: "2027-03-12T19:30:00Z", venue: "The O2", city: "London", hue: "from-[#7b2ff7] to-[#f012b4]" },
-  { name: "Stormzy", genre: "Grime · Hip-hop", home: "London", show: "2027-03-20T19:00:00Z", venue: "Co-op Live", city: "Manchester", hue: "from-[#2f8cff] to-[#7b2ff7]" },
-  { name: "Ed Sheeran", genre: "Singer-songwriter", home: "Halifax", show: "2027-04-03T19:30:00Z", venue: "First Direct Arena", city: "Leeds", hue: "from-[#ff9a5e] to-[#f012b4]" },
-  { name: "Arctic Monkeys", genre: "Indie rock", home: "Sheffield", show: "2027-04-17T19:00:00Z", venue: "OVO Hydro", city: "Glasgow", hue: "from-[#14b8a6] to-[#2f8cff]" },
-  { name: "RAYE", genre: "Soul · Pop", home: "London", show: "2027-05-01T19:30:00Z", venue: "Utilita Arena", city: "Birmingham", hue: "from-[#f012b4] to-[#ff9a5e]" },
-  { name: "Central Cee", genre: "UK rap", home: "London", show: "2027-05-15T20:00:00Z", venue: "Utilita Arena", city: "Newcastle", hue: "from-[#7b2ff7] to-[#2f8cff]" },
-  { name: "Little Simz", genre: "Hip-hop", home: "London", show: "2027-05-29T19:30:00Z", venue: "Bristol Beacon", city: "Bristol", hue: "from-[#ff9a5e] to-[#7b2ff7]" },
+  { name: "Dua Lipa", file: "Dua_Lipa-69798_(cropped).jpg", by: "Harald Krichel", licence: "CC BY-SA 4.0", genre: "Pop", home: "London", show: "2027-03-12T19:30:00Z", venue: "The O2", city: "London", hue: "from-[#7b2ff7] to-[#f012b4]" },
+  { name: "Stormzy", file: "StormzyO2270322_(34_of_77)_(cropped).jpg", by: "Raph_PH", licence: "CC BY 2.0", genre: "Grime · Hip-hop", home: "London", show: "2027-03-20T19:00:00Z", venue: "Co-op Live", city: "Manchester", hue: "from-[#2f8cff] to-[#7b2ff7]" },
+  { name: "Ed Sheeran", file: "Ed_Sheeran_2022_(3x4_crop).jpg", by: "Number 10", licence: "CC BY 2.0", genre: "Singer-songwriter", home: "Halifax", show: "2027-04-03T19:30:00Z", venue: "First Direct Arena", city: "Leeds", hue: "from-[#ff9a5e] to-[#f012b4]" },
+  { name: "Arctic Monkeys", file: "Arctic_Monkeys_-_Orange_Stage_-_Roskilde_Festival_2014.jpg", by: "Bill Ebbesen", licence: "CC BY 3.0", genre: "Indie rock", home: "Sheffield", show: "2027-04-17T19:00:00Z", venue: "OVO Hydro", city: "Glasgow", hue: "from-[#14b8a6] to-[#2f8cff]" },
+  { name: "RAYE", file: "Raye8888.jpg", by: "Genesis7777777", licence: "CC0", genre: "Soul · Pop", home: "London", show: "2027-05-01T19:30:00Z", venue: "Utilita Arena", city: "Birmingham", hue: "from-[#f012b4] to-[#ff9a5e]" },
+  { name: "Central Cee", file: "Central_cee-5.jpg", by: "200izo", licence: "CC BY-SA 4.0", genre: "UK rap", home: "London", show: "2027-05-15T20:00:00Z", venue: "Utilita Arena", city: "Newcastle", hue: "from-[#7b2ff7] to-[#2f8cff]" },
+  { name: "Little Simz", file: "SimbiAjikawo-TIFF2025-01-Cropped.png", by: "JoshPopov", licence: "CC BY 4.0", genre: "Hip-hop", home: "London", show: "2027-05-29T19:30:00Z", venue: "Bristol Beacon", city: "Bristol", hue: "from-[#ff9a5e] to-[#7b2ff7]" },
 ];
 
 const initials = (n: string) =>
@@ -63,8 +67,10 @@ export function Artists() {
             <li key={a.name} className="relative w-[78%] shrink-0 snap-start pt-[52px] sm:w-[270px]">
               {/* avatar: gradient ring breaking through the card's top edge */}
               <span className={`absolute left-1/2 top-0 z-10 grid h-[104px] w-[104px] -translate-x-1/2 place-items-center rounded-full bg-gradient-to-br p-[3px] ${a.hue}`}>
-                <span className="grid h-full w-full place-items-center rounded-full bg-[#131316]">
+                <span className="relative grid h-full w-full place-items-center overflow-hidden rounded-full bg-[#131316]">
                   <span className={`bg-gradient-to-br bg-clip-text text-[34px] font-bold tracking-[-0.04em] text-transparent ${a.hue}`}>{initials(a.name)}</span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={photo(a.file)} alt={a.name} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-[50%_20%]" />
                 </span>
               </span>
               <button
@@ -99,6 +105,20 @@ export function Artists() {
           );
         })}
       </ul>
+
+      <p className="mt-4 text-[11px] leading-relaxed text-fg-3">
+        Photos from Wikimedia Commons:{" "}
+        {ARTISTS.map((a, i) => (
+          <span key={a.name}>
+            {i > 0 && " · "}
+            <a href={filePage(a.file)} target="_blank" rel="noopener noreferrer" data-no-transition="true" className="underline decoration-white/25 underline-offset-2 hover:text-fg-2">
+              {a.name}
+            </a>{" "}
+            by {a.by} ({a.licence})
+          </span>
+        ))}
+        .
+      </p>
     </section>
   );
 }
