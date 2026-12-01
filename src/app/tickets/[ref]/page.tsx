@@ -72,19 +72,19 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="ticket-shell mt-6 rounded-[6px] bg-paper p-2.5 text-black"
+          className="ticket-shell mt-6 rounded-[22px] bg-paper p-2.5 text-black"
           style={{ ["--notch-y" as string]: "67.5%" }}
         >
           <div className="flex items-center justify-between px-1.5 pb-2.5 pt-1">
             <span className="text-[10px] font-semibold uppercase leading-tight tracking-[0.08em]">Happen Here<br />Admit one</span>
             <Barcode value={t.ref} className="h-9 w-[150px]" />
           </div>
-          <div className="relative isolate h-[132px] overflow-hidden rounded-[6px]">
+          <div className="relative isolate h-[132px] overflow-hidden rounded-[22px]">
             <Photo id={e.cover} alt="" w={900} h={300} className="absolute inset-0 -z-10 h-full w-full" />
             <div className="absolute inset-0 -z-10 bg-black/40" />
             <div className="flex items-start justify-between p-3">
-              <span className="rounded-[6px] bg-flame px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-white">{tierName}</span>
-              <span className="num rounded-[6px] bg-black/40 px-2.5 py-1 text-[11px] text-white ">{String(i + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}</span>
+              <span className="rounded-[22px] bg-flame px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-white">{tierName}</span>
+              <span className="num rounded-[22px] bg-black/40 px-2.5 py-1 text-[11px] text-white ">{String(i + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}</span>
             </div>
             <p className="absolute bottom-3 left-4 right-4 truncate text-[21px] font-semibold tracking-[-0.03em] text-white">{e.title} {e.subtitle}</p>
           </div>
@@ -105,7 +105,7 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
 
           <div className="flex items-center gap-4 px-3.5 pb-3.5">
             <AnimatePresence mode="wait">
-              <motion.div key={i} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} className="shrink-0 rounded-[6px] bg-white p-2.5">
+              <motion.div key={i} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} className="shrink-0 rounded-[22px] bg-white p-2.5">
                 <DotQR value={`hh:t:${t.ref}:${i + 1}`} size={108} color="#0c0908" shape="square" />
               </motion.div>
             </AnimatePresence>

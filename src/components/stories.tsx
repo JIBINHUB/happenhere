@@ -58,7 +58,7 @@ export function StoriesRow() {
           <Link
             href="/host"
             aria-label="Add your party"
-            className="card group flex h-[132px] w-[96px] flex-col items-center justify-center gap-2 rounded-[6px] transition-transform hover:-translate-y-0.5 sm:h-[150px] sm:w-[108px]"
+            className="card group flex h-[132px] w-[96px] flex-col items-center justify-center gap-2 rounded-[22px] transition-transform hover:-translate-y-0.5 sm:h-[150px] sm:w-[108px]"
           >
             <span className="relative">
               <Photo id={AVATARS[5]} alt="" w={140} h={140} className="h-14 w-14 rounded-full" />
@@ -80,7 +80,7 @@ export function StoriesRow() {
                 onClick={() => setOpenAt(i)}
                 aria-label={`${e.title} story, ${STATUS[i] ?? ""}${choice === "joined" ? ", joined" : ""}`}
                 className={clsx(
-                  "group relative block h-[132px] w-[96px] overflow-hidden rounded-[6px] text-left transition-transform duration-300 hover:-translate-y-0.5 active:scale-95 sm:h-[150px] sm:w-[108px]",
+                  "group relative block h-[132px] w-[96px] overflow-hidden rounded-[22px] text-left transition-transform duration-300 hover:-translate-y-0.5 active:scale-95 sm:h-[150px] sm:w-[108px]",
                   isSeen ? "opacity-80" : "",
                 )}
               >
@@ -91,7 +91,7 @@ export function StoriesRow() {
                   <Photo id={e.host.avatar} alt="" w={80} h={80} className="h-8 w-8 rounded-full ring-2 ring-white" />
                 </span>
                 {live && (
-                  <span className="absolute right-2 top-2 rounded-md bg-flame px-1.5 py-[1px] text-[9px] font-bold uppercase tracking-[0.06em] text-white">Live</span>
+                  <span className="absolute right-2 top-2 rounded-full bg-flame px-1.5 py-[1px] text-[9px] font-bold uppercase tracking-[0.06em] text-white">Live</span>
                 )}
                 {choice === "joined" && (
                   <span className="absolute right-2 top-2 grid h-5 w-5 place-items-center rounded-full bg-track-fg text-white ring-2 ring-white">
@@ -212,7 +212,7 @@ function StoryViewer({
         animate={{ scale: 1, y: 0 }}
         exit={{ scale: 0.95, opacity: 0 }}
         transition={{ type: "spring", damping: 28, stiffness: 300 }}
-        className="on-photo relative h-full w-full overflow-hidden bg-black sm:h-[min(860px,94dvh)] sm:w-auto sm:aspect-[9/16] sm:rounded-[6px]"
+        className="on-photo relative h-full w-full overflow-hidden bg-black sm:h-[min(860px,94dvh)] sm:w-auto sm:aspect-[9/16] sm:rounded-[22px]"
         onPointerDown={() => setPaused(true)}
         onPointerUp={() => !toast && setPaused(false)}
         onPointerLeave={() => !toast && setPaused(false)}
@@ -235,7 +235,7 @@ function StoryViewer({
 
         {/* Header */}
         <div className="absolute inset-x-3 top-7 z-10 flex items-center gap-2.5">
-          <Photo id={e.host.avatar} alt="" w={80} h={80} className="h-9 w-9 rounded-[4px] ring-2 ring-white/70" />
+          <Photo id={e.host.avatar} alt="" w={80} h={80} className="h-9 w-9 rounded-[18px] ring-2 ring-white/70" />
           <div className="min-w-0 flex-1 leading-tight">
             <p className="flex items-center gap-1 truncate text-[13.5px] font-semibold">
               {e.host.name} {e.host.verified && <IVerified size={14} className="text-flame" />}
@@ -260,9 +260,9 @@ function StoryViewer({
             {e.title} <span className="accent">{e.subtitle}</span>
           </h3>
           <div className="mt-3 flex flex-wrap gap-2 text-[12.5px]">
-            <span className="glass-btn flex items-center gap-1.5 rounded-[6px] px-3 py-1.5"><IClock size={14} /> <span className="num">{fmtDate(e.startsAt, { weekday: "short", day: "numeric", month: "short" })} · {fmtTime(e.startsAt)}</span></span>
-            <span className="glass-btn flex items-center gap-1.5 rounded-[6px] px-3 py-1.5"><IPin size={14} /> {e.venue}</span>
-            <span className="glass-btn rounded-[6px] px-3 py-1.5"><span className="num">{from === 0 ? "Free" : `from ${gbp(from)}`}</span></span>
+            <span className="glass-btn flex items-center gap-1.5 rounded-[22px] px-3 py-1.5"><IClock size={14} /> <span className="num">{fmtDate(e.startsAt, { weekday: "short", day: "numeric", month: "short" })} · {fmtTime(e.startsAt)}</span></span>
+            <span className="glass-btn flex items-center gap-1.5 rounded-[22px] px-3 py-1.5"><IPin size={14} /> {e.venue}</span>
+            <span className="glass-btn rounded-[22px] px-3 py-1.5"><span className="num">{from === 0 ? "Free" : `from ${gbp(from)}`}</span></span>
           </div>
 
           {choice === "joined" ? (
@@ -270,7 +270,7 @@ function StoryViewer({
               <Link href={`/events/${e.slug}`} className="flex h-14 items-center justify-center gap-2 rounded-full bg-track-fg text-[15px] font-semibold text-ink">
                 <ICheck size={18} /> Joined · View event
               </Link>
-              <button onClick={() => onChoose(e.slug, "skipped")} className="glass-btn h-14 rounded-[6px] px-5 text-[14px] font-medium">Leave</button>
+              <button onClick={() => onChoose(e.slug, "skipped")} className="glass-btn h-14 rounded-[22px] px-5 text-[14px] font-medium">Leave</button>
             </div>
           ) : (
             <div className="mt-4 grid grid-cols-2 gap-2.5">
@@ -290,7 +290,7 @@ function StoryViewer({
         <AnimatePresence>
           {toast && (
             <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-20 grid place-items-center">
-              <span className="rounded-[6px] bg-black/70 px-5 py-3 text-[15px] font-semibold " role="status">{toast}</span>
+              <span className="rounded-[22px] bg-black/70 px-5 py-3 text-[15px] font-semibold " role="status">{toast}</span>
             </motion.div>
           )}
         </AnimatePresence>

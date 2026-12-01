@@ -12,7 +12,7 @@ export default function MyTickets() {
       <p className="label mb-3">Account</p>
       <h1 className="font-display text-[33px] leading-[1.05] md:text-[47px]">My <span className="accent text-[1.1em]">tickets</span></h1>
       {tickets.length === 0 ? (
-        <div className="mt-12 rounded-[6px] border border-hair p-10 text-center">
+        <div className="mt-12 rounded-[22px] border border-hair p-10 text-center">
           <p className="text-[18px] font-medium">No tickets yet.</p>
           <p className="mt-2 text-fg-2">Once you book, your QR tickets live here.</p>
           <div className="mt-6 flex justify-center gap-3">
@@ -26,14 +26,14 @@ export default function MyTickets() {
             const e = getEvent(t.eventSlug)!;
             return (
               <li key={t.ref}>
-                <Link href={`/tickets/${t.ref}`} className="flex items-center gap-4 rounded-[6px] bg-tint p-4 transition-colors hover:bg-tint">
-                  <Photo id={e.cover} alt="" w={200} h={200} className="h-20 w-20 rounded-[6px]" />
+                <Link href={`/tickets/${t.ref}`} className="flex items-center gap-4 rounded-[22px] bg-tint p-4 transition-colors hover:bg-tint">
+                  <Photo id={e.cover} alt="" w={200} h={200} className="h-20 w-20 rounded-[22px]" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[17px] font-semibold tracking-[-0.02em]">{e.title} {e.subtitle}</p>
                     <p className="num mt-1 text-[12.5px] text-fg-2">{fmtDate(t.performance)} · {fmtTime(t.performance)}</p>
                     <p className="num mt-1 text-[12px] text-fg-3">{t.ref} · {t.seats.join(", ") || t.label}</p>
                   </div>
-                  <span className="num rounded-[4px] border border-hair px-3 py-1.5 text-[13px]">{gbp(t.totalPence)}</span>
+                  <span className="num rounded-[18px] border border-hair px-3 py-1.5 text-[13px]">{gbp(t.totalPence)}</span>
                 </Link>
               </li>
             );

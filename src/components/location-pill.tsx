@@ -14,7 +14,7 @@ export function LocationPill() {
     } catch {}
   }, []);
   return (
-    <label className="soft-btn relative flex h-12 items-center gap-2 rounded-[6px] pl-4 pr-3 text-[14px]">
+    <label className="soft-btn relative flex h-12 items-center gap-2 rounded-[22px] pl-4 pr-3 text-[14px]">
       <IPin size={17} className="text-flame" />
       <span className="sr-only">Your city</span>
       <select

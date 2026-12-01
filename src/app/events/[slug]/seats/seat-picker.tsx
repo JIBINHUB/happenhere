@@ -84,7 +84,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
             <h1 className="truncate text-[16px] font-semibold tracking-[-0.02em]">{event.title} {event.subtitle}</h1>
             <p className="truncate text-[12.5px] text-fg-3">{event.venue}, {event.city}</p>
           </div>
-          <button onClick={() => setAskQty(true)} className="num flex h-9 items-center gap-1.5 rounded-[6px] border border-hair px-3.5 text-[13px]">
+          <button onClick={() => setAskQty(true)} className="num flex h-9 items-center gap-1.5 rounded-[22px] border border-hair px-3.5 text-[13px]">
             {qty} {qty === 1 ? "ticket" : "tickets"}
             <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden><path d="M1 3l4 4 4-4" stroke="currentColor" fill="none" strokeWidth="1.5" /></svg>
           </button>
@@ -100,7 +100,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
                 key={d}
                 onClick={() => { setPerf(firstPerf); setPicked([]); }}
                 aria-pressed={active}
-                className={clsx("flex w-[60px] shrink-0 flex-col items-center rounded-[6px] border py-2 transition-colors", active ? "border-fg bg-fg text-ink" : "border-hair text-fg-2 hover:border-hair")}
+                className={clsx("flex w-[60px] shrink-0 flex-col items-center rounded-[22px] border py-2 transition-colors", active ? "border-fg bg-fg text-ink" : "border-hair text-fg-2 hover:border-hair")}
               >
                 <span className="label text-[10px]" style={{ color: "inherit", opacity: 0.7 }}>{fmtDate(firstPerf, { weekday: "short" })}</span>
                 <span className="num text-[18px] leading-tight">{fmtDate(firstPerf, { day: "numeric" })}</span>
@@ -114,7 +114,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
               key={p}
               onClick={() => { setPerf(p); setPicked([]); }}
               aria-pressed={p === perf}
-              className={clsx("num shrink-0 self-center rounded-[6px] border px-4 py-2.5 text-[13px] transition-colors", p === perf ? "border-flame bg-flame/15 text-white" : "border-hair text-fg-2 hover:border-hair")}
+              className={clsx("num shrink-0 self-center rounded-[22px] border px-4 py-2.5 text-[13px] transition-colors", p === perf ? "border-flame bg-flame/15 text-white" : "border-hair text-fg-2 hover:border-hair")}
             >
               {fmtTime(p)}
             </button>
@@ -224,7 +224,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
               role="dialog"
               aria-modal="true"
               aria-labelledby="qty-title"
-              className="relative w-full max-w-[460px] overflow-hidden rounded-t-[6px] border border-hair bg-ink-2 p-7 text-center md:rounded-[6px]"
+              className="relative w-full max-w-[460px] overflow-hidden rounded-t-[22px] border border-hair bg-ink-2 p-7 text-center md:rounded-[22px]"
               initial={{ y: 80 }}
               animate={{ y: 0 }}
               exit={{ y: 80 }}
@@ -279,7 +279,7 @@ function SeatButton({ seat, selected, label, onClick }: { seat: NonNullable<Seat
       disabled={sold}
       onClick={onClick}
       className={clsx(
-        "num relative grid h-[26px] w-[26px] place-items-center rounded-[4px] text-[9.5px] transition-[transform,background-color,border-color] duration-200 md:h-[30px] md:w-[30px] md:text-[10.5px]",
+        "num relative grid h-[26px] w-[26px] place-items-center rounded-[8px] text-[9.5px] transition-[transform,background-color,border-color] duration-200 md:h-[30px] md:w-[30px] md:text-[10.5px]",
         sold && "cursor-not-allowed bg-seat-sold text-transparent",
         !sold && !selected && "border border-seat-free text-fg-2 hover:border-fg hover:text-fg",
         selected && "scale-[1.08] bg-flame text-white",
@@ -296,7 +296,7 @@ function Legend({ kind, children }: { kind: "available" | "selected" | "sold" | 
     <li className="flex shrink-0 items-center gap-2">
       <span
         className={clsx(
-          "grid h-4 w-4 place-items-center rounded-[4px]",
+          "grid h-4 w-4 place-items-center rounded-[8px]",
           kind === "available" && "border border-seat-free",
           kind === "selected" && "bg-flame",
           kind === "sold" && "bg-seat-sold",

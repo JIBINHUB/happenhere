@@ -12,15 +12,15 @@ const fromPrice = (e: EventItem) => {
 /** Hero photo card with a red "Get tickets" pill docked at the bottom (Branja home hero). */
 export function HeroCard({ e, className }: { e: EventItem; className?: string }) {
   return (
-    <div className={clsx("on-photo relative isolate overflow-hidden rounded-[6px]", className)}>
+    <div className={clsx("on-photo relative isolate overflow-hidden rounded-[22px]", className)}>
       <Photo id={e.cover} alt={`${e.title} crowd`} w={1400} priority className="absolute inset-0 -z-10 h-full w-full" />
       <div className="absolute inset-0 -z-10 bg-black/30" />
       <div className="flex h-full flex-col p-4 text-white">
         <div className="flex items-start justify-between">
-          <span className="glass-btn flex h-9 items-center gap-2 rounded-[6px] px-3.5 text-[12.5px] font-semibold">
+          <span className="glass-btn flex h-9 items-center gap-2 rounded-[22px] px-3.5 text-[12.5px] font-semibold">
             <span className="live-dot h-1.5 w-1.5 rounded-full bg-white" /> Live · <span className="num">{e.joined}</span> going
           </span>
-          <span className="glass-btn flex w-[54px] flex-col items-center rounded-[6px] py-1.5">
+          <span className="glass-btn flex w-[54px] flex-col items-center rounded-[22px] py-1.5">
             <span className="text-[10px] font-bold uppercase tracking-[0.08em] opacity-80">{fmtDate(e.startsAt, { weekday: "short" })}</span>
             <span className="num text-[22px] font-bold leading-none">{fmtDate(e.startsAt, { day: "numeric" })}</span>
           </span>
@@ -32,7 +32,7 @@ export function HeroCard({ e, className }: { e: EventItem; className?: string })
           </h3>
           <Link
             href={`/events/${e.slug}`}
-            className="group mt-4 flex h-[58px] items-center gap-3 rounded-[6px] bg-flame/90 pl-5 pr-1.5  transition-colors hover:bg-flame"
+            className="group mt-4 flex h-[58px] items-center gap-3 rounded-[22px] bg-flame/90 pl-5 pr-1.5  transition-colors hover:bg-flame"
           >
             <ICalendar size={20} />
             <span className="flex-1 text-[15px] font-semibold">Get tickets · from <span className="num">{gbp(fromPrice(e))}</span></span>
@@ -50,12 +50,12 @@ export function HeroCard({ e, className }: { e: EventItem; className?: string })
 export function FeaturedCard({ e, className }: { e: EventItem; className?: string; live?: boolean }) {
   const from = fromPrice(e);
   return (
-    <Link href={`/events/${e.slug}`} className={clsx("on-photo group relative isolate block overflow-hidden rounded-[6px] text-white", className)}>
+    <Link href={`/events/${e.slug}`} className={clsx("on-photo group relative isolate block overflow-hidden rounded-[22px] text-white", className)}>
       <Photo id={e.cover} alt="" w={1000} className="absolute inset-0 -z-10 h-full w-full transition-transform duration-[1000ms] ease-[var(--ease-out-soft)] group-hover:scale-[1.05]" />
       <div className="absolute inset-0 -z-10 bg-black/35" />
       <div className="flex h-full flex-col p-4">
         <div className="flex items-start justify-between">
-          <span className="glass-btn flex h-9 items-center gap-1.5 rounded-[6px] px-3 text-[12.5px] font-medium">
+          <span className="glass-btn flex h-9 items-center gap-1.5 rounded-[22px] px-3 text-[12.5px] font-medium">
             <IClock size={15} /> <span className="num">{fmtTime(e.startsAt)}</span>
           </span>
           <span className="grid h-11 w-11 place-items-center rounded-full bg-flame/90  transition-transform duration-300 group-hover:rotate-45">
@@ -87,7 +87,7 @@ export function FeaturedCard({ e, className }: { e: EventItem; className?: strin
 export function NearCard({ e, className }: { e: EventItem; className?: string }) {
   const from = fromPrice(e);
   return (
-    <Link href={`/events/${e.slug}`} className={clsx("card group flex items-center gap-3 rounded-[6px] p-2 pr-3.5 sm:gap-3.5 sm:rounded-[6px] sm:p-2.5 sm:pr-4 transition-transform hover:-translate-y-0.5", className)}>
+    <Link href={`/events/${e.slug}`} className={clsx("card group flex items-center gap-3 rounded-[22px] p-2 pr-3.5 sm:gap-3.5 sm:rounded-[22px] sm:p-2.5 sm:pr-4 transition-transform hover:-translate-y-0.5", className)}>
       <Photo id={e.cover} alt="" w={220} h={220} className="h-12 w-12 shrink-0 rounded-full sm:h-[64px] sm:w-[64px]" />
       <div className="min-w-0 flex-1">
         <p className="line-clamp-2 text-[14.5px] font-bold leading-snug tracking-[-0.02em] sm:text-[15.5px]">{e.title} {e.subtitle}</p>

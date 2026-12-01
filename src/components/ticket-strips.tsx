@@ -51,7 +51,7 @@ export function TicketStrips({ events, label }: { events: EventItem[]; label: st
           <li
             key={e.slug}
             className={clsx(
-              "relative overflow-hidden rounded-[6px] border border-[#141312]/15",
+              "relative overflow-hidden rounded-[24px] border border-[#141312]/15",
               !on && i % 2 ? "bg-flame text-white" : "bg-white text-[#141312]",
               "transition-[height,flex-grow] duration-700 ease-[var(--ease-out-soft)] md:h-auto md:min-w-0 md:basis-0",
               on ? "h-[420px] md:grow-[7]" : "h-[68px] md:grow",
@@ -64,7 +64,7 @@ export function TicketStrips({ events, label }: { events: EventItem[]; label: st
                     <motion.div className="absolute inset-0" initial={{ scale: reduce ? 1 : 1.12 }} animate={{ scale: 1 }} transition={{ duration: 1.8, ease: [0.22, 1, 0.36, 1] }}>
                       <Photo id={e.cover} alt={title} w={1100} className="h-full w-full" />
                     </motion.div>
-                    <span className="absolute left-3 top-4 rounded-[4px] bg-[#141312] px-2.5 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-white">
+                    <span className="absolute left-3 top-4 rounded-[18px] bg-[#141312] px-2.5 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-white">
                       {e.category}
                     </span>
                     {/* progress line */}

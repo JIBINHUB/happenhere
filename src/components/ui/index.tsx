@@ -65,7 +65,7 @@ export function MonoPill({ children, tone = "light", className }: { children: Re
   return (
     <span
       className={clsx(
-        "num inline-flex h-8 items-center rounded-[6px] px-3 text-[13px] font-medium",
+        "num inline-flex h-8 items-center rounded-[22px] px-3 text-[13px] font-medium",
         tone === "light" && "bg-black/[0.06] text-black",
         tone === "dark" && "bg-tint text-fg",
         tone === "flame" && "bg-flame text-white",
@@ -84,7 +84,7 @@ export function Chip({ children, active, onClick, className }: { children: React
     <Comp
       {...(onClick ? { type: "button" as const, onClick, "aria-pressed": active } : {})}
       className={clsx(
-        "inline-flex h-10 shrink-0 items-center rounded-[6px] border px-5 text-[14px] transition-colors duration-200",
+        "inline-flex h-10 shrink-0 items-center rounded-[22px] border px-5 text-[14px] transition-colors duration-200",
         active ? "border-fg bg-fg font-semibold text-ink" : "border-hair bg-tint text-fg/80 hover:bg-tint-2",
         className,
       )}
@@ -141,5 +141,5 @@ export function LiveDot({ className }: { className?: string }) {
 }
 
 export function DemoBadge({ className }: { className?: string }) {
-  return <span className={clsx("label rounded-[6px] border border-line px-2.5 py-1 text-[10px]", className)}>Demo data</span>;
+  return <span className={clsx("label rounded-[22px] border border-line px-2.5 py-1 text-[10px]", className)}>Demo data</span>;
 }

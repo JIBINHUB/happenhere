@@ -18,7 +18,7 @@ export function Bars({ data, unit = "votes", highlight, caption }: { data: { lab
             <div key={d.label} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
               <span className="num text-[12px] text-fg-2">{d.votes}</span>
               <motion.div
-                className={clsx("w-full rounded-[6px]", hot ? "bg-flame" : "bg-tint-2")}
+                className={clsx("w-full rounded-[22px]", hot ? "bg-flame" : "bg-tint-2")}
                 initial={reduce ? false : { height: 0 }}
                 whileInView={{ height: `${Math.max(6, pct * 100)}%` }}
                 viewport={{ once: true }}
