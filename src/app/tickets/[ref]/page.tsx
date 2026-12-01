@@ -10,7 +10,6 @@ import { DotQR } from "@/components/qr";
 import { IChevronLeft, IMore, ISend, IWallet } from "@/components/icons";
 import { Photo } from "@/components/ui";
 import { Barcode } from "@/components/barcode";
-import { shineProps, tiltProps } from "@/lib/shine";
 
 function useStartsIn(iso: string) {
   const [now, setNow] = useState<number | null>(null);
@@ -69,14 +68,11 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
         </div>
 
         </div>
-        <div className="[perspective:1100px]" {...tiltProps}>
-        <div className="transition-transform duration-200 ease-out hover:[transform:rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))]">
         <motion.div
-          {...shineProps}
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="ticket-shell metal-silver metal-shine mt-6 rounded-[22px] p-2.5"
+          className="ticket-shell mt-6 rounded-[22px] bg-paper p-2.5 text-black"
           style={{ ["--notch-y" as string]: "67.5%" }}
         >
           <div className="flex items-center justify-between px-1.5 pb-2.5 pt-1">
@@ -94,7 +90,7 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
           </div>
 
           <div className="px-3.5 pt-3.5">
-            <p className="text-[13px] text-black/70">{e.venue} · {e.city}</p>
+            <p className="text-[13px] text-black/50">{e.venue} · {e.city}</p>
             <dl className="mt-3 grid grid-cols-3 gap-y-3.5">
               <Cell k="Date" v={fmtDate(t.performance, { weekday: "short", day: "numeric", month: "short" })} />
               <Cell k="Starts" v={fmtTime(t.performance)} center />
@@ -109,26 +105,24 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
 
           <div className="flex items-center gap-4 px-3.5 pb-3.5">
             <AnimatePresence mode="wait">
-              <motion.div key={i} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} className="relative z-30 shrink-0 rounded-[22px] bg-white p-2.5">
+              <motion.div key={i} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} className="shrink-0 rounded-[22px] bg-white p-2.5">
                 <DotQR value={`hh:t:${t.ref}:${i + 1}`} size={108} color="#0c0908" shape="square" />
               </motion.div>
             </AnimatePresence>
             <div className="min-w-0">
               <p className="text-[17px] font-semibold tracking-[-0.02em]">Scan at the door</p>
-              <p className="mt-1 text-[12.5px] leading-snug text-black/70">Turn your brightness up. A screenshot works too.</p>
+              <p className="mt-1 text-[12.5px] leading-snug text-black/55">Turn your brightness up. A screenshot works too.</p>
               {count > 1 && (
                 <div className="mt-3 flex items-center gap-2">
                   {Array.from({ length: count }).map((_, k) => (
                     <button key={k} onClick={() => setI(k)} aria-label={`Show ticket ${k + 1}`} aria-pressed={i === k} className={clsx("h-1.5 rounded-full transition-all", i === k ? "w-5 bg-flame" : "w-1.5 bg-black/20")} />
                   ))}
-                  <span className="ml-1 text-[11.5px] text-black/70">Ticket {i + 1} of {count}</span>
+                  <span className="ml-1 text-[11.5px] text-black/50">Ticket {i + 1} of {count}</span>
                 </div>
               )}
             </div>
           </div>
         </motion.div>
-        </div>
-        </div>
 
         <div className="mt-5 grid grid-cols-[1.4fr_minmax(0,1fr)] gap-3">
           <button className="flex h-14 items-center justify-center gap-2 rounded-full bg-fg text-[15px] font-semibold text-ink" onClick={() => window.print()}>
@@ -147,7 +141,7 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
 function Cell({ k, v, center, right }: { k: string; v: string; center?: boolean; right?: boolean }) {
   return (
     <div className={clsx(center && "text-center", right && "text-right")}>
-      <dt className="text-[11.5px] text-black/70">{k}</dt>
+      <dt className="text-[11.5px] text-black/45">{k}</dt>
       <dd className="num truncate text-[15px] font-medium tracking-[-0.01em]">{v}</dd>
     </div>
   );
