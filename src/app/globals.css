@@ -241,3 +241,10 @@ html[data-nosplash] .bx-splash { display: none; }
 @keyframes bx-splash-zoom { to { transform: scale(3.2); opacity: 0; } }
 @keyframes bx-splash-out { to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .bx-splash { display: none; } }
+
+/* City pin: expanding glow ring and a gentle bob (the bob lifts a little more on hover) */
+.bx-pin-pulse { background: radial-gradient(circle, rgb(240 18 180 / 0.55), rgb(123 47 247 / 0.25) 60%, transparent 72%); animation: bx-pin-ping 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+.bx-pin { animation: bx-pin-bob 2.6s ease-in-out infinite; transform-origin: 50% 90%; filter: drop-shadow(0 2px 6px rgb(240 18 180 / 0.45)); }
+button:hover .bx-pin { animation-duration: 1.2s; }
+@keyframes bx-pin-ping { 0% { transform: scale(0.55); opacity: 0.9; } 70%, 100% { transform: scale(1.9); opacity: 0; } }
+@keyframes bx-pin-bob { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-2px); } }

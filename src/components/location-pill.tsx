@@ -4,7 +4,7 @@
  * City picker: grey pin, bold city with a chevron and a quiet line beneath, opening a list
  * where the chosen city is a white pill. Manual choice — no location permission.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
 import { CITIES, EVENTS } from "@/lib/data";
@@ -28,6 +28,7 @@ export function LocationPill() {
   const [city, setCity] = useState("London");
   const [open, setOpen] = useState(false);
   const [cursor, setCursor] = useState(0);
+  const gid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
@@ -85,10 +86,21 @@ export function LocationPill() {
         aria-label={`Your city: ${city}. Change city`}
         className="group flex items-center gap-2 text-left md:gap-3 transition-opacity duration-200 hover:opacity-85 active:opacity-70"
       >
-        <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0 text-white/60 md:h-[26px] md:w-[26px]">
-          <path fill="currentColor" d="M12 22s7-6.1 7-12.2A7 7 0 0 0 5 9.8C5 15.9 12 22 12 22z" />
-          <circle cx="12" cy="9.8" r="2.6" fill="var(--color-ink)" />
-        </svg>
+        {/* pin with a gradient fill and a soft pulse, like a live location marker */}
+        <span aria-hidden className="relative grid h-8 w-8 shrink-0 place-items-center md:h-10 md:w-10">
+          <span className="bx-pin-pulse absolute inset-1 rounded-full" />
+          <svg viewBox="0 0 24 24" className="bx-pin relative h-[26px] w-[26px] md:h-8 md:w-8">
+            <defs>
+              <linearGradient id={`pin${gid}`} x1="5" y1="22" x2="19" y2="3" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stopColor="#7b2ff7" />
+                <stop offset="0.55" stopColor="#f012b4" />
+                <stop offset="1" stopColor="#ff9a5e" />
+              </linearGradient>
+            </defs>
+            <path fill={`url(#pin${gid})`} d="M12 22s7-6.1 7-12.2A7 7 0 0 0 5 9.8C5 15.9 12 22 12 22z" />
+            <circle cx="12" cy="9.8" r="2.6" fill="var(--color-ink)" />
+          </svg>
+        </span>
         <span className="flex flex-col leading-tight">
           <span className="flex items-center gap-1 text-[15px] font-semibold tracking-[-0.02em] md:gap-1.5 md:text-[19px] md:tracking-[-0.025em]">
             {city}
