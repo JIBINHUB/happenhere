@@ -4,8 +4,9 @@
  * Home event rows.
  * - EventRail: big swipeable event cards — liquid-glass host pill with Follow on top and a centred
  *   caption below (title, date and time, price shaped like a ticket). Your city first.
- * - PopularRow: the most-joined events as a centred spotlight carousel — one large poster, its
- *   details and Book tickets underneath, dots below. Swipe on touch, arrows with a mouse.
+ * - PopularRow: the most-joined events as a centred poster carousel — big poster with a frosted
+ *   save button, neighbours smaller, title and "date • venue" below, stretching dots. Swipe on touch,
+ *   arrows with a mouse.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -142,6 +143,19 @@ export function PopularRow() {
   const events = useMemo(() => [...EVENTS].sort((a, b) => b.joined - a.joined), []);
   const sc = useRef<HTMLUListElement>(null);
   const [active, setActive] = useState(0);
+  const [saved, setSaved] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    try {
+      setSaved(JSON.parse(localStorage.getItem("bx.saved") ?? "{}"));
+    } catch {}
+  }, []);
+  const toggle = (slug: string) =>
+    setSaved((prev) => {
+      const next = { ...prev, [slug]: !prev[slug] };
+      try { localStorage.setItem("bx.saved", JSON.stringify(next)); } catch {}
+      return next;
+    });
 
   const go = (i: number) => {
     const el = sc.current;
@@ -159,7 +173,6 @@ export function PopularRow() {
   };
 
   const e = events[active];
-  const from = fromPrice(e);
   const title = `${e.title}${e.subtitle ? ` ${e.subtitle}` : ""}`;
   const arrow = "liquid-glass mouse-only absolute top-1/2 h-11 w-11 -translate-y-1/2 place-items-center rounded-full disabled:opacity-30";
 
@@ -170,28 +183,45 @@ export function PopularRow() {
           ref={sc}
           onScroll={onScroll}
           aria-label="Popular events"
-          className="edge-fade no-scrollbar relative -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-[calc(50%-120px)] py-3 md:mx-0 md:gap-5 md:px-[calc(50%-150px)]"
+          className="edge-fade no-scrollbar relative -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-[calc(50%-122px)] py-3 md:mx-0 md:gap-5 md:px-[calc(50%-150px)]"
         >
-          {events.map((x, i) => (
-            <li key={x.slug} className="w-[240px] shrink-0 snap-center md:w-[300px]">
-              <Link
-                href={`/events/${x.slug}`}
-                data-no-transition={i !== active}
-                onClick={(ev) => {
-                  if (i !== active) {
-                    ev.preventDefault();
-                    go(i);
-                  }
-                }}
-                aria-label={`${x.title}, ${fmtDate(x.startsAt, { day: "numeric", month: "long" })}`}
-                className={`glass-frame block rounded-[26px] p-1.5 transition-[transform,opacity] duration-500 ease-[var(--ease-out-soft)] ${i === active ? "" : "scale-[0.88] opacity-45"}`}
-              >
-                <span className="block aspect-[3/4] overflow-hidden rounded-[21px] bg-[#1c1c1f]">
-                  <Photo id={x.cover} alt="" w={640} h={850} className="h-full w-full" />
-                </span>
-              </Link>
-            </li>
-          ))}
+          {events.map((x, i) => {
+            const on = i === active;
+            const label = `${x.title}${x.subtitle ? ` ${x.subtitle}` : ""}`;
+            return (
+              <li key={x.slug} className="w-[244px] shrink-0 snap-center md:w-[300px]">
+                <div className={`relative transition-[transform,opacity] duration-500 ease-[var(--ease-out-soft)] ${on ? "" : "scale-[0.84] opacity-60"}`}>
+                  <Link
+                    href={`/events/${x.slug}`}
+                    data-no-transition={!on}
+                    onClick={(ev) => {
+                      if (!on) {
+                        ev.preventDefault();
+                        go(i);
+                      }
+                    }}
+                    aria-label={`${label}, ${fmtDate(x.startsAt, { day: "numeric", month: "long" })}`}
+                    className="block aspect-[3/4] overflow-hidden rounded-[28px] bg-[#1c1c1f]"
+                  >
+                    <Photo id={x.cover} alt="" w={680} h={900} className="h-full w-full" />
+                  </Link>
+                  {/* save: little frosted square, top right */}
+                  <button
+                    type="button"
+                    onClick={() => toggle(x.slug)}
+                    aria-pressed={!!saved[x.slug]}
+                    aria-label={saved[x.slug] ? `Remove ${label} from saved` : `Save ${label}`}
+                    tabIndex={on ? 0 : -1}
+                    className={`liquid-glass absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-[14px] ${saved[x.slug] ? "text-white" : "text-white/90"}`}
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden fill={saved[x.slug] ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M6.5 3.8h11a1 1 0 0 1 1 1V20L12 16l-6.5 4V4.8a1 1 0 0 1 1-1z" />
+                    </svg>
+                  </button>
+                </div>
+              </li>
+            );
+          })}
         </ul>
         <button type="button" aria-label="Previous event" onClick={() => go(active - 1)} disabled={active === 0} className={`${arrow} left-0`}>
           <IChevronLeft size={20} />
@@ -201,28 +231,27 @@ export function PopularRow() {
         </button>
       </div>
 
-      <div className="mx-auto mt-2 max-w-[520px] text-center" aria-live="polite">
-        <p className="num text-[12px] uppercase !tracking-[0.04em] text-lilac md:text-[13px]">
-          {fmtDate(e.startsAt, { weekday: "short", day: "numeric", month: "short" })}, {fmtTime(e.startsAt)}
-        </p>
-        {/* fixed heights so the page doesn't jump between short and long titles */}
-        <div className="mt-1.5 flex min-h-[50px] items-center justify-center md:min-h-0">
-          <h3 className="line-clamp-2 text-[21px] font-semibold leading-[1.2] tracking-[-0.025em] md:text-[26px]">{title}</h3>
-        </div>
-        <p className="mt-1 truncate text-[13px] text-fg-3 md:text-[14px]">
-          {e.venue}, {e.city} · {from === 0 ? "Free entry" : `${gbp(from)} onwards`}
-        </p>
-        <Link href={`/events/${e.slug}`} className="mt-4 inline-flex h-12 items-center justify-center rounded-[14px] bg-white px-10 text-[15px] font-semibold text-[#111] transition-transform active:scale-[0.97]">
-          Book tickets<span className="sr-only"> for {title}</span>
+      <div className="mx-auto mt-3 max-w-[560px] px-2 text-center" aria-live="polite">
+        <Link href={`/events/${e.slug}`} className="block">
+          <h3 className="line-clamp-2 min-h-[2.4em] text-[22px] font-semibold leading-[1.2] tracking-[-0.02em] md:min-h-0 md:text-[26px]">{title}</h3>
         </Link>
+        <p className="mt-2 text-[14px] text-white/60 md:text-[15px]">
+          {fmtDate(e.startsAt, { weekday: "short", day: "numeric", month: "short" })}, {fmtTime(e.startsAt)} <span className="mx-0.5">•</span> {e.venue}, {e.city}
+        </p>
       </div>
 
-      <div className="mt-5 flex justify-center">
-        {events.map((x, i) => (
-          <button key={x.slug} type="button" onClick={() => go(i)} aria-label={`Show ${x.title}`} aria-current={i === active} className="grid h-6 place-items-center px-1">
-            <span className={`block h-1.5 rounded-full transition-all duration-300 ${i === active ? "brand-line w-5" : "w-1.5 bg-white/30"}`} />
-          </button>
-        ))}
+      {/* dots: the current one stretches, near ones are bigger than far ones */}
+      <div className="mt-6 flex items-center justify-center gap-1.5">
+        {events.map((x, i) => {
+          const d = Math.abs(i - active);
+          return (
+            <button key={x.slug} type="button" onClick={() => go(i)} aria-label={`Show ${x.title}`} aria-current={i === active} className="grid h-6 place-items-center px-0.5">
+              <span
+                className={`block rounded-full transition-all duration-300 ${d === 0 ? "h-2 w-6 bg-white" : d === 1 ? "h-2 w-2 bg-white/45" : "h-1.5 w-1.5 bg-white/25"}`}
+              />
+            </button>
+          );
+        })}
       </div>
     </div>
   );
