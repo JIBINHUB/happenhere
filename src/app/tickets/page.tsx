@@ -15,9 +15,9 @@ export default function MyTickets() {
         <div className="mt-12 rounded-[22px] border border-hair p-10 text-center">
           <p className="text-[18px] font-medium">No tickets yet.</p>
           <p className="mt-2 text-fg-2">Once you book, your QR tickets live here.</p>
-          <div className="mt-6 flex justify-center gap-3">
-            <Pill href="/discover">Find an event</Pill>
-            <Pill href="/tickets/HH-2026-001234" variant="ghost">Preview a ticket</Pill>
+          <div className="mt-6 flex justify-center gap-2 sm:gap-3">
+            <Pill href="/discover" className="whitespace-nowrap !px-4 !text-[14px] sm:!px-6 sm:!text-[15px]">Find an event</Pill>
+            <Pill href="/tickets/HH-2026-001234" variant="ghost" className="whitespace-nowrap !px-4 !text-[14px] sm:!px-6 sm:!text-[15px]">Preview a ticket</Pill>
           </div>
         </div>
       ) : (
