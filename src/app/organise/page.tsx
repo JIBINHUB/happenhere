@@ -85,11 +85,15 @@ export default function Organise() {
         <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-[1fr_1.3fr]">
           <div className="relative overflow-hidden rounded-[22px] card p-6">
             <p className="text-[15px] font-medium">Check-ins</p>
-            <div className="my-6 grid grid-cols-10 gap-1.5" aria-hidden>
+            <div className="mt-6 grid grid-cols-10 gap-1.5" aria-hidden>
               {Array.from({ length: 40 }).map((_, i) => (
-                <span key={i} className="aspect-square rounded-full" style={{ background: i < 26 ? "var(--color-flame)" : `rgb(255 255 255 / ${0.4 - ((i - 26) / 14) * 0.3})` }} />
+                <span key={i} className={`aspect-square rounded-full ${i < 27 ? "bg-flame" : "border-2 border-white/55 bg-white/15"}`} />
               ))}
             </div>
+            <p className="mb-5 mt-3 flex gap-4 text-[12px] text-fg-2">
+              <span className="flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-2.5 rounded-full bg-flame" /> Scanned</span>
+              <span className="flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-2.5 rounded-full border-2 border-white/55 bg-white/15" /> Still to arrive</span>
+            </p>
             <div className="flex items-center justify-between">
               <span className="icon-chip grid h-12 w-12 place-items-center rounded-full"><ISun size={20} /></span>
               <div className="text-center">
