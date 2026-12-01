@@ -83,20 +83,20 @@ export function LocationPill() {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={`Your city: ${city}. Change city`}
-        className="group flex items-center gap-3 text-left transition-opacity duration-200 hover:opacity-85 active:opacity-70"
+        className="group flex items-center gap-2 text-left md:gap-3 transition-opacity duration-200 hover:opacity-85 active:opacity-70"
       >
-        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden className="shrink-0 text-white/60">
+        <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0 text-white/60 md:h-[26px] md:w-[26px]">
           <path fill="currentColor" d="M12 22s7-6.1 7-12.2A7 7 0 0 0 5 9.8C5 15.9 12 22 12 22z" />
           <circle cx="12" cy="9.8" r="2.6" fill="var(--color-ink)" />
         </svg>
         <span className="flex flex-col leading-tight">
-          <span className="flex items-center gap-1.5 text-[19px] font-semibold tracking-[-0.025em]">
+          <span className="flex items-center gap-1 text-[15px] font-semibold tracking-[-0.02em] md:gap-1.5 md:text-[19px] md:tracking-[-0.025em]">
             {city}
-            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden className={`text-white/70 transition-transform duration-300 ${open ? "rotate-180" : ""}`}>
+            <svg viewBox="0 0 24 24" aria-hidden className={`h-3.5 w-3.5 text-white/70 md:h-4 md:w-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`}>
               <path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </span>
-          <span className="mt-0.5 text-[13.5px] text-white/55">
+          <span className="mt-0.5 text-[11.5px] text-white/55 md:text-[13.5px]">
             {countFor(city) ? `${countFor(city)} ${countFor(city) === 1 ? "event" : "events"} near you` : "United Kingdom"}
           </span>
         </span>
