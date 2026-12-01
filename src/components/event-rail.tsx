@@ -10,6 +10,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion } from "motion/react";
 import { EVENTS, EventItem, fmtDate, fmtTime, gbp } from "@/lib/data";
 import { fromPrice } from "./event-card";
 import { FollowButton } from "./follow-button";
@@ -164,13 +165,36 @@ export function PopularRow() {
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     el.scrollTo({ left: c.offsetLeft + c.offsetWidth / 2 - el.clientWidth / 2, behavior: calm ? "auto" : "smooth" });
   };
-  const onScroll = () => {
+  // Every card scales and fades in step with its distance from the centre while you scroll
+  // (CSS variable per card, written in a frame callback — no React re-render per pixel).
+  const frame = useRef(0);
+  const sync = () => {
     const el = sc.current;
     if (!el) return;
     const mid = el.scrollLeft + el.clientWidth / 2;
-    const dist = (Array.from(el.children) as HTMLElement[]).map((c) => Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid));
-    setActive(dist.indexOf(Math.min(...dist)));
+    let best = 0;
+    let bestD = Infinity;
+    (Array.from(el.children) as HTMLElement[]).forEach((c, i) => {
+      const dist = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid);
+      c.style.setProperty("--t", Math.min(1, dist / (c.offsetWidth + 16)).toFixed(3));
+      if (dist < bestD) [best, bestD] = [i, dist];
+    });
+    setActive(best);
   };
+  const onScroll = () => {
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(sync);
+  };
+  useEffect(() => {
+    sync();
+    const ro = new ResizeObserver(sync);
+    if (sc.current) ro.observe(sc.current);
+    return () => {
+      ro.disconnect();
+      cancelAnimationFrame(frame.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const e = events[active];
   const title = `${e.title}${e.subtitle ? ` ${e.subtitle}` : ""}`;
@@ -183,14 +207,14 @@ export function PopularRow() {
           ref={sc}
           onScroll={onScroll}
           aria-label="Popular events"
-          className="edge-fade no-scrollbar relative -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-[calc(50%-122px)] py-3 md:mx-0 md:gap-5 md:px-[calc(50%-150px)]"
+          className="edge-fade no-scrollbar relative -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-[calc(50%-122px)] py-3 md:mx-0 md:gap-5 md:px-[calc(50%-150px)]"
         >
           {events.map((x, i) => {
             const on = i === active;
             const label = `${x.title}${x.subtitle ? ` ${x.subtitle}` : ""}`;
             return (
               <li key={x.slug} className="w-[244px] shrink-0 snap-center md:w-[300px]">
-                <div className={`relative transition-[transform,opacity] duration-500 ease-[var(--ease-out-soft)] ${on ? "" : "scale-[0.84] opacity-60"}`}>
+                <div className="relative will-change-transform" style={{ transform: "scale(calc(1 - var(--t, 0) * 0.17))", opacity: "calc(1 - var(--t, 0) * 0.4)" }}>
                   <Link
                     href={`/events/${x.slug}`}
                     data-no-transition={!on}
@@ -232,12 +256,22 @@ export function PopularRow() {
       </div>
 
       <div className="mx-auto mt-3 max-w-[560px] px-2 text-center" aria-live="polite">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={e.slug}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          >
         <Link href={`/events/${e.slug}`} className="block">
           <h3 className="line-clamp-2 min-h-[2.4em] text-[22px] font-semibold leading-[1.2] tracking-[-0.02em] md:min-h-0 md:text-[26px]">{title}</h3>
         </Link>
         <p className="mt-2 text-[14px] text-white/60 md:text-[15px]">
           {fmtDate(e.startsAt, { weekday: "short", day: "numeric", month: "short" })}, {fmtTime(e.startsAt)} <span className="mx-0.5">•</span> {e.venue}, {e.city}
         </p>
+          </motion.div>
+        </AnimatePresence>
       </div>
 
       {/* dots: the current one stretches, near ones are bigger than far ones */}
