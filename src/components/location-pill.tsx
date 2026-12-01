@@ -1,13 +1,14 @@
 "use client";
 
 /**
- * City picker styled as a departure ticket: a red code stub that flips like a station board,
- * a punched tear line, and a custom list of cities. Manual choice — no location permission.
+ * City picker: a quiet outlined pill (white pin, "Events in", city, flipping city code)
+ * with a list where the chosen city is a white pill. Manual choice — no location permission.
  */
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CITIES, EVENTS } from "@/lib/data";
+import { IPin } from "./icons";
 
 const CODES: Record<string, string> = {
   London: "LDN",
@@ -21,6 +22,7 @@ const CODES: Record<string, string> = {
   Belfast: "BFS",
 };
 const code = (c: string) => CODES[c] ?? c.slice(0, 3).toUpperCase();
+const pad = (n: number) => String(n).padStart(2, "0");
 const countFor = (c: string) => EVENTS.filter((e) => e.city === c).length;
 
 export function LocationPill() {
@@ -83,37 +85,33 @@ export function LocationPill() {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={`Your city: ${city}. Change city`}
-        className="group flex h-[58px] items-stretch overflow-hidden glass rounded-[18px] text-left transition-transform duration-300 active:scale-[0.98]"
+        className="liquid-glass group flex h-[44px] items-center gap-2.5 rounded-full pl-[5px] pr-4 text-left transition-transform duration-300 active:scale-[0.97]"
       >
-        {/* code stub */}
-        <span className="flex w-[70px] items-center justify-center bg-flame text-white [perspective:200px]">
-          <span className="flex text-[19px] font-bold tracking-[0.04em]" aria-hidden>
-            {code(city).split("").map((ch, i) => (
-              <span key={i} className="relative inline-block w-[0.82em] text-center">
-                <AnimatePresence mode="popLayout" initial={false}>
-                  <motion.span
-                    key={ch + city}
-                    className="inline-block"
-                    initial={reduce ? false : { rotateX: -90, opacity: 0 }}
-                    animate={{ rotateX: 0, opacity: 1 }}
-                    exit={reduce ? { opacity: 0 } : { rotateX: 90, opacity: 0 }}
-                    transition={{ duration: 0.28, delay: i * 0.09, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    {ch}
-                  </motion.span>
-                </AnimatePresence>
-              </span>
-            ))}
-          </span>
+        <span className="lg-bubble grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full text-[#111]">
+          <IPin size={15} />
         </span>
-        {/* tear line with punched notches */}
-        <span aria-hidden className="relative w-0 border-l-2 border-dashed border-white/15">
-          <span className="absolute -left-[7px] -top-[7px] h-3 w-3 rounded-full bg-ink" />
-          <span className="absolute -bottom-[7px] -left-[7px] h-3 w-3 rounded-full bg-ink" />
+        <span className="flex min-w-[78px] flex-col leading-none">
+          <span className="text-[8.5px] font-semibold uppercase tracking-[0.18em] text-white/55">Events in</span>
+          <span className="mt-[3px] text-[14px] font-semibold tracking-[-0.02em]">{city}</span>
         </span>
-        <span className="flex min-w-[132px] flex-col justify-center pl-4 pr-6">
-          <span className="text-[9.5px] font-semibold uppercase tracking-[0.2em] text-fg-3">Events in</span>
-          <span className="text-[16px] font-semibold leading-tight tracking-[-0.02em]">{city}</span>
+        {/* city code, flips like a departure board */}
+        <span className="num flex text-[10.5px] font-semibold tracking-[0.08em] text-white/50 [perspective:200px]" aria-hidden>
+          {code(city).split("").map((ch, i) => (
+            <span key={i} className="relative inline-block w-[0.8em] text-center">
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.span
+                  key={ch + city}
+                  className="inline-block"
+                  initial={reduce ? false : { rotateX: -90, opacity: 0 }}
+                  animate={{ rotateX: 0, opacity: 1 }}
+                  exit={reduce ? { opacity: 0 } : { rotateX: 90, opacity: 0 }}
+                  transition={{ duration: 0.28, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {ch}
+                </motion.span>
+              </AnimatePresence>
+            </span>
+          ))}
         </span>
       </button>
 
@@ -130,7 +128,7 @@ export function LocationPill() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute left-0 top-[66px] z-50 max-h-[340px] w-[270px] origin-top-left overflow-y-auto rounded-[20px] border border-white/10 bg-[#1a1a1f]/95 p-1.5 text-fg shadow-[0_24px_60px_rgb(0_0_0/.6)] backdrop-blur-xl outline-none md:left-auto md:right-0 md:origin-top-right"
+            className="absolute left-0 top-[52px] z-50 max-h-[340px] w-[260px] origin-top-left overflow-y-auto rounded-[24px] border border-white/10 bg-[#161619]/95 p-1.5 text-fg shadow-[0_24px_60px_rgb(0_0_0/.6)] backdrop-blur-xl outline-none md:left-auto md:right-0 md:origin-top-right"
           >
             {CITIES.map((c, i) => {
               const on = c === city;
@@ -143,13 +141,11 @@ export function LocationPill() {
                   aria-selected={on}
                   onClick={() => choose(c)}
                   onPointerEnter={() => setCursor(i)}
-                  className={clsx("flex cursor-pointer items-center gap-3 rounded-[14px] px-2 py-2", cursor === i && "bg-tint")}
+                  className={clsx("flex cursor-pointer items-center gap-3 rounded-full px-4 py-2.5 transition-colors", on ? "bg-white text-[#111]" : cursor === i && "bg-white/[0.07]")}
                 >
-                  <span className={clsx("num flex h-9 w-12 shrink-0 items-center justify-center rounded-[10px] text-[12px] font-bold tracking-[0.06em]", on ? "bg-flame text-white" : "bg-tint-2 text-fg")}>
-                    {code(c)}
-                  </span>
+                  <span className={clsx("num w-8 shrink-0 text-[11px] font-semibold tracking-[0.08em]", on ? "text-black/45" : "text-fg-3")}>{code(c)}</span>
                   <span className={clsx("flex-1 text-[14.5px]", on ? "font-semibold" : "font-medium")}>{c}</span>
-                  <span className="num pr-1 text-[11px] text-fg-3">{n ? `${n} ${n === 1 ? "event" : "events"}` : "None yet"}</span>
+                  <span className={clsx("num text-[11px]", on ? "text-black/50" : "text-fg-3")}>{n ? pad(n) : "—"}</span>
                 </li>
               );
             })}
