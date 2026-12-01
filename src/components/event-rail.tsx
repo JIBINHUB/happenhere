@@ -2,22 +2,19 @@
 
 /**
  * Home event rows.
- * - EventRail: big swipeable event cards — host pill with Follow on top, heavy uppercase title,
- *   an orange LIVE/date pill, time, going count and an avatar stack. Your city first.
- * - PopularRow: the most-joined events fanned like a hand of tickets — the top pick upright in
- *   the middle (orange date pill), the rest tilting and dipping outwards (blue pills).
- *   Hover/focus lifts a card, straightens it and brings it forward.
+ * - EventGrid: poster-first grid — tall poster in a glass frame with a save heart, then date,
+ *   title, venue and starting price underneath. Your city first.
+ * - PopularRow: the most-joined events as a centred spotlight carousel — one large poster, its
+ *   details and Book tickets underneath, dots below. Swipe on touch, arrows with a mouse.
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { AVATARS, EVENTS, EventItem, fmtDate, fmtTime } from "@/lib/data";
+import { EVENTS, EventItem, fmtDate, fmtTime, gbp } from "@/lib/data";
+import { fromPrice } from "./event-card";
 import { Photo } from "./ui";
-import { IUser } from "./icons";
+import { IChevronLeft, IHeart } from "./icons";
 import { STATUS } from "./stories";
 
-const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
-const k = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n));
-const ordinal = (d: number) => (d % 10 === 1 && d !== 11 ? "st" : d % 10 === 2 && d !== 12 ? "nd" : d % 10 === 3 && d !== 13 ? "rd" : "th");
 const isLive = (e: EventItem) => !!STATUS[EVENTS.indexOf(e)]?.startsWith("Live");
 
 function useCity() {
@@ -34,14 +31,13 @@ function useCity() {
   return city;
 }
 
-export function EventRail({ match }: { match: (e: EventItem) => boolean }) {
+export function EventGrid({ match }: { match: (e: EventItem) => boolean }) {
   const city = useCity();
-  const [following, setFollowing] = useState<Record<string, boolean>>({});
-  const scroller = useRef<HTMLUListElement>(null);
+  const [saved, setSaved] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     try {
-      setFollowing(JSON.parse(localStorage.getItem("bx.follow") ?? "{}"));
+      setSaved(JSON.parse(localStorage.getItem("bx.saved") ?? "{}"));
     } catch {}
   }, []);
 
@@ -50,70 +46,54 @@ export function EventRail({ match }: { match: (e: EventItem) => boolean }) {
     return [...pool.filter((e) => e.city === city), ...pool.filter((e) => e.city !== city)];
   }, [match, city]);
 
-  useEffect(() => {
-    scroller.current?.scrollTo({ left: 0 });
-  }, [events]);
-
-  const toggle = (name: string) =>
-    setFollowing((prev) => {
-      const next = { ...prev, [name]: !prev[name] };
-      try { localStorage.setItem("bx.follow", JSON.stringify(next)); } catch {}
+  const toggle = (slug: string) =>
+    setSaved((prev) => {
+      const next = { ...prev, [slug]: !prev[slug] };
+      try { localStorage.setItem("bx.saved", JSON.stringify(next)); } catch {}
       return next;
     });
 
   if (!events.length) return <p className="py-14 text-center text-[14px] text-fg-3">Nothing here yet — try another category.</p>;
 
   return (
-    <ul ref={scroller} aria-label="Events on sale" className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 md:mx-0 md:scroll-px-0 md:px-0">
-      {events.map((e, i) => {
-        const live = isLive(e);
-        const on = following[e.host.name];
+    <ul aria-label="Events on sale" className="grid grid-cols-2 gap-x-3 gap-y-4 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
+      {events.map((e) => {
+        const on = !!saved[e.slug];
+        const from = fromPrice(e);
+        const title = `${e.title}${e.subtitle ? ` ${e.subtitle}` : ""}`;
         return (
-          <li key={e.slug} className="relative aspect-[3/4.2] w-[272px] shrink-0 snap-start overflow-hidden rounded-[30px] bg-[#1c1c1f] md:w-[296px]">
-            <Photo id={e.cover} alt="" w={640} h={900} className="absolute inset-0 h-full w-full transition-transform duration-700 hover:scale-[1.03]" />
-            <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/.25)_0%,transparent_30%,transparent_50%,rgb(0_0_0/.82)_100%)]" />
-            <Link href={`/events/${e.slug}`} className="absolute inset-0" aria-label={`${e.title}${e.subtitle ? ` ${e.subtitle}` : ""}, ${fmtDate(e.startsAt, { day: "numeric", month: "long" })}`} />
-
-            {/* host */}
-            <div className="liquid-glass absolute inset-x-3 top-3 flex items-center gap-2.5 rounded-full p-1.5">
-              <Photo id={e.host.avatar} alt="" w={80} h={80} className="h-9 w-9 shrink-0 rounded-full" />
-              <div className="min-w-0 flex-1 leading-tight">
-                <p className="truncate text-[14px] font-medium text-white">{e.host.name}</p>
-                <p className="num truncate text-[9.5px] uppercase tracking-[0.06em] text-white/65">{k(e.joined)} going</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => toggle(e.host.name)}
-                aria-pressed={!!on}
-                aria-label={on ? `Unfollow ${e.host.name}` : `Follow ${e.host.name}`}
-                className="glass-chip relative rounded-full px-3.5 py-1.5 text-[12px] font-medium text-sun transition-colors hover:bg-white/20"
-              >
-                {on ? <span className="text-white/75">Following</span> : "Follow"}
-              </button>
+          <li key={e.slug} className="glass-frame group relative flex min-w-0 flex-col rounded-[22px] p-1.5 transition-transform duration-300 ease-[var(--ease-out-soft)] hover:-translate-y-1">
+            <div className="relative aspect-[3/4] overflow-hidden rounded-[17px] bg-[#1c1c1f]">
+              <Photo id={e.cover} alt="" w={560} h={750} className="h-full w-full transition-transform duration-700 group-hover:scale-[1.04]" />
+              {isLive(e) && (
+                <span className="liquid-glass absolute left-2 top-2 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-white">
+                  <span className="live-dot h-1.5 w-1.5 rounded-full bg-flame" /> Live
+                </span>
+              )}
+              <span className="liquid-glass absolute bottom-2 left-2 max-w-[calc(100%-16px)] truncate rounded-full px-2.5 py-1 text-[11px] font-medium text-white">
+                {e.category}
+              </span>
             </div>
-
-            {/* title + meta */}
-            <div className="pointer-events-none absolute inset-x-4 bottom-4">
-              <h3 className="poster line-clamp-2 text-[31px] text-white">{e.title}</h3>
-              <div className="mt-3 flex items-center gap-2.5 text-[13px] text-white/80">
-                <span className="rounded-full bg-flame px-3 py-1 text-[12.5px] font-semibold uppercase text-white">
-                  {live ? "Live" : fmtDate(e.startsAt, { day: "numeric", month: "short" })}
-                </span>
-                <span className="num flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-white/50" />
-                  {fmtTime(e.startsAt)}
-                </span>
-                <span className="num flex items-center gap-1">
-                  <IUser size={14} /> {k(e.joined)}
-                </span>
-                <span className="ml-auto flex -space-x-2.5">
-                  {AVATARS.slice(i % 3, (i % 3) + 1).map((a) => (
-                    <Photo key={a} id={a} alt="" w={60} h={60} className="h-7 w-7 rounded-full ring-2 ring-black" />
-                  ))}
-                  <span className="num grid h-7 w-7 place-items-center glass-chip rounded-full text-[9.5px] font-semibold text-white backdrop-blur-md">+{(e.joined % 40) + 9}</span>
-                </span>
-              </div>
+            <div className="flex flex-1 flex-col px-2 pb-1.5 pt-3">
+              <p className="num truncate text-[11.5px] uppercase !tracking-[0.04em] text-lilac md:text-[12px]">
+                {fmtDate(e.startsAt, { weekday: "short", day: "numeric", month: "short" })}, {fmtTime(e.startsAt)}
+              </p>
+              <h3 className="mt-1.5 line-clamp-2 text-[15px] font-semibold leading-[1.25] tracking-[-0.015em] md:text-[17px]">{title}</h3>
+              <p className="mt-1 truncate text-[12px] text-fg-3 md:text-[13px]">
+                {e.venue}, {e.city}
+              </p>
+              <p className="num mt-auto pt-2 text-[12.5px] text-fg-2 md:text-[13.5px]">{from === 0 ? "Free entry" : `${gbp(from)} onwards`}</p>
             </div>
+            <Link href={`/events/${e.slug}`} className="absolute inset-0 rounded-[22px]" aria-label={`${title}, ${fmtDate(e.startsAt, { day: "numeric", month: "long" })}`} />
+            <button
+              type="button"
+              onClick={() => toggle(e.slug)}
+              aria-pressed={on}
+              aria-label={on ? `Remove ${title} from saved` : `Save ${title}`}
+              className={`liquid-glass absolute right-3.5 top-3.5 grid h-9 w-9 place-items-center rounded-full ${on ? "text-flame" : "text-white"}`}
+            >
+              <IHeart size={17} filled={on} />
+            </button>
           </li>
         );
       })}
@@ -122,59 +102,90 @@ export function EventRail({ match }: { match: (e: EventItem) => boolean }) {
 }
 
 export function PopularRow() {
-  // Most popular sits upright in the middle; the rest alternate outwards
-  const fan = useMemo(() => {
-    const ranked = [...EVENTS].sort((a, b) => b.joined - a.joined);
-    const out: EventItem[] = [];
-    ranked.forEach((e, i) => (i % 2 ? out.unshift(e) : out.push(e)));
-    return { list: out, top: out.indexOf(ranked[0]) };
-  }, []);
-  const sc = useRef<HTMLDivElement>(null);
+  const events = useMemo(() => [...EVENTS].sort((a, b) => b.joined - a.joined), []);
+  const sc = useRef<HTMLUListElement>(null);
+  const [active, setActive] = useState(0);
 
-  // Phones scroll the fan: start centred on the top pick
-  useIsoLayoutEffect(() => {
+  const go = (i: number) => {
     const el = sc.current;
-    if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
-  }, []);
+    const c = el?.children[i] as HTMLElement | undefined;
+    if (!el || !c) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollTo({ left: c.offsetLeft + c.offsetWidth / 2 - el.clientWidth / 2, behavior: calm ? "auto" : "smooth" });
+  };
+  const onScroll = () => {
+    const el = sc.current;
+    if (!el) return;
+    const mid = el.scrollLeft + el.clientWidth / 2;
+    const dist = (Array.from(el.children) as HTMLElement[]).map((c) => Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid));
+    setActive(dist.indexOf(Math.min(...dist)));
+  };
+
+  const e = events[active];
+  const from = fromPrice(e);
+  const title = `${e.title}${e.subtitle ? ` ${e.subtitle}` : ""}`;
+  const arrow = "liquid-glass mouse-only absolute top-1/2 h-11 w-11 -translate-y-1/2 place-items-center rounded-full disabled:opacity-30";
 
   return (
-    <div ref={sc} className="no-scrollbar -mx-5 overflow-x-auto md:mx-0 md:overflow-visible">
-      <ul aria-label="Popular events" className="mx-auto flex w-max px-10 pb-16 pt-9">
-        {fan.list.map((e, i) => {
-          const d = i - (fan.list.length - 1) / 2; // symmetric curve
-          const day = Number(fmtDate(e.startsAt, { day: "numeric" }));
-          const top = i === fan.top;
-          return (
-            <li
-              key={e.slug}
-              className="group relative -ml-8 w-[150px] shrink-0 [z-index:var(--z)] first:ml-0 focus-within:[z-index:60] hover:[z-index:60] md:-ml-7 md:w-[196px]"
-              style={{ "--z": Math.round(20 - Math.abs(d) * 2) + (top ? 1 : 0) } as React.CSSProperties}
-            >
+    <div>
+      <div className="relative">
+        <ul
+          ref={sc}
+          onScroll={onScroll}
+          aria-label="Popular events"
+          className="no-scrollbar relative -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-[calc(50%-120px)] py-3 md:mx-0 md:gap-5 md:px-[calc(50%-150px)]"
+        >
+          {events.map((x, i) => (
+            <li key={x.slug} className="w-[240px] shrink-0 snap-center md:w-[300px]">
               <Link
-                href={`/events/${e.slug}`}
-                style={{ "--r": `${d * 5}deg`, "--y": `${d * d * 4}px` } as React.CSSProperties}
-                className="relative block origin-bottom transition-transform duration-500 ease-[var(--ease-out-soft)] [transform:translateY(var(--y))_rotate(var(--r))] hover:[transform:translateY(calc(var(--y)-22px))_rotate(0deg)_scale(1.06)] focus-visible:[transform:translateY(calc(var(--y)-22px))_rotate(0deg)_scale(1.06)]"
+                href={`/events/${x.slug}`}
+                onClick={(ev) => {
+                  if (i !== active) {
+                    ev.preventDefault();
+                    go(i);
+                  }
+                }}
+                aria-label={`${x.title}, ${fmtDate(x.startsAt, { day: "numeric", month: "long" })}`}
+                className={`glass-frame block rounded-[26px] p-1.5 transition-[transform,opacity] duration-500 ease-[var(--ease-out-soft)] ${i === active ? "" : "scale-[0.88] opacity-45"}`}
               >
-                <span className="relative block aspect-[3/4] overflow-hidden rounded-[24px] bg-[#1c1c1f] shadow-[0_20px_40px_-12px_rgb(0_0_0/.9)] ring-1 ring-white/10">
-                  <Photo id={e.cover} alt="" w={420} h={560} className="h-full w-full" />
-                  <span className="absolute inset-x-0 bottom-0 bg-[linear-gradient(180deg,transparent,rgb(0_0_0/.8))] px-3 pb-3 pt-10">
-                    <span className="line-clamp-2 text-[13px] font-semibold leading-tight text-white md:text-[14px]">{e.title}</span>
-                    <span className="num mt-0.5 block text-[11px] text-white/65">
-                      {e.city} · {k(e.joined)} going
-                    </span>
-                  </span>
-                </span>
-                <span
-                  className={`num absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1 text-[14px] font-medium text-white md:text-[15px] ${top ? "bg-flame shadow-[0_6px_16px_rgb(255_90_36/.45)]" : "bg-sky shadow-[0_6px_16px_rgb(47_140_255/.4)]"}`}
-                >
-                  {day}
-                  <sup className="text-[9px]">{ordinal(day)}</sup> {fmtDate(e.startsAt, { month: "short" }).toLowerCase()}
+                <span className="block aspect-[3/4] overflow-hidden rounded-[21px] bg-[#1c1c1f]">
+                  <Photo id={x.cover} alt="" w={640} h={850} className="h-full w-full" />
                 </span>
               </Link>
             </li>
-          );
-        })}
-      </ul>
+          ))}
+        </ul>
+        <button type="button" aria-label="Previous event" onClick={() => go(active - 1)} disabled={active === 0} className={`${arrow} left-0`}>
+          <IChevronLeft size={20} />
+        </button>
+        <button type="button" aria-label="Next event" onClick={() => go(active + 1)} disabled={active === events.length - 1} className={`${arrow} right-0`}>
+          <IChevronLeft size={20} className="rotate-180" />
+        </button>
+      </div>
+
+      <div className="mx-auto mt-2 max-w-[520px] text-center" aria-live="polite">
+        <p className="num text-[12px] uppercase !tracking-[0.04em] text-lilac md:text-[13px]">
+          {fmtDate(e.startsAt, { weekday: "short", day: "numeric", month: "short" })}, {fmtTime(e.startsAt)}
+        </p>
+        {/* fixed heights so the page doesn't jump between short and long titles */}
+        <div className="mt-1.5 flex min-h-[50px] items-center justify-center md:min-h-0">
+          <h3 className="line-clamp-2 text-[21px] font-semibold leading-[1.2] tracking-[-0.025em] md:text-[26px]">{title}</h3>
+        </div>
+        <p className="mt-1 truncate text-[13px] text-fg-3 md:text-[14px]">
+          {e.venue}, {e.city} · {from === 0 ? "Free entry" : `${gbp(from)} onwards`}
+        </p>
+        <Link href={`/events/${e.slug}`} className="mt-4 inline-flex h-12 items-center justify-center rounded-[14px] bg-white px-10 text-[15px] font-semibold text-[#111] transition-transform active:scale-[0.97]">
+          Book tickets<span className="sr-only"> for {title}</span>
+        </Link>
+      </div>
+
+      <div className="mt-5 flex justify-center">
+        {events.map((x, i) => (
+          <button key={x.slug} type="button" onClick={() => go(i)} aria-label={`Show ${x.title}`} aria-current={i === active} className="grid h-6 place-items-center px-1">
+            <span className={`block h-1.5 rounded-full transition-all duration-300 ${i === active ? "w-5 bg-white" : "w-1.5 bg-white/30"}`} />
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

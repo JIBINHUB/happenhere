@@ -6,7 +6,7 @@
 ---------------------------------------------------------------- */
 @theme {
   /* Brittix — after-dark glass: near-black base, frosted panels, orange live accent, aurora gradient */
-  --color-ink: #0f0f11;
+  --color-ink: #0c0a12;
   --color-ink-2: #141417;
   --color-ink-3: #1e1e22;
   --color-card: #17171b;
@@ -24,6 +24,7 @@
   --color-flame-deep: #e2430f;
   --color-sun: #f4d23c;
   --color-sky: #2f8cff;
+  --color-lilac: #bda4ff;
   --color-blush: #3a1a12;
   --color-ember: #7a2a10;
   --color-paper: #ffffff;
@@ -58,8 +59,25 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Plain near-black page */
-.ambient { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--color-ink); }
+/* Liquid-glass backdrop: violet glow falling from the top, with a few still glass droplets.
+   All gradients — no blur filters, no animation. */
+.ambient {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  background:
+    radial-gradient(120% 55% at 50% -8%, rgb(112 62 214 / 0.55), transparent 70%),
+    radial-gradient(55% 38% at 100% 8%, rgb(214 40 164 / 0.22), transparent 70%),
+    radial-gradient(60% 42% at 0% 62%, rgb(84 60 200 / 0.2), transparent 70%),
+    radial-gradient(70% 40% at 80% 108%, rgb(255 110 70 / 0.1), transparent 70%),
+    var(--color-ink);
+}
+.ambient::before, .ambient::after {
+  content: ""; position: absolute; aspect-ratio: 1; border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 24%, rgb(255 255 255 / 0.2), transparent 17%),
+    radial-gradient(circle at 50% 50%, transparent 56%, rgb(189 164 255 / 0.08) 66%, rgb(255 255 255 / 0.11) 70%, transparent 70.8%);
+}
+.ambient::before { width: min(78vw, 620px); top: 4%; right: max(-24vw, -200px); }
+.ambient::after { width: min(56vw, 400px); bottom: 6%; left: max(-18vw, -130px); }
 
 @layer components {
   .font-display { font-family: var(--font-display); letter-spacing: -0.03em; font-weight: 700; }
@@ -174,7 +192,9 @@ body {
   backdrop-filter: blur(14px) saturate(160%);
   -webkit-backdrop-filter: blur(14px) saturate(160%);
 }
-.glass-chip {
-  background: rgb(255 255 255 / 0.14);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 0 0 1px rgb(255 255 255 / 0.1);
+/* Same glass without the blur — cheap enough for many cards */
+.glass-frame {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.035));
+  border: 1px solid rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16);
 }
