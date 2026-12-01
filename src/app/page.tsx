@@ -28,7 +28,7 @@ export default function Home() {
       <section className="mt-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <Greeting />
-          <h1 className="mt-3 text-[26px] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-[32px]">
+          <h1 className="mt-3 text-[19px] font-semibold leading-[1.15] tracking-[-0.03em] sm:text-[22px]">
             Don&apos;t just discover events. <span className="aurora-text">Make them happen.</span>
           </h1>
         </div>
