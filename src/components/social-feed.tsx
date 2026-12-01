@@ -27,8 +27,8 @@ export function SocialFeed() {
   return (
     <section aria-labelledby="feed-title">
       <div className="flex items-baseline justify-between gap-4">
-        <h2 id="feed-title" className="text-[11px] font-semibold uppercase tracking-[0.22em] text-fg-3">
-          Browse
+        <h2 id="feed-title" className="text-[16px] font-medium tracking-[-0.02em]">
+          Events on <span className="font-normal text-fg-3">sale</span>
         </h2>
         <p className="num text-[12px] text-fg-3">
           <span className="text-fg">{list.length}</span> {list.length === 1 ? "event" : "events"}

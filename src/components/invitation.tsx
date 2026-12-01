@@ -43,12 +43,12 @@ export function Invitation({ d }: { d: PartyDraft }) {
     : new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" }).format(when);
 
   return (
-    <div className="on-photo relative isolate mx-auto aspect-[9/16] w-full max-w-[400px] overflow-hidden rounded-[22px] bg-[#e0353f]">
+    <div className="on-photo relative isolate mx-auto aspect-[9/16] w-full max-w-[400px] overflow-hidden rounded-[22px] bg-[linear-gradient(160deg,#ff5a24_0%,#c8326f_55%,#3b2a8c_100%)]">
       {/* Photo on top, solid ticket block below — no blending */}
       <div className="absolute inset-x-0 top-0 h-[44%] border-b border-dashed border-white/70">
         <Photo id={d.cover} alt="" w={800} className="h-full w-full" />
       </div>
-      <p className="label absolute left-4 top-4 rounded-[12px] bg-[#141312] px-2.5 py-1.5 !text-white">You&apos;re invited</p>
+      <p className="label absolute left-4 top-4 rounded-[12px] bg-black/40 backdrop-blur-md px-2.5 py-1.5 !text-white">You&apos;re invited</p>
 
       <div className="h-[44%]" aria-hidden />
       <div className="relative px-7 pt-6 text-center">

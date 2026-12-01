@@ -33,7 +33,7 @@ export default function MakeItHappen() {
 
       <section className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3" aria-label="Trending requests">
         {REQUESTS.map((r) => (
-          <Link key={r.id} href={`/make-it-happen/${r.id}`} className="group overflow-hidden rounded-[22px] bg-white text-black transition-transform duration-500 hover:-translate-y-1">
+          <Link key={r.id} href={`/make-it-happen/${r.id}`} className="group overflow-hidden rounded-[22px] card text-fg transition-transform duration-500 hover:-translate-y-1">
             <div className="relative h-44 overflow-hidden">
               <Photo id={r.cover} alt="" w={800} className="h-full w-full transition-transform duration-[1200ms] group-hover:scale-105" />
               <span className="label absolute left-4 top-4 rounded-[22px] bg-black/55 px-3 py-1.5 text-white ">{r.city}</span>
@@ -43,11 +43,11 @@ export default function MakeItHappen() {
                 <h2 className="text-[20px] font-semibold leading-[1.1] tracking-[-0.03em]">{r.title}</h2>
                 <MonoPill tone="light">{r.interested}</MonoPill>
               </div>
-              <p className="label mt-4 text-black/45">{STATUS[r.status]}</p>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-black/8">
+              <p className="label mt-4 text-fg-3">{STATUS[r.status]}</p>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-tint-2">
                 <div className="h-full rounded-full bg-flame" style={{ width: `${Math.min(100, (r.interested / 250) * 100)}%` }} />
               </div>
-              <p className="num mt-2 text-[12px] text-black/50">{r.uniqueVoters} unique voters · {r.proposals.length} proposals</p>
+              <p className="num mt-2 text-[12px] text-fg-3">{r.uniqueVoters} unique voters · {r.proposals.length} proposals</p>
             </div>
           </Link>
         ))}

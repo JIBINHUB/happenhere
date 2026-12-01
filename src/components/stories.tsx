@@ -51,7 +51,7 @@ export function StoriesRow() {
 
   return (
     <section aria-label="Happening now" className="relative">
-      <h2 className="sr-only">Happening now</h2>
+      <h2 className="mb-3 text-[16px] font-medium tracking-[-0.02em]">Happening <span className="font-normal text-fg-3">now</span></h2>
       <ul className="no-scrollbar -mx-5 flex gap-2.5 overflow-x-auto px-5 pb-2 md:mx-0 md:px-0">
         {/* Your story → host a party */}
         <li className="shrink-0">
@@ -62,7 +62,7 @@ export function StoriesRow() {
           >
             <span className="relative">
               <Photo id={AVATARS[5]} alt="" w={140} h={140} className="h-14 w-14 rounded-full" />
-              <span className="absolute -bottom-1 left-1/2 grid h-6 w-6 -translate-x-1/2 place-items-center rounded-full bg-flame text-white ring-2 ring-white">
+              <span className="absolute -bottom-1 left-1/2 grid h-6 w-6 -translate-x-1/2 place-items-center rounded-full bg-flame text-white ring-2 ring-ink">
                 <IPlus size={14} />
               </span>
             </span>
@@ -87,14 +87,14 @@ export function StoriesRow() {
                 <Photo id={e.cover} alt="" w={260} h={360} className="absolute inset-0 h-full w-full transition-transform duration-700 group-hover:scale-105" />
                 <span className="absolute inset-0 bg-black/30" />
                 {/* host avatar with ring */}
-                <span className={clsx("absolute left-2 top-2 rounded-full p-[2px]", isSeen ? "bg-white/60" : "bg-flame")}>
-                  <Photo id={e.host.avatar} alt="" w={80} h={80} className="h-8 w-8 rounded-full ring-2 ring-white" />
+                <span className={clsx("absolute left-2 top-2 rounded-full p-[2px]", isSeen ? "bg-white/40" : "bg-[image:var(--aurora)]")}>
+                  <Photo id={e.host.avatar} alt="" w={80} h={80} className="h-8 w-8 rounded-full ring-2 ring-black" />
                 </span>
                 {live && (
                   <span className="absolute right-2 top-2 rounded-full bg-flame px-1.5 py-[1px] text-[9px] font-bold uppercase tracking-[0.06em] text-white">Live</span>
                 )}
                 {choice === "joined" && (
-                  <span className="absolute right-2 top-2 grid h-5 w-5 place-items-center rounded-full bg-track-fg text-white ring-2 ring-white">
+                  <span className="absolute right-2 top-2 grid h-5 w-5 place-items-center rounded-full bg-track-fg text-white ring-2 ring-black">
                     <ICheck size={12} />
                   </span>
                 )}

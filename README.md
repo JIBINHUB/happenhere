@@ -1,4 +1,4 @@
-# Happen Here — frontend
+# Brittix — frontend
 
 Next.js 15 + React 19 + TypeScript + Tailwind v4 + Motion. **Frontend only** — all data is labelled demo data in `src/lib/data.ts`; no backend, payments or auth yet.
 

@@ -118,7 +118,7 @@ export default function HostParty() {
                     <>
                       <Field label="Guest limit">
                         <div className="flex items-center gap-4">
-                          <input type="range" min={5} max={200} value={d.capacity} onChange={(e) => set("capacity", +e.target.value)} className="flex-1 accent-[#e0353f]" aria-label="Guest limit" />
+                          <input type="range" min={5} max={200} value={d.capacity} onChange={(e) => set("capacity", +e.target.value)} className="flex-1 accent-[#ff5a24]" aria-label="Guest limit" />
                           <span className="num w-12 text-right text-[18px]">{d.capacity}</span>
                         </div>
                       </Field>
@@ -144,7 +144,7 @@ export default function HostParty() {
               <p className="label">Ready to send</p>
               <p className="mt-2 text-[22px] font-semibold tracking-[-0.02em]">Your invite is live 🎉</p>
               <p className="mt-2 text-fg-2">Share the link. It&apos;s private, unguessable and never appears in search.</p>
-              <div className="num mt-5 truncate rounded-[22px] bg-tint px-4 py-3.5 text-[13px] text-fg-2">happenhere.co.uk/invite/k7Q2-mX9p-4Lr8</div>
+              <div className="num mt-5 truncate rounded-[22px] bg-tint px-4 py-3.5 text-[13px] text-fg-2">brittix.co.uk/invite/k7Q2-mX9p-4Lr8</div>
               <div className="mt-5 flex flex-wrap gap-3">
                 <Pill href={`https://wa.me/?text=${encodeURIComponent(`You're invited to ${d.title}!`)}`} variant="flame">Share on WhatsApp</Pill>
                 <Pill href="/invite/k7Q2-mX9p-4Lr8" variant="ghost">Open guest view</Pill>

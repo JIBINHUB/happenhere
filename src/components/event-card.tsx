@@ -2,7 +2,7 @@ import Link from "next/link";
 import clsx from "clsx";
 import { AVATARS, EventItem, fmtDate, fmtTime, gbp } from "@/lib/data";
 import { Photo } from "./ui";
-import { IArrowRight, IArrowUpRight, ICalendar, IClock } from "./icons";
+import { IArrowRight, ICalendar, IClock } from "./icons";
 
 const fromPrice = (e: EventItem) => {
   const live = e.tiers.filter((t) => t.remaining > 0);
@@ -32,11 +32,11 @@ export function HeroCard({ e, className }: { e: EventItem; className?: string })
           </h3>
           <Link
             href={`/events/${e.slug}`}
-            className="group mt-4 flex h-[58px] items-center gap-3 rounded-[22px] bg-flame/90 pl-5 pr-1.5  transition-colors hover:bg-flame"
+            className="aurora group mt-4 flex h-[58px] items-center gap-3 rounded-full pl-5 pr-1.5 transition-opacity hover:opacity-90"
           >
             <ICalendar size={20} />
             <span className="flex-1 text-[15px] font-semibold">Get tickets · from <span className="num">{gbp(fromPrice(e))}</span></span>
-            <span className="grid h-12 w-12 place-items-center rounded-full bg-white text-black transition-transform group-hover:translate-x-0.5">
+            <span className="grid h-12 w-12 place-items-center rounded-full bg-[#111] text-white transition-transform group-hover:translate-x-0.5">
               <IArrowRight size={20} />
             </span>
           </Link>
@@ -46,36 +46,28 @@ export function HeroCard({ e, className }: { e: EventItem; className?: string })
   );
 }
 
-/** Photo card: time pill, red arrow circle, host avatar + price (Branja "Upcoming Appointment"). */
+/** Poster card: glass host pill on top, heavy uppercase title, orange LIVE/time pill and going count. */
 export function FeaturedCard({ e, className }: { e: EventItem; className?: string; live?: boolean }) {
   const from = fromPrice(e);
   return (
-    <Link href={`/events/${e.slug}`} className={clsx("on-photo group relative isolate block overflow-hidden rounded-[22px] text-white", className)}>
+    <Link href={`/events/${e.slug}`} className={clsx("on-photo group relative isolate block overflow-hidden rounded-[26px] text-white ring-1 ring-white/10", className)}>
       <Photo id={e.cover} alt="" w={1000} className="absolute inset-0 -z-10 h-full w-full transition-transform duration-[1000ms] ease-[var(--ease-out-soft)] group-hover:scale-[1.05]" />
-      <div className="absolute inset-0 -z-10 bg-black/35" />
-      <div className="flex h-full flex-col p-4">
-        <div className="flex items-start justify-between">
-          <span className="glass-btn flex h-9 items-center gap-1.5 rounded-[22px] px-3 text-[12.5px] font-medium">
-            <IClock size={15} /> <span className="num">{fmtTime(e.startsAt)}</span>
-          </span>
-          <span className="grid h-11 w-11 place-items-center rounded-full bg-flame/90  transition-transform duration-300 group-hover:rotate-45">
-            <IArrowUpRight size={19} />
-          </span>
+      <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(0_0_0/.25)_0%,transparent_35%,rgb(0_0_0/.75)_100%)]" />
+      <div className="flex h-full flex-col p-3.5">
+        <div className="flex items-center gap-2.5 rounded-full border border-white/15 bg-black/30 py-1.5 pl-1.5 pr-1.5 backdrop-blur-xl">
+          <Photo id={e.host.avatar} alt="" w={80} h={80} className="h-9 w-9 shrink-0 rounded-full" />
+          <div className="min-w-0 flex-1 leading-tight">
+            <p className="truncate text-[13.5px] font-medium">{e.host.name}</p>
+            <p className="num truncate text-[9.5px] uppercase tracking-[0.06em] text-white/60">{e.joined} going</p>
+          </div>
+          <span className="rounded-full bg-white/10 px-3 py-1.5 text-[11.5px] font-medium text-sun">{from === 0 ? "Free" : gbp(from)}</span>
         </div>
         <div className="mt-auto">
-          <p className="flex items-center gap-1.5 text-[12.5px] opacity-85">
-            <ICalendar size={14} /> <span className="num">{fmtDate(e.startsAt, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</span>
-          </p>
-          <div className="mt-2.5 flex items-center gap-3">
-            <Photo id={e.host.avatar} alt="" w={100} h={100} className="h-11 w-11 shrink-0 rounded-full ring-2 ring-white/70" />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[17px] font-bold tracking-[-0.02em]">{e.title} {e.subtitle}</p>
-              <p className="truncate text-[12.5px] opacity-75">{e.venue}, {e.city}</p>
-            </div>
-            <div className="text-right">
-              <p className="num text-[17px] font-bold">{from === 0 ? "Free" : gbp(from)}</p>
-              <p className="text-[11px] opacity-75">{from === 0 ? "entry" : "from"}</p>
-            </div>
+          <h3 className="poster line-clamp-3 text-[30px]">{e.title}{e.subtitle ? ` ${e.subtitle}` : ""}</h3>
+          <div className="mt-3 flex items-center gap-2.5 text-[13px]">
+            <span className="rounded-full bg-flame px-3 py-1 text-[12.5px] font-semibold uppercase">{fmtDate(e.startsAt, { day: "numeric", month: "short" })}</span>
+            <span className="flex items-center gap-1 text-white/75"><span className="h-1.5 w-1.5 rounded-full bg-white/50" /> <span className="num">{fmtTime(e.startsAt)}</span></span>
+            <span className="truncate text-white/75">{e.city}</span>
           </div>
         </div>
       </div>
@@ -102,7 +94,7 @@ export function NearCard({ e, className }: { e: EventItem; className?: string })
 }
 
 export function EventCard({ e, className }: { e: EventItem; className?: string }) {
-  return <FeaturedCard e={e} className={clsx("aspect-[4/4.4]", className)} />;
+  return <FeaturedCard e={e} className={clsx("aspect-[4/5.2]", className)} />;
 }
 
 export { fromPrice, AVATARS };

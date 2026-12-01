@@ -83,7 +83,7 @@ export function LocationPill() {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={`Your city: ${city}. Change city`}
-        className="group flex h-[58px] items-stretch overflow-hidden rounded-[18px] border border-[#141312]/10 bg-white text-left shadow-[0_10px_26px_rgb(20_19_18/.07)] transition-transform duration-300 active:scale-[0.98]"
+        className="group flex h-[58px] items-stretch overflow-hidden glass rounded-[18px] text-left transition-transform duration-300 active:scale-[0.98]"
       >
         {/* code stub */}
         <span className="flex w-[70px] items-center justify-center bg-flame text-white [perspective:200px]">
@@ -107,9 +107,9 @@ export function LocationPill() {
           </span>
         </span>
         {/* tear line with punched notches */}
-        <span aria-hidden className="relative w-0 border-l-2 border-dashed border-[#141312]/15">
-          <span className="absolute -left-[7px] -top-[7px] h-3 w-3 rounded-full border border-[#141312]/10 bg-ink" />
-          <span className="absolute -bottom-[7px] -left-[7px] h-3 w-3 rounded-full border border-[#141312]/10 bg-ink" />
+        <span aria-hidden className="relative w-0 border-l-2 border-dashed border-white/15">
+          <span className="absolute -left-[7px] -top-[7px] h-3 w-3 rounded-full bg-ink" />
+          <span className="absolute -bottom-[7px] -left-[7px] h-3 w-3 rounded-full bg-ink" />
         </span>
         <span className="flex min-w-[132px] flex-col justify-center pl-4 pr-6">
           <span className="text-[9.5px] font-semibold uppercase tracking-[0.2em] text-fg-3">Events in</span>
@@ -130,7 +130,7 @@ export function LocationPill() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute left-0 top-[66px] z-50 max-h-[340px] w-[270px] origin-top-left overflow-y-auto rounded-[20px] border border-[#141312]/10 bg-white p-1.5 text-fg shadow-[0_24px_60px_rgb(20_19_18/.18)] outline-none md:left-auto md:right-0 md:origin-top-right"
+            className="absolute left-0 top-[66px] z-50 max-h-[340px] w-[270px] origin-top-left overflow-y-auto rounded-[20px] border border-white/10 bg-[#1a1a1f]/95 p-1.5 text-fg shadow-[0_24px_60px_rgb(0_0_0/.6)] backdrop-blur-xl outline-none md:left-auto md:right-0 md:origin-top-right"
           >
             {CITIES.map((c, i) => {
               const on = c === city;

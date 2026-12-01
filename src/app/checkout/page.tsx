@@ -89,12 +89,12 @@ export default function Checkout() {
       </div>
 
       {/* Order */}
-      <div className="mt-3 overflow-hidden rounded-[22px] bg-white text-black">
-        <div className="flex items-center gap-4 border-b border-black/8 p-5">
+      <div className="mt-3 overflow-hidden rounded-[22px] card text-fg">
+        <div className="flex items-center gap-4 border-b border-hair p-5">
           <Photo id={event.cover} alt="" w={200} h={200} className="h-16 w-16 rounded-[22px]" />
           <div className="min-w-0">
             <p className="truncate text-[18px] font-semibold tracking-[-0.02em]">{event.title} {event.subtitle}</p>
-            <p className="num text-[12.5px] text-black/55">{fmtDate(draft.performance, { weekday: "short", day: "numeric", month: "short" })} · {fmtTime(draft.performance)} · {event.venue}</p>
+            <p className="num text-[12.5px] text-fg-2">{fmtDate(draft.performance, { weekday: "short", day: "numeric", month: "short" })} · {fmtTime(draft.performance)} · {event.venue}</p>
           </div>
         </div>
         <ul className="divide-y divide-black/8 px-5">
@@ -102,7 +102,7 @@ export default function Checkout() {
             <li key={l.name} className="flex items-center justify-between py-4">
               <div>
                 <p className="text-[15px] font-medium">{l.qty} × {l.name}</p>
-                <p className="num text-[12px] text-black/50">{l.detail}</p>
+                <p className="num text-[12px] text-fg-3">{l.detail}</p>
               </div>
               <span className="num text-[15px]">{gbp(l.qty * l.unit)}</span>
             </li>
@@ -110,8 +110,8 @@ export default function Checkout() {
         </ul>
         <div className="flex items-center justify-between bg-tint px-5 py-4">
           <div>
-            <p className="label text-black/50">Total to pay</p>
-            <p className="text-[12px] text-black/50">Includes all mandatory fees and VAT</p>
+            <p className="label text-fg-3">Total to pay</p>
+            <p className="text-[12px] text-fg-3">Includes all mandatory fees and VAT</p>
           </div>
           <MonoPill tone="light" className="h-10 text-[16px]">{gbp(total)}</MonoPill>
         </div>
@@ -127,7 +127,7 @@ export default function Checkout() {
           <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.co.uk" className="mt-2 h-14 w-full rounded-[22px] border border-hair bg-tint px-5 text-[15px] outline-none placeholder:text-fg-3 focus:border-hair" />
         </label>
         <label className="flex items-start gap-3 text-[13.5px] text-fg-2">
-          <input type="checkbox" required checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 accent-[#e0353f]" />
+          <input type="checkbox" required checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 accent-[#ff5a24]" />
           <span>I agree to the organiser&apos;s terms: {event.terms}</span>
         </label>
         <Pill type="submit" variant="white" size="lg" className="w-full" disabled={expired || paying || !agree || !email || !name}>

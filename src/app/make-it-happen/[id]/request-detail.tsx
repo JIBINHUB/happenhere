@@ -96,11 +96,11 @@ export function RequestDetail({ r }: { r: EventRequest }) {
               const pct = Math.round((votes / totalPV) * 100);
               const mine = proposalVote === p.id;
               return (
-                <div key={p.id} className="overflow-hidden rounded-[22px] bg-white text-black">
-                  <div className="flex items-center justify-between border-b border-black/8 p-6">
+                <div key={p.id} className="overflow-hidden rounded-[22px] card text-fg">
+                  <div className="flex items-center justify-between border-b border-hair p-6">
                     <div>
                       <p className="text-[20px] font-semibold tracking-[-0.03em]">{p.organiser}</p>
-                      {p.verified && <p className="mt-1 flex items-center gap-1 text-[12px] text-black/55"><IShield size={13} /> Verified organiser</p>}
+                      {p.verified && <p className="mt-1 flex items-center gap-1 text-[12px] text-fg-2"><IShield size={13} /> Verified organiser</p>}
                     </div>
                     <MonoPill tone="light">{gbp(p.pricePence)}</MonoPill>
                   </div>
@@ -108,7 +108,7 @@ export function RequestDetail({ r }: { r: EventRequest }) {
                     <div className={`blob ${i ? "blob-blue" : "blob-flame"} !inset-[30%_-10%_-40%_40%] opacity-25`} aria-hidden />
                     {[["Venue", p.venue], ["Date", p.date], ["Capacity", p.capacity.toLocaleString("en-GB")], ["Goes ahead at", `${p.minSales} sales`]].map(([k, v]) => (
                       <div key={k} className="relative">
-                        <p className="label text-black/45">{k}</p>
+                        <p className="label text-fg-3">{k}</p>
                         <p className="num mt-1 text-[14px]">{v}</p>
                       </div>
                     ))}
@@ -118,15 +118,15 @@ export function RequestDetail({ r }: { r: EventRequest }) {
                       <p className="font-display text-[33px] leading-[1.05]">
                         <span className="num">{pct}%</span>
                       </p>
-                      <p className="num text-[12px] text-black/50">{votes} votes · {p.expires}</p>
+                      <p className="num text-[12px] text-fg-3">{votes} votes · {p.expires}</p>
                     </div>
-                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-black/8">
+                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-tint-2">
                       <motion.div className="h-full rounded-full bg-flame" animate={{ width: `${pct}%` }} transition={{ duration: 0.6 }} />
                     </div>
                     <button
                       onClick={() => setProposalVote(mine ? null : p.id)}
                       aria-pressed={mine}
-                      className={clsx("mt-5 h-12 w-full rounded-full text-[15px] font-medium transition-colors", mine ? "bg-black text-white" : "border border-black/15 hover:bg-black/5")}
+                      className={clsx("mt-5 h-12 w-full rounded-full text-[15px] font-medium transition-colors", mine ? "bg-white text-black" : "border border-white/15 hover:bg-white/5")}
                     >
                       {mine ? "Your vote ✓ (tap to undo)" : "Vote for this proposal"}
                     </button>

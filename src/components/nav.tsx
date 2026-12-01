@@ -21,23 +21,29 @@ const TITLES: [string, string][] = [
   ["/host", "Host a party"],
 ];
 
-/** Brand mark: a line ticket (matching the app icons) with a star where the event happens. No tile. */
-export function LogoMark({ size = 36, className }: { size?: number; className?: string }) {
+/** Brand mark: a four-point spark filled with the aurora gradient (blue → lilac → peach → amber). */
+export function LogoMark({ size = 34, className }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden className={className} fill="none" stroke="var(--color-flame)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M2.8 8A2.8 2.8 0 0 1 5.6 5.2h12.8A2.8 2.8 0 0 1 21.2 8v1.5a2.5 2.5 0 0 0 0 5V16a2.8 2.8 0 0 1-2.8 2.8H5.6A2.8 2.8 0 0 1 2.8 16v-1.5a2.5 2.5 0 0 0 0-5z" />
-      <path d="M12 8.4c.35 2.1 1.5 3.25 3.6 3.6-2.1.35-3.25 1.5-3.6 3.6-.35-2.1-1.5-3.25-3.6-3.6 2.1-.35 3.25-1.5 3.6-3.6z" fill="var(--color-flame)" strokeWidth="1" />
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden className={className}>
+      <defs>
+        <linearGradient id="bx-spark" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#ffb347" />
+          <stop offset="0.35" stopColor="#ff6a6a" />
+          <stop offset="0.65" stopColor="#a98bf5" />
+          <stop offset="1" stopColor="#56c2f5" />
+        </linearGradient>
+      </defs>
+      <path d="M12 1.5c.7 5.6 4.9 9.8 10.5 10.5-5.6.7-9.8 4.9-10.5 10.5C11.3 16.9 7.1 12.7 1.5 12 7.1 11.3 11.3 7.1 12 1.5z" fill="url(#bx-spark)" />
     </svg>
   );
 }
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <Link href="/" className={clsx("group inline-flex shrink-0 items-center gap-2.5", className)} aria-label="Happen Here home">
-      <LogoMark className="-rotate-6 transition-transform duration-500 ease-[var(--ease-out-soft)] group-hover:rotate-6 group-active:scale-90" />
-      <span className="text-[20px] leading-none tracking-[-0.045em]" aria-hidden>
-        <span className="font-bold">happen</span>
-        <span className="font-normal text-fg-3">here</span>
+    <Link href="/" className={clsx("group inline-flex shrink-0 items-center gap-2", className)} aria-label="Brittix home">
+      <LogoMark className="transition-transform duration-700 ease-[var(--ease-out-soft)] group-hover:rotate-90 group-active:scale-90" />
+      <span className="text-[22px] font-medium leading-none tracking-[-0.04em]" aria-hidden>
+        Brittix
       </span>
     </Link>
   );
@@ -103,10 +109,10 @@ export function BottomNav() {
                 aria-current={on ? "page" : undefined}
                 className={clsx(
                   "flex flex-col items-center justify-center gap-1 rounded-full py-1.5 transition-colors duration-200 active:scale-95",
-                  on ? "text-[#0a0a0a]" : "text-[#6b6b6b] hover:text-[#222]",
+                  on ? "text-white" : "text-white/60 hover:text-white/85",
                 )}
               >
-                <Icon size={26} />
+                <span className={clsx("relative grid place-items-center", on && "drop-shadow-[0_0_10px_rgb(169_139_245/.9)]")}><Icon size={26} /></span>
                 <span className={clsx("text-[10.5px] leading-none sm:text-[12px]", on ? "font-semibold" : "font-medium")}>{t.label}</span>
               </Link>
             </li>

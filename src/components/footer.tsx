@@ -29,7 +29,7 @@ export function Footer() {
         ))}
       </div>
       <div className="mt-12 flex flex-col justify-between gap-3 text-[12px] text-fg-3 md:flex-row">
-        <p className="num">© 2026 Happen Here · Prices in GBP · Times shown in UK time</p>
+        <p className="num">© 2026 Brittix · Prices in GBP · Times shown in UK time</p>
         <p>Created and designed by Leaf Creationism</p>
       </div>
     </footer>

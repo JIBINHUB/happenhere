@@ -11,7 +11,7 @@ import { StoriesRow } from "@/components/stories";
 const PILLARS = [
   { href: "/discover", tag: "Discover", title: ["Find it", "tonight."], body: "Gigs, comedy, club nights and community events across the UK.", photo: PHOTOS.crowdLights, cta: "Explore events" },
   { href: "/host", tag: "Host a party · Free", title: ["Throw it", "free."], body: "Invites, RSVPs and a countdown in about two minutes.", photo: PHOTOS.birthday, cta: "Start a party" },
-  { href: "/organise", tag: "Sell tickets · 0% fee", title: ["Keep it", "all."], body: "Zero Happen Here commission. Seats or general admission.", photo: PHOTOS.stage, cta: "Start selling" },
+  { href: "/organise", tag: "Sell tickets · 0% fee", title: ["Keep it", "all."], body: "Zero Brittix commission. Seats or general admission.", photo: PHOTOS.stage, cta: "Start selling" },
   { href: "/make-it-happen", tag: "Make it happen", title: ["Ask for", "it."], body: "Request an event, rally votes, let organisers make an offer.", photo: PHOTOS.band, cta: "See requests" },
 ];
 
@@ -29,7 +29,7 @@ export default function Home() {
         <div>
           <Greeting />
           <h1 className="mt-3 text-[26px] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-[32px]">
-            Don&apos;t just discover events. <span className="text-flame">Make them happen.</span>
+            Don&apos;t just discover events. <span className="aurora-text">Make them happen.</span>
           </h1>
         </div>
         <LocationPill />
@@ -46,7 +46,7 @@ export default function Home() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PILLARS.map((p, i) => (
             <Reveal key={p.href} delay={i * 0.05}>
-              <Link href={p.href} className="group block rounded-[22px] bg-card p-2.5 ring-1 ring-white">
+              <Link href={p.href} className="group block rounded-[22px] bg-card p-2.5 ring-1 ring-white/10">
                 <div className="relative overflow-hidden rounded-[22px]">
                   <Photo id={p.photo} alt="" w={700} h={460} className="aspect-[4/2.9] w-full transition-transform duration-[900ms] group-hover:scale-105" />
                   <span className="glass-btn absolute left-1/2 top-3 -translate-x-1/2 whitespace-nowrap rounded-[22px] px-3 py-1 text-[11.5px] font-semibold">{p.tag}</span>
@@ -71,7 +71,7 @@ export default function Home() {
 
       {/* MAKE IT HAPPEN */}
       <section className="mt-14 grid grid-cols-1 gap-4 lg:grid-cols-[1.1fr_minmax(0,1fr)]">
-        <div className="on-photo relative isolate overflow-hidden rounded-[22px] bg-flame p-6 text-white md:p-9">
+        <div className="on-photo relative isolate overflow-hidden rounded-[22px] bg-[linear-gradient(140deg,#ff5a24_0%,#d23a6e_55%,#5a3bb0_100%)] p-6 text-white md:p-9">
           <p className="text-[12px] font-semibold uppercase tracking-[0.12em] opacity-85">Trending request · {req.city}</p>
           <h2 className="mt-3 text-[28px] font-bold leading-[1.08] tracking-[-0.03em] md:text-[38px]">
             The concert didn&apos;t exist. <span className="accent">So they asked.</span>
@@ -79,7 +79,7 @@ export default function Home() {
           <p className="mt-4 max-w-md text-[14.5px] opacity-90">{req.summary}</p>
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <Pill href={`/make-it-happen/${req.id}`} variant="white" arrow>See the request</Pill>
-            <span className="rounded-[22px] bg-white/85 px-3 py-1.5 text-[#141111] [--color-fg:#141111] [--color-fg-2:rgb(20_17_17/.66)]"><AvatarStack count={req.interested} label="interested" size={24} /></span>
+            <span className="rounded-full border border-white/20 bg-black/25 px-3 py-1.5 backdrop-blur-md"><AvatarStack count={req.interested} label="interested" size={24} /></span>
           </div>
         </div>
 

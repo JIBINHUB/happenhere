@@ -76,7 +76,7 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
           style={{ ["--notch-y" as string]: "67.5%" }}
         >
           <div className="flex items-center justify-between px-1.5 pb-2.5 pt-1">
-            <span className="text-[10px] font-semibold uppercase leading-tight tracking-[0.08em]">Happen Here<br />Admit one</span>
+            <span className="text-[10px] font-semibold uppercase leading-tight tracking-[0.08em]">Brittix<br />Admit one</span>
             <Barcode value={t.ref} className="h-9 w-[150px]" />
           </div>
           <div className="relative isolate h-[132px] overflow-hidden rounded-[22px]">

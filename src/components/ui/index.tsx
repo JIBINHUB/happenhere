@@ -23,7 +23,7 @@ export function Pill({ href, onClick, variant = "white", arrow, glow, size = "md
     "group inline-flex items-center justify-center gap-2 rounded-full font-medium transition-[transform,background-color,opacity,box-shadow] duration-300 ease-[var(--ease-out-soft)] active:scale-[0.97] select-none",
     size === "lg" ? "h-14 text-[16px]" : "h-12 text-[15px]",
     arrow ? (size === "lg" ? "pl-7 pr-1.5" : "pl-6 pr-1.5") : size === "lg" ? "px-8" : "px-6",
-    variant === "white" && "bg-[#141312] text-white hover:bg-black",
+    variant === "white" && "bg-white text-[#111] hover:bg-white/90",
     variant === "flame" && "bg-flame text-white hover:bg-flame-2",
     variant === "ghost" && "soft-btn text-fg hover:bg-tint-2",
     variant === "dark" && "bg-tint text-fg hover:bg-tint-2",
@@ -39,7 +39,7 @@ export function Pill({ href, onClick, variant = "white", arrow, glow, size = "md
           className={clsx(
             "grid place-items-center rounded-full transition-transform duration-300 group-hover:translate-x-0.5",
             size === "lg" ? "h-11 w-11" : "h-9 w-9",
-            variant === "white" || variant === "ghost" || variant === "dark" ? "bg-white text-black shadow" : "bg-white text-black",
+            variant === "white" ? "bg-[#111] text-white" : "bg-white text-black",
           )}
         >
           <IArrowRight size={18} />
@@ -66,7 +66,7 @@ export function MonoPill({ children, tone = "light", className }: { children: Re
     <span
       className={clsx(
         "num inline-flex h-8 items-center rounded-[22px] px-3 text-[13px] font-medium",
-        tone === "light" && "bg-black/[0.06] text-black",
+        tone === "light" && "bg-tint-2 text-fg",
         tone === "dark" && "bg-tint text-fg",
         tone === "flame" && "bg-flame text-white",
         tone === "track" && "bg-track text-track-fg text-[11px] uppercase tracking-[0.1em]",

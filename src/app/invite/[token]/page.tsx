@@ -27,10 +27,11 @@ export default function InvitePage() {
         {!sent ? (
           <motion.form key="form" exit={{ opacity: 0, y: -10 }} onSubmit={(e) => { e.preventDefault(); setSent(true); }} className="mt-8 space-y-4">
             <p className="text-center text-[18px] font-semibold tracking-[-0.02em]">Can you make it?</p>
-            <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="RSVP">
+            <div className="glass grid grid-cols-3 gap-1 rounded-full p-1" role="radiogroup" aria-label="RSVP">
               {([["yes", "Going"], ["maybe", "Maybe"], ["no", "Can't go"]] as const).map(([k, l]) => (
-                <button type="button" role="radio" aria-checked={answer === k} key={k} onClick={() => setAnswer(k)} className={clsx("h-14 rounded-[22px] border text-[15px] transition-colors", answer === k ? (k === "yes" ? "border-flame bg-flame text-white" : "border-fg bg-fg text-ink") : "border-hair hover:border-hair")}>
-                  {l}
+                <button type="button" role="radio" aria-checked={answer === k} key={k} onClick={() => setAnswer(k)} className={clsx("flex h-14 flex-col items-center justify-center gap-0.5 rounded-full text-[14px] transition-colors", answer === k ? "bg-white font-medium text-[#111]" : "text-fg-2 hover:text-fg")}>
+                  <span aria-hidden className={clsx("grid h-4 w-4 place-items-center rounded-full text-[10px] font-bold text-white", k === "yes" ? "bg-[#34c759]" : k === "maybe" ? "bg-white/30" : "bg-white/30", answer === k && k !== "yes" && "bg-[#111]/40")}>{k === "yes" ? "✓" : k === "maybe" ? "?" : "×"}</span>
+                  <span className={answer === k && k === "yes" ? "text-[#1f9d47]" : undefined}>{l}</span>
                 </button>
               ))}
             </div>

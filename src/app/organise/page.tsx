@@ -4,7 +4,7 @@ import { GlowLine } from "@/components/charts";
 import { DemoBadge, MonoPill, Photo, Pill } from "@/components/ui";
 import { ISun, ISpark } from "@/components/icons";
 
-export const metadata: Metadata = { title: "Sell tickets", description: "Sell general admission and reserved-seat tickets with zero initial Happen Here platform commission." };
+export const metadata: Metadata = { title: "Sell tickets", description: "Sell general admission and reserved-seat tickets with zero initial Brittix platform commission." };
 
 export default function Organise() {
   const ev = EVENTS[0];
@@ -58,8 +58,8 @@ export default function Organise() {
               </span>
               <MonoPill tone="flame">£2,980.40</MonoPill>
             </div>
-            <div className="relative flex-1 overflow-hidden rounded-[22px] bg-white text-black">
-              <div className="flex items-center justify-between border-b border-black/8 p-6">
+            <div className="relative flex-1 overflow-hidden rounded-[22px] card text-fg">
+              <div className="flex items-center justify-between border-b border-hair p-6">
                 <p className="text-[20px] font-semibold tracking-[-0.03em]">Sell-through</p>
                 <MonoPill tone="light">240 seats</MonoPill>
               </div>
@@ -70,10 +70,10 @@ export default function Organise() {
                   <p className="label mt-2 !text-white">Sold</p>
                 </div>
               </div>
-              <div className="flex items-center gap-4 border-t border-black/8 p-4">
-                <span className="grid h-12 w-12 place-items-center rounded-full bg-black/5"><ISpark size={18} /></span>
+              <div className="flex items-center gap-4 border-t border-hair p-4">
+                <span className="grid h-12 w-12 place-items-center rounded-full bg-tint"><ISpark size={18} /></span>
                 <div>
-                  <p className="label text-black/45">Doors open</p>
+                  <p className="label text-fg-3">Doors open</p>
                   <p className="text-[15px] font-medium">{fmtDate(ev.startsAt, { weekday: "long", day: "numeric", month: "long" })} · 17:30</p>
                 </div>
               </div>

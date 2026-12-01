@@ -18,7 +18,7 @@ import { IArrowRight } from "./icons";
 const STEP_MS = 6000;
 /** Punched hole on a ticket edge (the strip clips it to a half circle). */
 function Notch({ className }: { className: string }) {
-  return <span aria-hidden className={clsx("absolute z-10 h-4 w-4 rounded-full border border-[#141312]/15 bg-ink", className)} />;
+  return <span aria-hidden className={clsx("absolute z-10 h-4 w-4 rounded-full border border-white/10 bg-ink", className)} />;
 }
 
 const dayMonth = (iso: string) => `${fmtDate(iso, { day: "2-digit", month: "2-digit" }).replace("/", ".")}.`;
@@ -51,8 +51,8 @@ export function TicketStrips({ events, label }: { events: EventItem[]; label: st
           <li
             key={e.slug}
             className={clsx(
-              "relative overflow-hidden rounded-[24px] border border-[#141312]/15",
-              !on && i % 2 ? "bg-flame text-white" : "bg-white text-[#141312]",
+              "relative overflow-hidden rounded-[24px] border border-white/10",
+              !on && i % 2 ? "bg-flame text-white" : "bg-[#18181c] text-white",
               "transition-[height,flex-grow] duration-700 ease-[var(--ease-out-soft)] md:h-auto md:min-w-0 md:basis-0",
               on ? "h-[420px] md:grow-[7]" : "h-[68px] md:grow",
             )}
@@ -64,21 +64,28 @@ export function TicketStrips({ events, label }: { events: EventItem[]; label: st
                     <motion.div className="absolute inset-0" initial={{ scale: reduce ? 1 : 1.12 }} animate={{ scale: 1 }} transition={{ duration: 1.8, ease: [0.22, 1, 0.36, 1] }}>
                       <Photo id={e.cover} alt={title} w={1100} className="h-full w-full" />
                     </motion.div>
-                    <span className="absolute left-3 top-4 rounded-[18px] bg-[#141312] px-2.5 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-white">
-                      {e.category}
-                    </span>
+                    <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/.3)_0%,transparent_35%,rgb(0_0_0/.7)_100%)]" />
+                    <div className="absolute inset-x-3 top-4 flex max-w-[300px] items-center gap-2.5 rounded-full border border-white/15 bg-black/30 p-1.5 pr-3 text-white backdrop-blur-xl">
+                      <Photo id={e.host.avatar} alt="" w={80} h={80} className="h-8 w-8 shrink-0 rounded-full" />
+                      <span className="min-w-0 flex-1 leading-tight">
+                        <span className="block truncate text-[13px] font-medium">{e.host.name}</span>
+                        <span className="num block text-[9.5px] uppercase tracking-[0.06em] text-white/60">{e.joined} going</span>
+                      </span>
+                      <span className="text-[11.5px] font-medium text-sun">{e.category}</span>
+                    </div>
+                    <h3 className="poster absolute inset-x-4 bottom-4 line-clamp-2 text-[30px] text-white md:bottom-5 md:left-5 md:text-[44px]">{title}</h3>
                     {/* progress line */}
                     <span aria-hidden className="absolute inset-x-0 top-0 h-[3px]">
                       <motion.span
                         key={`${active}-${paused}`}
-                        className="block h-full origin-left bg-flame"
+                        className="block h-full origin-left bg-[image:var(--aurora)]"
                         initial={{ scaleX: paused || reduce ? 1 : 0 }}
                         animate={{ scaleX: 1 }}
                         transition={{ duration: paused || reduce ? 0 : STEP_MS / 1000, ease: "linear" }}
                       />
                     </span>
                   </div>
-                  <div className="relative border-t-2 border-dashed border-[#141312]/25">
+                  <div className="relative border-t-2 border-dashed border-white/20">
                     <Notch className="-left-2 -top-[9px]" />
                     <Notch className="-right-2 -top-[9px]" />
                     <motion.div
@@ -88,15 +95,14 @@ export function TicketStrips({ events, label }: { events: EventItem[]; label: st
                       transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
                     >
                       <div className="min-w-0 flex-1">
-                        <p className="num text-[34px] font-normal leading-none tracking-[-0.04em] md:text-[42px]">{dayMonth(e.startsAt)}</p>
-                        <h3 className="mt-1.5 line-clamp-2 text-[18px] font-semibold leading-[1.15] md:text-[22px]">{title}</h3>
-                        <p className="num mt-1 truncate text-[12.5px] text-fg-3">
+                        <span className="num inline-flex rounded-full bg-sky px-3 py-1 text-[14px] font-semibold">{fmtDate(e.startsAt, { day: "numeric", month: "short" })}</span>
+                                                <p className="num mt-2 truncate text-[12.5px] text-fg-3">
                           {fmtTime(e.startsAt)} · {e.venue}, {e.city}
                         </p>
                       </div>
                       <div className="flex shrink-0 flex-col items-end gap-2">
                         <Barcode value={e.slug} className="hidden h-8 w-[110px] md:block" />
-                        <Link href={`/events/${e.slug}`} className="group flex h-11 items-center gap-2 rounded-full bg-flame pl-4 pr-1.5 text-[13.5px] font-semibold text-white">
+                        <Link href={`/events/${e.slug}`} className="group flex h-11 items-center gap-2 rounded-full bg-flame pl-4 pr-1.5 text-[13.5px] font-semibold text-white shadow-[0_8px_22px_rgb(255_90_36/.35)]">
                           <span className="num">{from === 0 ? "Free" : gbp(from)}</span>
                           <span className="grid h-8 w-8 place-items-center rounded-full bg-white text-black transition-transform duration-300 group-hover:translate-x-0.5">
                             <IArrowRight size={15} />

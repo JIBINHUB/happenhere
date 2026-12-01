@@ -44,7 +44,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       <div className="relative lg:sticky lg:top-8 lg:self-start">
         <div className="on-photo relative isolate h-[68svh] min-h-[460px] overflow-hidden lg:h-[calc(100svh-64px)] lg:rounded-[22px]">
           <Photo id={e.cover} alt={`${e.title} atmosphere`} w={1600} priority className="absolute inset-0 -z-10 h-full w-full" />
-          <div className="absolute inset-0 -z-10 bg-black/40" />
+          <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(0_0_0/.35)_0%,rgb(0_0_0/.1)_40%,rgb(11_11_13/.92)_100%)]" />
 
           <div className="flex items-center justify-between p-5">
             <Link href="/discover" aria-label="Back" className="glass-btn grid h-12 w-12 place-items-center rounded-full">
@@ -66,13 +66,14 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             </div>
           )}
 
-          <div className="absolute inset-x-0 bottom-0 p-5 lg:p-8">
-            <p className="eyebrow">{e.category} · {e.city}</p>
-            <h1 className="mt-2 text-[34px] font-bold leading-[1.02] tracking-[-0.03em] md:text-[46px]">
+          <div className="absolute inset-x-0 bottom-0 p-5 text-center lg:p-8">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-sun">{e.category} · {e.city}</p>
+            <h1 className="mx-auto mt-2 max-w-[560px] text-[38px] font-semibold leading-[1.02] tracking-[-0.035em] md:text-[50px]">
               {e.title}
-              {e.subtitle && <span className="accent block text-[1.08em] leading-[1]">{e.subtitle}</span>}
+              {e.subtitle && <span className="block text-fg/70">{e.subtitle}</span>}
             </h1>
-            <p className="mt-3 flex items-center gap-2 text-[14px] text-fg/80">
+            <p className="mt-2 text-[14.5px] leading-snug text-fg/65">{fmtDate(e.startsAt, { day: "numeric", month: "long" })}, {fmtTime(e.startsAt)}<br />{e.venue}, {e.city}</p>
+            <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/30 py-1 pl-1 pr-3.5 text-[13.5px] text-fg/85 backdrop-blur-md">
               <span className="h-7 w-7 overflow-hidden rounded-full"><Photo id={e.host.avatar} alt="" w={80} h={80} className="h-full w-full" /></span>
               by {e.host.name}
               {e.host.verified && <IVerified size={16} className="text-flame" />}

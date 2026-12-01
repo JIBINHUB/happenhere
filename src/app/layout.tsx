@@ -6,12 +6,12 @@ import { BookingProvider } from "@/lib/booking";
 
 
 export const metadata: Metadata = {
-  title: { default: "Happen Here — Don't just discover events. Make them happen.", template: "%s · Happen Here" },
+  title: { default: "Brittix — Don't just discover events. Make them happen.", template: "%s · Brittix" },
   description:
     "Discover UK events, host free private parties, sell tickets with zero initial platform commission, and make the events your community wants actually happen.",
 };
 
-export const viewport: Viewport = { themeColor: "#f8f9fb", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#0b0b0d", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
