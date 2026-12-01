@@ -21,7 +21,7 @@ export const PHOTOS = {
   festival: "/photos/party-festival.jpg",
   concert: "/photos/party-warehouse.jpg",
   band: "/photos/party-kitchen.jpg",
-  dj: "/photos/party-dj.jpg",
+  dj: "/photos/real-dj.jpg",
   handsUp: "/photos/party-warehouse.jpg",
   festival2: "/photos/party-garden.jpg",
   birthday: "/photos/party-cake.jpg",
@@ -34,7 +34,7 @@ export const PHOTOS = {
   club: "/photos/party-club.jpg",
   crowd2: "/photos/party-daytime.jpg",
   workshop: "/photos/party-garden.jpg",
-  dinner: "/photos/party-garden.jpg",
+  dinner: "/photos/real-market.jpg",
 } as const;
 
 export const AVATARS = [
