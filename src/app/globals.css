@@ -6,7 +6,7 @@
 ---------------------------------------------------------------- */
 @theme {
   /* Brittix — after-dark glass: near-black base, frosted panels, orange live accent, aurora gradient */
-  --color-ink: #0c0a12;
+  --color-ink: #0c0b0f;
   --color-ink-2: #141417;
   --color-ink-3: #1e1e22;
   --color-card: #17171b;
@@ -59,31 +59,15 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Backdrop: one soft blend of the logo colours (violet → magenta → peach) melting into near-black,
-   with two slanted silk-like ribbons. Gradients only — no shapes with edges, blur filters or animation. */
+/* Backdrop (very minimal): near-black with one faint wash of the logo colours at the top edge. */
 .ambient {
-  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(90% 46% at 8% -6%, rgb(123 47 247 / 0.5), transparent 72%),
-    radial-gradient(70% 40% at 62% -10%, rgb(241 7 163 / 0.26), transparent 72%),
-    radial-gradient(60% 34% at 104% 4%, rgb(255 164 92 / 0.18), transparent 74%),
-    radial-gradient(80% 50% at 106% 70%, rgb(123 47 247 / 0.17), transparent 72%),
-    radial-gradient(75% 45% at -8% 104%, rgb(241 7 163 / 0.11), transparent 72%),
+    radial-gradient(60% 30% at 18% -4%, rgb(123 47 247 / 0.2), transparent 100%),
+    radial-gradient(50% 24% at 56% -6%, rgb(241 7 163 / 0.11), transparent 100%),
+    radial-gradient(45% 22% at 94% -4%, rgb(255 164 92 / 0.08), transparent 100%),
     var(--color-ink);
 }
-.ambient::before, .ambient::after {
-  content: ""; position: absolute; left: -40%; width: 180%; transform: rotate(-18deg);
-}
-.ambient::before {
-  top: 6%; height: 46%;
-  background: radial-gradient(50% 22% at 50% 50%, rgb(189 110 255 / 0.17), rgb(241 7 163 / 0.07) 55%, transparent 100%);
-}
-.ambient::after {
-  top: 52%; height: 52%;
-  background: radial-gradient(50% 20% at 46% 50%, rgb(255 96 150 / 0.09), rgb(123 47 247 / 0.07) 55%, transparent 100%);
-}
-.ambient::before { width: min(78vw, 620px); top: 4%; right: max(-24vw, -200px); }
-.ambient::after { width: min(56vw, 400px); bottom: 6%; left: max(-18vw, -130px); }
 
 @layer components {
   .font-display { font-family: var(--font-display); letter-spacing: -0.03em; font-weight: 700; }
