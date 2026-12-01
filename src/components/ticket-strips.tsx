@@ -14,6 +14,7 @@ import { Photo } from "./ui";
 import { Barcode } from "./barcode";
 import { fromPrice } from "./event-card";
 import { IArrowRight } from "./icons";
+import { shineProps } from "@/lib/shine";
 
 const STEP_MS = 6000;
 /** Punched hole on a ticket edge (the strip clips it to a half circle). */
@@ -50,9 +51,11 @@ export function TicketStrips({ events, label }: { events: EventItem[]; label: st
         return (
           <li
             key={e.slug}
+            {...shineProps}
             className={clsx(
               "relative overflow-hidden rounded-[24px] border border-[#141312]/15",
-              !on && i % 2 ? "bg-flame text-white" : "bg-white text-[#141312]",
+              "metal-shine",
+              !on && i % 2 ? "metal-red" : "metal-silver",
               "transition-[height,flex-grow] duration-700 ease-[var(--ease-out-soft)] md:h-auto md:min-w-0 md:basis-0",
               on ? "h-[420px] md:grow-[7]" : "h-[68px] md:grow",
             )}
@@ -78,7 +81,7 @@ export function TicketStrips({ events, label }: { events: EventItem[]; label: st
                       />
                     </span>
                   </div>
-                  <div className="relative border-t-2 border-dashed border-[#141312]/25">
+                  <div className="metal-silver relative border-t-2 border-dashed border-[#141312]/25">
                     <Notch className="-left-2 -top-[9px]" />
                     <Notch className="-right-2 -top-[9px]" />
                     <motion.div
