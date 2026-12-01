@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { PHOTOS, REQUESTS, gbp } from "@/lib/data";
+import { EVENTS, PHOTOS, REQUESTS, gbp } from "@/lib/data";
 import { AvatarStack, DemoBadge, Photo, Pill, SectionHead, SeeAll } from "@/components/ui";
-import { IArrowRight } from "@/components/icons";
+import { IChart, ICompass, IMegaphone, IParty } from "@/components/icons";
 import { Greeting } from "@/components/greeting";
 import { LocationPill } from "@/components/location-pill";
 import { Offers } from "@/components/offers";
@@ -10,10 +10,10 @@ import { SocialFeed } from "@/components/social-feed";
 import { StoriesRow } from "@/components/stories";
 
 const PILLARS = [
-  { href: "/discover", tag: "Discover", title: ["Find it", "tonight."], body: "Gigs, comedy, club nights and community events across the UK.", photo: PHOTOS.crowdLights, cta: "Explore events" },
-  { href: "/host", tag: "Host a party · Free", title: ["Throw it", "free."], body: "Invites, RSVPs and a countdown in about two minutes.", photo: PHOTOS.birthday, cta: "Start a party" },
-  { href: "/organise", tag: "Sell tickets · 0% fee", title: ["Keep it", "all."], body: "Zero Brittix commission. Seats or general admission.", photo: PHOTOS.stage, cta: "Start selling" },
-  { href: "/make-it-happen", tag: "Make it happen", title: ["Ask for", "it."], body: "Request an event, rally votes, let organisers make an offer.", photo: PHOTOS.band, cta: "See requests" },
+  { href: "/discover", icon: ICompass, strip: "Find it tonight", title: "Discover events", meta: "Gigs | Comedy | Clubs", hype: `${EVENTS.length} on sale now`, photo: PHOTOS.crowdLights },
+  { href: "/host", icon: IParty, strip: "Throw it free", title: "Host a party", meta: "Invites | RSVPs | Countdown", hype: "Ready in 2 minutes", photo: PHOTOS.birthday },
+  { href: "/organise", icon: IChart, strip: "Keep it all, 0% fee", title: "Sell tickets", meta: "Seats | General admission", hype: "Zero Brittix commission", photo: PHOTOS.stage },
+  { href: "/make-it-happen", icon: IMegaphone, strip: "Ask for it", title: "Make it happen", meta: "Request | Vote | Offer", hype: `${REQUESTS[0].interested}+ are hyped!`, photo: PHOTOS.band },
 ];
 
 export default function Home() {
@@ -47,29 +47,37 @@ export default function Home() {
 
       <section className="mt-12" aria-labelledby="pillars">
         <SectionHead title={<span id="pillars"><span className="accent">Four ways to</span> make it happen</span>} />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {PILLARS.map((p, i) => (
-            <Reveal key={p.href} delay={i * 0.05}>
-              <Link href={p.href} className="group block rounded-[22px] bg-card p-2.5 ring-1 ring-white/10">
-                <div className="relative overflow-hidden rounded-[22px]">
-                  <Photo id={p.photo} alt="" w={700} h={460} className="aspect-[4/2.9] w-full transition-transform duration-[900ms] group-hover:scale-105" />
-                  <span className="glass-btn absolute left-1/2 top-3 -translate-x-1/2 whitespace-nowrap rounded-[22px] px-3 py-1 text-[11.5px] font-semibold">{p.tag}</span>
-                </div>
-                <div className="px-2.5 pb-1.5 pt-4">
-                  <h3 className="text-[20px] font-bold leading-[1.1] tracking-[-0.02em]">
-                    {p.title[0]} <span className="accent">{p.title[1]}</span>
-                  </h3>
-                  <p className="mt-1.5 text-[13.5px] leading-snug text-fg-2">{p.body}</p>
-                  <span className="mt-4 flex h-12 items-center justify-between rounded-[22px] bg-tint pl-5 pr-1.5 text-[14px] font-semibold">
-                    {p.cta}
-                    <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-black shadow transition-transform duration-300 group-hover:translate-x-0.5">
-                      <IArrowRight size={17} />
+        <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+          {PILLARS.map((p, i) => {
+            const Icon = p.icon;
+            return (
+              <Reveal key={p.href} delay={i * 0.05}>
+                <Link href={p.href} className="group block h-full overflow-hidden rounded-[24px] border border-white/12 bg-[#131316]">
+                  <div className="relative overflow-hidden">
+                    <Photo id={p.photo} alt="" w={640} h={780} className="aspect-[4/4.6] w-full transition-transform duration-[900ms] group-hover:scale-105" />
+                    {/* offer-style strip across the bottom of the photo */}
+                    <span className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-[linear-gradient(90deg,#3b22c9_0%,#2a1d80_55%,#1b1740_100%)] px-3 py-2.5 text-[13px] font-medium text-white md:px-4 md:text-[15px]">
+                      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden className="shrink-0">
+                        <path fill="currentColor" d="M3.5 12.4V5.2a1.7 1.7 0 0 1 1.7-1.7h7.2l8.1 8.1a1.7 1.7 0 0 1 0 2.4l-5.7 5.7a1.7 1.7 0 0 1-2.4 0z" />
+                        <circle cx="8.2" cy="8.2" r="1.5" fill="#2a1d80" />
+                      </svg>
+                      <span className="truncate">{p.strip}</span>
                     </span>
-                  </span>
-                </div>
-              </Link>
-            </Reveal>
-          ))}
+                  </div>
+                  <div className="flex items-start gap-2 p-3 md:p-4">
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-[18px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[22px]">{p.title}</h3>
+                      <p className="mt-1.5 text-[12px] text-white/50 md:text-[13.5px]">{p.meta}</p>
+                      <p className="mt-2 text-[13px] text-[#f4d23c] md:text-[14.5px]">{p.hype}</p>
+                    </div>
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[13px] bg-white/10 text-white transition-colors group-hover:bg-white group-hover:text-[#111] md:h-12 md:w-12 md:rounded-[15px]">
+                      <Icon size={22} />
+                    </span>
+                  </div>
+                </Link>
+              </Reveal>
+            );
+          })}
         </div>
       </section>
 
