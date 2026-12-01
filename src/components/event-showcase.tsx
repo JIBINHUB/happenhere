@@ -84,7 +84,7 @@ export function EventShowcase({ match }: { match: (e: EventItem) => boolean }) {
             onScroll={onScroll}
             role="listbox"
             aria-label="Events showing"
-            className="no-scrollbar -mx-5 flex snap-x snap-mandatory items-center gap-3 overflow-x-auto px-[calc(50%-100px)] py-3 md:mx-0 md:px-[calc(50%-120px)]"
+            className="no-scrollbar -mx-5 flex snap-x snap-mandatory items-center gap-3 overflow-x-auto px-[calc(50%-105px)] py-4 md:mx-0 md:px-[calc(50%-125px)]"
           >
             {events.map((x, i) => {
               const on = i === active;
@@ -99,23 +99,39 @@ export function EventShowcase({ match }: { match: (e: EventItem) => boolean }) {
                   animate={{ scale: on ? 1 : 0.84, opacity: on ? 1 : 0.55 }}
                   transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 30 }}
                   className={clsx(
-                    "relative aspect-[3/4.1] w-[200px] shrink-0 snap-center overflow-hidden rounded-[26px] text-left md:w-[240px]",
-                    on ? "shadow-[0_18px_50px_rgb(255_90_36/.35)] ring-2 ring-flame" : "ring-1 ring-white/10",
+                    "liquid-glass relative aspect-[3/4.1] w-[210px] shrink-0 snap-center rounded-[30px] p-[6px] text-left md:w-[250px]",
+                    on && "shadow-[0_24px_60px_-10px_rgb(255_90_36/.45)]",
                   )}
                 >
-                  <Photo id={x.cover} alt="" w={520} h={720} className="absolute inset-0 h-full w-full" />
-                  <span className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/.15)_0%,transparent_40%,rgb(0_0_0/.8)_100%)]" />
-                  <span className="absolute left-3.5 top-2 text-[40px] font-extrabold italic leading-none text-white [text-shadow:0_2px_12px_rgb(0_0_0/.5)]">{i + 1}</span>
-                  <span className="poster absolute inset-x-3 bottom-3.5 line-clamp-3 text-center text-[21px] text-white md:text-[25px]">{x.title}</span>
+                  <span className="relative block h-full overflow-hidden rounded-[24px]">
+                    <Photo id={x.cover} alt="" w={520} h={720} className="absolute inset-0 h-full w-full" />
+                    <span className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/.2)_0%,transparent_35%,transparent_55%,rgb(0_0_0/.55)_100%)]" />
+
+                    {/* number: glass chip with an outlined numeral */}
+                    <span className="liquid-glass absolute left-2.5 top-2.5 flex h-11 items-center gap-1 rounded-full pl-3 pr-3.5">
+                      <span className="num text-[24px] font-extrabold italic leading-none tracking-[-0.04em] text-transparent [-webkit-text-stroke:1.4px_#fff]">{pad(i + 1)}</span>
+                      <span className="num text-[10px] font-semibold text-white/60">/{pad(events.length)}</span>
+                    </span>
+
+                    {/* title plate */}
+                    <span className="liquid-glass absolute inset-x-2.5 bottom-2.5 block rounded-[18px] px-3 py-2.5 text-white">
+                      <span className="poster line-clamp-2 block text-[16px] md:text-[18px]">{x.title}</span>
+                      <span className="num mt-1 flex items-center gap-1.5 text-[11px] text-white/70">
+                        {fmtDate(x.startsAt, { day: "numeric", month: "short" })}
+                        <span className="h-1 w-1 rounded-full bg-white/50" />
+                        {x.city}
+                      </span>
+                    </span>
+                  </span>
                 </motion.button>
               );
             })}
           </div>
           {/* desktop arrows */}
-          <button type="button" aria-label="Previous event" onClick={() => go(Math.max(0, active - 1))} disabled={active === 0} className="glass absolute left-1 top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full disabled:opacity-30 md:grid">
+          <button type="button" aria-label="Previous event" onClick={() => go(Math.max(0, active - 1))} disabled={active === 0} className="glass absolute left-1 top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full disabled:opacity-30 mouse-only">
             <IChevronLeft size={20} />
           </button>
-          <button type="button" aria-label="Next event" onClick={() => go(Math.min(events.length - 1, active + 1))} disabled={active === events.length - 1} className="glass absolute right-1 top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full disabled:opacity-30 md:grid">
+          <button type="button" aria-label="Next event" onClick={() => go(Math.min(events.length - 1, active + 1))} disabled={active === events.length - 1} className="glass absolute right-1 top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full disabled:opacity-30 mouse-only">
             <IChevronLeft size={20} className="rotate-180" />
           </button>
         </div>
