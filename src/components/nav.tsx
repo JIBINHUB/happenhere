@@ -21,44 +21,66 @@ const TITLES: [string, string][] = [
   ["/host", "Host a party"],
 ];
 
+// ---- Brittix mark (matches the brand artwork): B + slanted admit-one ticket + crowd + sparkles ----
+const B_PATH =
+  "M12 5Q12 1.8 15.5 1.8H63C80 1.8 89 10.5 89 21.5C89 30 84.5 36.5 77 40.5C88 44.5 94 54 94 67C94 86 80 99.5 63 99.5H10Q5.5 99.5 6.5 96C14 80 40 72 68 66.8L40 60L10.5 46Z";
+const TICKET_PATH = "M3 47.5L72 27.7V41.7A5 5 0 0 0 72 51.7V65.7L3 85.5V71.5A5 5 0 0 0 3 61.5Z";
+const spark = (cx: number, cy: number, r: number) =>
+  `M${cx} ${cy - r}Q${cx} ${cy} ${cx + r} ${cy}Q${cx} ${cy} ${cx} ${cy + r}Q${cx} ${cy} ${cx - r} ${cy}Q${cx} ${cy} ${cx} ${cy - r}Z`;
+const CROWD: [number, number][] = [[35, -0.5], [41.5, 2], [48, -1.5], [54.5, 1.5], [60.5, -0.5]];
+
 /**
- * Brand mark: a bold B with an admit-one ticket sliced through its waist
- * (violet → magenta → peach), plus a small sparkle. The ticket slides in on load
- * and nudges forward on hover; the sparkle twinkles.
+ * Brand mark: a bold B with an admit-one ticket sliced through it — notched both ends,
+ * a perforation column and a cheering crowd — in violet → magenta → peach, with a sparkle.
+ * Animation: the ticket slides in along its slant, the crowd bounces gently, the sparkle twinkles;
+ * hovering the logo pushes the ticket forward.
  */
 export function LogoMark({ size = 36, className, animate = true }: { size?: number; className?: string; animate?: boolean }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden className={clsx("overflow-visible", animate && "bx-animate", className)}>
+    <svg width={size * 1.04} height={size} viewBox="0 -2 108 104" aria-hidden className={clsx("overflow-visible", animate && "bx-animate", className)}>
       <defs>
-        <linearGradient id="bx-b" x1="10" y1="60" x2="52" y2="4" gradientUnits="userSpaceOnUse">
+        <linearGradient id="bx-b" x1="8" y1="98" x2="92" y2="6" gradientUnits="userSpaceOnUse">
           <stop offset="0" stopColor="#7b2ff7" />
-          <stop offset="0.5" stopColor="#f107a3" />
-          <stop offset="1" stopColor="#ffa45c" />
+          <stop offset="0.48" stopColor="#f012b4" />
+          <stop offset="0.78" stopColor="#ff5fa2" />
+          <stop offset="1" stopColor="#ffa95e" />
         </linearGradient>
-        <linearGradient id="bx-t" x1="6" y1="40" x2="46" y2="24" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#d61dd0" />
-          <stop offset="0.55" stopColor="#ff3d9a" />
-          <stop offset="1" stopColor="#ffb36b" />
+        <linearGradient id="bx-t" x1="3" y1="72" x2="72" y2="40" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#c81fe0" />
+          <stop offset="0.5" stopColor="#ff2fa0" />
+          <stop offset="1" stopColor="#ffb067" />
         </linearGradient>
-        <mask id="bx-notch">
-          <rect x="0" y="0" width="64" height="64" fill="#fff" />
-          <circle cx="6" cy="33" r="3.4" fill="#000" />
-          <circle cx="45" cy="33" r="3.4" fill="#000" />
-        </mask>
+        <clipPath id="bx-tclip">
+          <path d={TICKET_PATH} />
+        </clipPath>
       </defs>
-      {/* B */}
-      <path d="M14 5h20.5C42.6 5 48 10.2 48 17.4c0 4.6-2.4 8.2-6.3 10.2C47 29.6 51 34.3 51 41.2 51 51.3 43.8 59 33.4 59H14z" fill="url(#bx-b)" />
-      {/* ticket, cut out of the B by a dark gap */}
-      <g className="bx-ticket" transform="rotate(-13 28 33)">
-        <rect x="4.5" y="23.5" width="42" height="19" rx="4" fill="var(--color-ink)" />
-        <g mask="url(#bx-notch)">
-          <rect x="6" y="25" width="39" height="16" rx="3" fill="url(#bx-t)" />
+      <path d={B_PATH} fill="url(#bx-b)" />
+      <g className="bx-ticket">
+        {/* dark gap that cuts the ticket out of the B */}
+        <path d={TICKET_PATH} fill="var(--color-ink)" stroke="var(--color-ink)" strokeWidth="8" strokeLinejoin="round" />
+        <path d={TICKET_PATH} fill="url(#bx-t)" stroke="url(#bx-t)" strokeWidth="3" strokeLinejoin="round" />
+        {/* perforation */}
+        {[52, 58.5, 65, 71.5].map((y) => (
+          <circle key={y} cx="17.6" cy={y} r="1.8" fill="var(--color-ink)" />
+        ))}
+        {/* crowd */}
+        <g clipPath="url(#bx-tclip)">
+          <g className="bx-crowd" fill="#36105a" stroke="#36105a" strokeLinecap="round">
+            {CROWD.map(([x, off]) => {
+              const base = 86.5 - (x - 3) * 0.287;
+              const h = 11 + off;
+              return (
+                <g key={x}>
+                  <circle cx={x} cy={base - h} r="2.1" stroke="none" />
+                  <path d={`M${x - 4} ${base}L${x - 2.6} ${base - h + 3.5}Q${x} ${base - h + 2} ${x + 2.6} ${base - h + 3.5}L${x + 4} ${base}Z`} stroke="none" />
+                  <path d={`M${x - 2.2} ${base - h + 4.2}L${x - 4.6} ${base - h - 2.5}M${x + 2.2} ${base - h + 4.2}L${x + 4.6} ${base - h - 2.5}`} fill="none" strokeWidth="1.5" />
+                </g>
+              );
+            })}
+          </g>
         </g>
-        <path d="M14.5 27.5v11" stroke="var(--color-ink)" strokeWidth="1.6" strokeLinecap="round" strokeDasharray="0.1 3.6" />
-        <path d="M20 37.5l3.2-4.2 2.6 2.6 3.4-5 4.8 6.6" fill="none" stroke="rgb(255 255 255 / .9)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
       </g>
-      {/* sparkle */}
-      <path className="bx-spark" d="M56 2.5c.35 2.9 1.6 4.15 4.5 4.5-2.9.35-4.15 1.6-4.5 4.5-.35-2.9-1.6-4.15-4.5-4.5 2.9-.35 4.15-1.6 4.5-4.5z" fill="#ffa45c" />
+      <path className="bx-spark" d={spark(100, 17, 7.5)} fill="#ffb36b" />
     </svg>
   );
 }
@@ -67,8 +89,11 @@ export function Logo({ className }: { className?: string }) {
   return (
     <Link href="/" className={clsx("group inline-flex shrink-0 items-center gap-2", className)} aria-label="Brittix home">
       <LogoMark />
-      <span className="text-[23px] font-bold leading-none tracking-[-0.045em]" aria-hidden>
+      <span className="relative text-[24px] font-bold leading-none tracking-[-0.04em]" aria-hidden>
         Brittix
+        <svg viewBox="0 0 20 20" className="bx-animate absolute -top-[9px] left-[56%] h-[9px] w-[9px] overflow-visible">
+          <path className="bx-spark bx-spark-2" d={spark(10, 10, 10)} fill="#ffb36b" />
+        </svg>
       </span>
     </Link>
   );

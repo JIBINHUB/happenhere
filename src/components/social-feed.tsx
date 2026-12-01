@@ -1,14 +1,14 @@
 "use client";
 
 /**
- * Home feed: outlined category pills over a poster carousel and booking sheet.
+ * Home feed: "Now showing" with quiet category tabs over the editorial poster deck.
  */
 import { useState } from "react";
-import { EventItem } from "@/lib/data";
-import Link from "next/link";
+import { EVENTS, EventItem } from "@/lib/data";
 import clsx from "clsx";
 import { EventShowcase } from "./event-showcase";
-import { IArrowUpRight } from "./icons";
+
+const pad = (n: number) => String(n).padStart(2, "0");
 
 type Cat = { id: string; label: string; match: (e: EventItem) => boolean };
 
@@ -23,40 +23,38 @@ const CATS: Cat[] = [
 export function SocialFeed() {
   const [cat, setCat] = useState("all");
   const c = CATS.find((x) => x.id === cat)!;
+  const count = EVENTS.filter(c.match).length;
 
   return (
     <section aria-labelledby="feed-title">
-      <div className="flex items-center justify-between gap-4">
-        <h2 id="feed-title" className="flex items-center gap-2.5 text-[16px] font-medium tracking-[-0.02em]">
-          Events showing <span aria-hidden className="h-5 w-[1.5px] bg-white/60" /> <span className="font-normal text-fg-3">Booking by venue</span>
+      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <h2 id="feed-title" className="text-[30px] font-semibold leading-none tracking-[-0.045em] md:text-[36px]">
+          Now showing
+          <sup className="num ml-1.5 align-super text-[13px] font-medium tracking-normal text-fg-3">{pad(count)}</sup>
         </h2>
-        <Link href="/discover" aria-label="See all events" className="grid h-9 w-9 place-items-center rounded-full border-2 border-white/80 transition-colors hover:bg-white/10">
-          <IArrowUpRight size={16} />
-        </Link>
+        <div className="no-scrollbar -mx-5 flex gap-1.5 overflow-x-auto px-5 md:mx-0 md:px-0" role="tablist" aria-label="Event categories">
+          {CATS.map((x) => {
+            const on = x.id === cat;
+            return (
+              <button
+                key={x.id}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                onClick={() => setCat(x.id)}
+                className={clsx(
+                  "h-10 shrink-0 rounded-full px-4 text-[14px] font-medium transition-colors duration-200 active:scale-[0.97]",
+                  on ? "bg-white text-[#111]" : "text-fg-3 hover:text-fg",
+                )}
+              >
+                {x.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      <div className="no-scrollbar -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 md:mx-0 md:px-0" role="tablist" aria-label="Event categories">
-        {CATS.map((x) => {
-          const on = x.id === cat;
-          return (
-            <button
-              key={x.id}
-              type="button"
-              role="tab"
-              aria-selected={on}
-              onClick={() => setCat(x.id)}
-              className={clsx(
-                "h-11 shrink-0 rounded-full border px-5 text-[14.5px] font-medium tracking-[0.01em] transition-colors duration-200 active:scale-[0.97]",
-                on ? "border-white bg-white text-[#111]" : "border-white/25 text-fg hover:border-white/50",
-              )}
-            >
-              {x.label}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="mt-4">
+      <div className="mt-8 md:mt-10">
         <EventShowcase match={c.match} />
       </div>
     </section>

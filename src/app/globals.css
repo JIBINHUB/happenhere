@@ -155,11 +155,15 @@ body {
 @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 .live-dot { animation: pulse-dot 1.6s ease-in-out infinite; }
 
-/* Logo: ticket slides into the B, then nudges forward on hover; sparkle twinkles */
-@keyframes bx-slide { from { transform: translateX(-14px) rotate(-13deg); opacity: 0; } }
-@keyframes bx-twinkle { 0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; } 50% { transform: scale(.55) rotate(45deg); opacity: .6; } }
-.bx-ticket { transform-box: view-box; transform-origin: 28px 33px; transition: transform .45s cubic-bezier(.22,1,.36,1); }
-.bx-animate .bx-ticket { animation: bx-slide .9s cubic-bezier(.22,1,.36,1) .15s backwards; }
-.group:hover .bx-ticket, .group:focus-visible .bx-ticket { transform: translateX(3px) rotate(-13deg); }
+/* Logo: ticket slides into the B along its slant, crowd bounces, sparkles twinkle; hover pushes the ticket in */
+@keyframes bx-slide { from { transform: translate(-16px, 4.6px); opacity: 0; } }
+@keyframes bx-cheer { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.6px); } }
+@keyframes bx-twinkle { 0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; } 50% { transform: scale(.5) rotate(45deg); opacity: .55; } }
+.bx-ticket { transform-box: view-box; transition: transform .45s cubic-bezier(.22,1,.36,1); }
+.bx-animate .bx-ticket { animation: bx-slide .9s cubic-bezier(.22,1,.36,1) .1s backwards; }
+.group:hover .bx-ticket, .group:focus-visible .bx-ticket { transform: translate(3.5px, -1px); }
+.bx-crowd { transform-box: view-box; }
+.bx-animate .bx-crowd { animation: bx-cheer 1.6s ease-in-out 1s infinite; }
 .bx-spark { transform-box: fill-box; transform-origin: center; }
 .bx-animate .bx-spark { animation: bx-twinkle 2.8s ease-in-out 1s infinite; }
+.bx-animate .bx-spark-2 { animation-delay: 2.4s; }
