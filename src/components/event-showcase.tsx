@@ -11,7 +11,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { EVENTS, EventItem, fmtDate, fmtTime, gbp } from "@/lib/data";
 import { Photo } from "./ui";
 import { fromPrice } from "./event-card";
-import { IArrowRight, IChevronLeft } from "./icons";
+import { IArrowRight, IChevronLeft, IPin } from "./icons";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const age = (rule: string) => {
@@ -99,8 +99,8 @@ export function EventShowcase({ match }: { match: (e: EventItem) => boolean }) {
                   animate={{ scale: on ? 1 : 0.84, opacity: on ? 1 : 0.55 }}
                   transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 30 }}
                   className={clsx(
-                    "liquid-glass relative aspect-[3/4.1] w-[210px] shrink-0 snap-center rounded-[30px] p-[6px] text-left md:w-[250px]",
-                    on && "shadow-[0_24px_60px_-10px_rgb(255_90_36/.45)]",
+                    "glass-frame relative aspect-[3/4.1] w-[210px] shrink-0 snap-center rounded-[30px] p-[6px] text-left md:w-[250px]",
+                    on && "border-white/25",
                   )}
                 >
                   <span className="relative block h-full overflow-hidden rounded-[24px]">
@@ -155,11 +155,18 @@ export function EventShowcase({ match }: { match: (e: EventItem) => boolean }) {
             className="mt-5 px-2 text-center"
             aria-live="polite"
           >
-            <p className="flex items-center justify-center gap-2.5 text-[11.5px] font-medium uppercase tracking-[0.18em] text-fg-3">
-              <span className="h-px w-6 bg-white/25" />
-              {e.category} · {e.city}
-              <span className="rounded-full border border-white/20 px-2 py-0.5 text-[10px] tracking-[0.08em] text-fg-2">{age(e.ageRule)}</span>
-              <span className="h-px w-6 bg-white/25" />
+            <p className="flex items-center justify-center gap-3 text-[13px] text-fg-2">
+              <span className="flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-flame" />
+                {e.category}
+              </span>
+              <span aria-hidden className="h-3.5 w-px bg-white/15" />
+              <span className="flex items-center gap-1">
+                <IPin size={14} className="text-fg-3" />
+                {e.city}
+              </span>
+              <span aria-hidden className="h-3.5 w-px bg-white/15" />
+              <span className="text-fg-3">{age(e.ageRule)}</span>
             </p>
             <h3 className="mx-auto mt-3 max-w-[640px] text-[34px] font-semibold leading-[1] tracking-[-0.045em] md:text-[50px]">
               {e.title}
