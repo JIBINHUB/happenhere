@@ -2,17 +2,18 @@
 
 /**
  * Home event rows.
- * - EventRail: big swipeable event cards — liquid-glass host pill with Follow on top, heavy
- *   uppercase title, orange LIVE/date pill, time, going count and avatars. Your city first.
+ * - EventRail: big swipeable event cards — liquid-glass host pill with Follow on top and a glass
+ *   ticket stub below (title, venue, tear line, date, time, price). Your city first.
  * - PopularRow: the most-joined events as a centred spotlight carousel — one large poster, its
  *   details and Book tickets underneath, dots below. Swipe on touch, arrows with a mouse.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { AVATARS, EVENTS, EventItem, fmtDate, fmtTime, gbp } from "@/lib/data";
+import { EVENTS, EventItem, fmtDate, fmtTime, gbp } from "@/lib/data";
 import { fromPrice } from "./event-card";
+import { FollowButton } from "./follow-button";
 import { Photo } from "./ui";
-import { IChevronLeft, IUser } from "./icons";
+import { IChevronLeft } from "./icons";
 import { STATUS } from "./stories";
 
 const k = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n));
@@ -79,13 +80,14 @@ export function EventRail({ match }: { match: (e: EventItem) => boolean }) {
   return (
     <div className="relative">
     <ul ref={scroller} onScroll={measure} aria-label="Events on sale" className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 md:mx-0 md:scroll-px-0 md:px-0">
-      {events.map((e, i) => {
+      {events.map((e) => {
+        const price = fromPrice(e);
         const live = isLive(e);
         const on = following[e.host.name];
         return (
           <li key={e.slug} className="relative aspect-[3/4.2] w-[272px] shrink-0 snap-start overflow-hidden rounded-[30px] bg-[#1c1c1f] md:w-[296px]">
             <Photo id={e.cover} alt="" w={640} h={900} className="absolute inset-0 h-full w-full transition-transform duration-700 hover:scale-[1.03]" />
-            <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/.25)_0%,transparent_30%,transparent_50%,rgb(0_0_0/.82)_100%)]" />
+            <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/.25)_0%,transparent_30%,transparent_55%,rgb(0_0_0/.55)_100%)]" />
             <Link href={`/events/${e.slug}`} className="absolute inset-0" aria-label={`${e.title}${e.subtitle ? ` ${e.subtitle}` : ""}, ${fmtDate(e.startsAt, { day: "numeric", month: "long" })}`} />
 
             {/* host */}
@@ -95,37 +97,31 @@ export function EventRail({ match }: { match: (e: EventItem) => boolean }) {
                 <p className="truncate text-[14px] font-medium text-white">{e.host.name}</p>
                 <p className="num truncate text-[9.5px] uppercase tracking-[0.06em] text-white/65">{k(e.joined)} going</p>
               </div>
-              <button
-                type="button"
-                onClick={() => toggle(e.host.name)}
-                aria-pressed={!!on}
-                aria-label={on ? `Unfollow ${e.host.name}` : `Follow ${e.host.name}`}
-                className="glass-chip relative rounded-full px-3.5 py-1.5 text-[12px] font-medium text-sun transition-colors hover:bg-white/20"
-              >
-                {on ? <span className="text-white/75">Following</span> : "Follow"}
-              </button>
+              <FollowButton name={e.host.name} on={!!on} onToggle={() => toggle(e.host.name)} />
             </div>
 
-            {/* title + meta */}
-            <div className="pointer-events-none absolute inset-x-4 bottom-4">
-              <h3 className="poster line-clamp-2 text-[31px] text-white">{e.title}</h3>
-              <div className="mt-3 flex items-center gap-2 whitespace-nowrap text-[12.5px] text-white/80">
-                <span className="shrink-0 rounded-full bg-flame px-2.5 py-1 text-[12px] font-semibold uppercase text-white">
-                  {live ? "Live" : fmtDate(e.startsAt, { day: "numeric", month: "short" })}
-                </span>
-                <span className="num flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-white/50" />
-                  {fmtTime(e.startsAt)}
-                </span>
-                <span className="num flex items-center gap-1">
-                  <IUser size={14} /> {k(e.joined)}
-                </span>
-                <span className="ml-auto flex -space-x-2.5">
-                  {AVATARS.slice(i % 3, (i % 3) + 1).map((a) => (
-                    <Photo key={a} id={a} alt="" w={60} h={60} className="h-7 w-7 rounded-full ring-2 ring-black" />
-                  ))}
-                  <span className="num grid h-7 w-7 place-items-center glass-chip rounded-full text-[9.5px] font-semibold text-white backdrop-blur-md">+{(e.joined % 40) + 9}</span>
-                </span>
+            {/* ticket stub: title above the tear line; date, time and price below it */}
+            <div className="ticket-shell liquid-glass pointer-events-none absolute inset-x-3 bottom-3 rounded-[22px] text-white" style={{ "--notch": "9px", "--notch-y": "calc(100% - 62px)" } as React.CSSProperties}>
+              <div className="px-4 pb-3 pt-3.5">
+                <h3 className="poster line-clamp-2 text-[23px]">{e.title}</h3>
+                <p className="mt-1.5 truncate text-[12px] text-white/70">
+                  {e.venue}, {e.city}
+                </p>
+              </div>
+              <div className="relative flex h-[62px] items-center gap-3 px-4 before:absolute before:inset-x-4 before:top-0 before:border-t before:border-dashed before:border-white/35">
+                <p className="num flex items-baseline gap-1">
+                  <span className="text-[28px] font-bold leading-none tracking-[-0.04em]">{fmtDate(e.startsAt, { day: "numeric" })}</span>
+                  <span className="text-[11px] font-semibold uppercase text-[#ffb36b]">{fmtDate(e.startsAt, { month: "short" })}</span>
+                </p>
+                <span aria-hidden className="h-7 w-px bg-white/20" />
+                <p className="min-w-0 flex-1 leading-tight">
+                  <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/60">
+                    {live && <span className="live-dot h-1.5 w-1.5 rounded-full bg-flame" />}
+                    {live ? "Live" : fmtDate(e.startsAt, { weekday: "long" })}
+                  </span>
+                  <span className="num block whitespace-nowrap text-[13px] font-semibold">{fmtTime(e.startsAt)}</span>
+                </p>
+                <span className="num shrink-0 rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-[#111]">{price === 0 ? "Free" : gbp(price)}</span>
               </div>
             </div>
           </li>
