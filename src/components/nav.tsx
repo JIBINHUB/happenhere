@@ -23,9 +23,9 @@ const TITLES: [string, string][] = [
 ];
 
 // ---- Brittix mark (matches the brand artwork): B + slanted admit-one ticket + crowd + sparkles ----
-const B_PATH =
+export const B_PATH =
   "M12 5Q12 1.8 15.5 1.8H63C80 1.8 89 10.5 89 21.5C89 30 84.5 36.5 77 40.5C88 44.5 94 54 94 67C94 86 80 99.5 63 99.5H10Q5.5 99.5 6.5 96C14 80 40 72 68 66.8L40 60L10.5 46Z";
-const TICKET_PATH = "M3 47.5L72 27.7V41.7A5 5 0 0 0 72 51.7V65.7L3 85.5V71.5A5 5 0 0 0 3 61.5Z";
+export const TICKET_PATH = "M3 47.5L72 27.7V41.7A5 5 0 0 0 72 51.7V65.7L3 85.5V71.5A5 5 0 0 0 3 61.5Z";
 const spark = (cx: number, cy: number, r: number) =>
   `M${cx} ${cy - r}Q${cx} ${cy} ${cx + r} ${cy}Q${cx} ${cy} ${cx} ${cy + r}Q${cx} ${cy} ${cx - r} ${cy}Q${cx} ${cy} ${cx} ${cy - r}Z`;
 const CROWD: [number, number][] = [[35, -0.5], [41.5, 2], [48, -1.5], [54.5, 1.5], [60.5, -0.5]];
@@ -36,9 +36,9 @@ const CROWD: [number, number][] = [[35, -0.5], [41.5, 2], [48, -1.5], [54.5, 1.5
  * Animation: the ticket slides in along its slant, the crowd bounces gently, the sparkle twinkles;
  * hovering the logo pushes the ticket forward.
  */
-export function LogoMark({ size = 36, className, animate = true, mono = false, outline = false }: { size?: number; className?: string; animate?: boolean; mono?: boolean; outline?: boolean }) {
+export function LogoMark({ size = 36, className, animate = true, mono = false, outline = false, gapColor }: { size?: number; className?: string; animate?: boolean; mono?: boolean; outline?: boolean; gapColor?: string }) {
   // On a coloured backdrop the logo keeps its colours and gets a clean white edge (the gaps turn white too)
-  const gap = outline ? "#ffffff" : "var(--color-ink)";
+  const gap = gapColor ?? (outline ? "#ffffff" : "var(--color-ink)");
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   return (
     <svg width={size * 1.04} height={size} viewBox="0 -2 108 104" aria-hidden className={clsx("overflow-visible", animate && "bx-animate", className)}>
