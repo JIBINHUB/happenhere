@@ -1,45 +1,49 @@
 /**
  * DEMO DATA — illustrative only.
  * Every event, person, count and price below is fictional placeholder content for the UI build.
- * Photography is Unsplash placeholder imagery; replace with licensed assets before launch.
+ * Photography is AI-generated imagery created for Brittix (party scenes and portraits of people who do not
+ * exist), stored in /public/photos and /public/people. Replace with licensed assets before launch.
  * The real source of truth will be the Neon PostgreSQL API.
  */
 
-export const img = (id: string, w = 1200, h?: number) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}${h ? `&h=${h}` : ""}&q=70`;
+/** Local images: small sizes use the resized copies in /sm so cards and avatars stay light. */
+export const img = (id: string, w = 1200, _h?: number) => {
+  if (id.startsWith("/people/")) return w <= 320 ? id.replace("/people/", "/people/sm/") : id;
+  return w <= 900 ? id.replace("/photos/", "/photos/sm/") : id;
+};
 
 export const PHOTOS = {
-  djLights: "photo-1470225620780-dba8ba36b745",
-  crowdHands: "photo-1501281668745-f7f57925c3b4",
-  confetti: "photo-1514525253161-7a46d19cd819",
-  crowdLights: "photo-1492684223066-81342ee5ff30",
-  stage: "photo-1540039155733-5bb30b53aa14",
-  festival: "photo-1533174072545-7a4b6ad7a6c3",
-  concert: "photo-1429962714451-bb934ecdc4ec",
-  band: "photo-1459749411175-04bf5292ceea",
-  dj: "photo-1516450360452-9312f5e86fc7",
-  handsUp: "photo-1506157786151-b8491531f063",
-  festival2: "photo-1524368535928-5b5e00ddc76b",
-  birthday: "photo-1530103862676-de8c9debad1d",
-  friends: "photo-1527529482837-4698179dc6ce",
-  theatre: "photo-1503095396549-807759245b35",
-  party: "photo-1517457373958-b7bdd4587205",
-  sparkle: "photo-1511795409834-ef04bbd61622",
-  cinema: "photo-1489599849927-2ee91cede3ba",
-  mic: "photo-1527224538127-2104bb71c51b",
-  club: "photo-1566737236500-c8ac43014a67",
-  crowd2: "photo-1531058020387-3be344556be6",
-  workshop: "photo-1505236858219-8359eb29e329",
-  dinner: "photo-1478147427282-58a87a120781",
+  djLights: "/photos/party-rooftop.jpg",
+  crowdHands: "/photos/party-daytime.jpg",
+  confetti: "/photos/party-balloons.jpg",
+  crowdLights: "/photos/party-arena.jpg",
+  stage: "/photos/party-club.jpg",
+  festival: "/photos/party-festival.jpg",
+  concert: "/photos/party-warehouse.jpg",
+  band: "/photos/party-kitchen.jpg",
+  dj: "/photos/party-dj.jpg",
+  handsUp: "/photos/party-warehouse.jpg",
+  festival2: "/photos/party-garden.jpg",
+  birthday: "/photos/party-cake.jpg",
+  friends: "/photos/party-kitchen.jpg",
+  theatre: "/photos/party-livingroom.jpg",
+  party: "/photos/party-livingroom.jpg",
+  sparkle: "/photos/party-rooftop.jpg",
+  cinema: "/photos/party-staircase.jpg",
+  mic: "/photos/party-getready.jpg",
+  club: "/photos/party-club.jpg",
+  crowd2: "/photos/party-daytime.jpg",
+  workshop: "/photos/party-garden.jpg",
+  dinner: "/photos/party-garden.jpg",
 } as const;
 
 export const AVATARS = [
-  "photo-1507003211169-0a1dd7228f2d",
-  "photo-1494790108377-be9c29b29330",
-  "photo-1500648767791-00dcc994a43e",
-  "photo-1438761681033-6461ffad8d80",
-  "photo-1534528741775-53994a69daeb",
-  "photo-1506794778202-cad84cf45f1d",
+  "/people/person-3.jpg",
+  "/people/person-1.jpg",
+  "/people/person-5.jpg",
+  "/people/person-6.jpg",
+  "/people/person-2.jpg",
+  "/people/person-4.jpg",
 ];
 
 export type Pillar = "discover" | "party" | "tickets" | "happen";
@@ -94,9 +98,9 @@ export const EVENTS: EventItem[] = [
       "A cozy, pressure-free night with great music and easygoing vibes. Meet new people, enjoy genuine moments 🤘 and let conversations flow naturally 🌿 A bright city hangout made for connection, comfort, and good energy ⚡",
     tags: ["Gathering", "Social", "Night Out", "Live Music"],
     lineup: [
-      { name: "DJ Kalo", photo: "photo-1516450360452-9312f5e86fc7" },
-      { name: "Rafi Sax", photo: "photo-1459749411175-04bf5292ceea" },
-      { name: "Nova b2b Iri", photo: "photo-1470225620780-dba8ba36b745" },
+      { name: "DJ Kalo", photo: "/people/person-7.jpg" },
+      { name: "Rafi Sax", photo: "/people/person-8.jpg" },
+      { name: "Nova b2b Iri", photo: "/people/person-6.jpg" },
     ],
     joined: 150,
     ageRule: "18+ · ID required",
@@ -152,8 +156,8 @@ export const EVENTS: EventItem[] = [
     description: "Six hours of house and garage across two rooms. No phones on the dancefloor, just the music.",
     tags: ["Nightlife", "House", "Garage"],
     lineup: [
-      { name: "Low Freq", photo: "photo-1566737236500-c8ac43014a67" },
-      { name: "Mira K", photo: "photo-1470225620780-dba8ba36b745" },
+      { name: "Low Freq", photo: "/people/person-4.jpg" },
+      { name: "Mira K", photo: "/people/person-1.jpg" },
     ],
     joined: 480,
     ageRule: "18+ · ID required",

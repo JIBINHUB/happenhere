@@ -115,7 +115,7 @@ export function LocationPill() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute left-0 top-[62px] z-50 max-h-[340px] w-[260px] origin-top-left overflow-y-auto rounded-[24px] border border-white/10 bg-[#161619]/95 p-1.5 text-fg shadow-[0_24px_60px_rgb(0_0_0/.6)] backdrop-blur-xl outline-none md:left-auto md:right-0 md:origin-top-right"
+            className="absolute right-0 top-[56px] z-50 max-h-[340px] w-[260px] origin-top-right overflow-y-auto rounded-[24px] border border-white/10 bg-[#161619]/95 p-1.5 text-fg shadow-[0_24px_60px_rgb(0_0_0/.6)] backdrop-blur-xl outline-none"
           >
             {CITIES.map((c, i) => {
               const on = c === city;
