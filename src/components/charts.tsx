@@ -90,7 +90,7 @@ export function Funnel({ steps }: { steps: { label: string; value: number; note:
             </span>
           </div>
           <div className="h-3 overflow-hidden rounded-full bg-tint">
-            <motion.div className="h-full rounded-full bg-flame" initial={{ width: 0 }} whileInView={{ width: `${(s.value / top) * 100}%` }} viewport={{ once: true }} transition={{ duration: 1, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] }} />
+            <motion.div className="brand-line h-full rounded-full" initial={{ width: 0 }} whileInView={{ width: `${(s.value / top) * 100}%` }} viewport={{ once: true }} transition={{ duration: 1, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] }} />
           </div>
           <p className="mt-1 text-[12px] text-fg-3">{s.note}</p>
         </li>

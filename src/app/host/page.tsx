@@ -53,7 +53,7 @@ export default function HostParty() {
                 {STEPS.map((s, i) => (
                   <li key={s} className="flex-1">
                     <button onClick={() => setStep(i)} className="w-full text-left" aria-current={step === i ? "step" : undefined}>
-                      <span className={clsx("block h-[3px] rounded-full transition-colors duration-500", i <= step ? "bg-flame" : "bg-tint-2")} />
+                      <span className={clsx("block h-[3px] rounded-full transition-colors duration-500", i <= step ? "brand-line" : "bg-tint-2")} />
                       <span className={clsx("mt-2 block text-[12.5px]", i === step ? "text-fg" : "text-fg-3")}>
                         <span className="num">0{i + 1}</span> {s}
                       </span>

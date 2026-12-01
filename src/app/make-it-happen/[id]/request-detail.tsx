@@ -121,7 +121,7 @@ export function RequestDetail({ r }: { r: EventRequest }) {
                       <p className="num text-[12px] text-fg-3">{votes} votes · {p.expires}</p>
                     </div>
                     <div className="mt-3 h-2 overflow-hidden rounded-full bg-tint-2">
-                      <motion.div className="h-full rounded-full bg-flame" animate={{ width: `${pct}%` }} transition={{ duration: 0.6 }} />
+                      <motion.div className="brand-line h-full rounded-full" animate={{ width: `${pct}%` }} transition={{ duration: 0.6 }} />
                     </div>
                     <button
                       onClick={() => setProposalVote(mine ? null : p.id)}

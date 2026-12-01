@@ -228,7 +228,7 @@ function StoryViewer({
         <div className="absolute inset-x-3 top-3 z-10 flex gap-1" aria-hidden>
           {stories.map((s, k) => (
             <span key={s.slug} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/30">
-              <span className="block h-full bg-white" style={{ width: `${k < i ? 100 : k === i ? progress * 100 : 0}%` }} />
+              <span className="brand-line block h-full" style={{ width: `${k < i ? 100 : k === i ? progress * 100 : 0}%` }} />
             </span>
           ))}
         </div>

@@ -103,7 +103,7 @@ export default function Home() {
                   </div>
                   <div className="mt-3 flex items-center gap-3">
                     <div className="h-2 flex-1 overflow-hidden rounded-full bg-tint-2">
-                      <div className="h-full rounded-full bg-flame" style={{ width: `${pct}%` }} />
+                      <div className="brand-line h-full rounded-full" style={{ width: `${pct}%` }} />
                     </div>
                     <span className="num text-[12px] font-semibold text-fg-2">{pct}%</span>
                   </div>

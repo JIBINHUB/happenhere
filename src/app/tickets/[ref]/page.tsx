@@ -115,7 +115,7 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
               {count > 1 && (
                 <div className="mt-3 flex items-center gap-2">
                   {Array.from({ length: count }).map((_, k) => (
-                    <button key={k} onClick={() => setI(k)} aria-label={`Show ticket ${k + 1}`} aria-pressed={i === k} className={clsx("h-1.5 rounded-full transition-all", i === k ? "w-5 bg-flame" : "w-1.5 bg-black/20")} />
+                    <button key={k} onClick={() => setI(k)} aria-label={`Show ticket ${k + 1}`} aria-pressed={i === k} className={clsx("h-1.5 rounded-full transition-all", i === k ? "brand-line w-5" : "w-1.5 bg-black/20")} />
                   ))}
                   <span className="ml-1 text-[11.5px] text-black/50">Ticket {i + 1} of {count}</span>
                 </div>

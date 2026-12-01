@@ -45,7 +45,7 @@ export default function MakeItHappen() {
               </div>
               <p className="label mt-4 text-fg-3">{STATUS[r.status]}</p>
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-tint-2">
-                <div className="h-full rounded-full bg-flame" style={{ width: `${Math.min(100, (r.interested / 250) * 100)}%` }} />
+                <div className="brand-line h-full rounded-full" style={{ width: `${Math.min(100, (r.interested / 250) * 100)}%` }} />
               </div>
               <p className="num mt-2 text-[12px] text-fg-3">{r.uniqueVoters} unique voters · {r.proposals.length} proposals</p>
             </div>

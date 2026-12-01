@@ -220,7 +220,7 @@ export function PopularRow() {
       <div className="mt-5 flex justify-center">
         {events.map((x, i) => (
           <button key={x.slug} type="button" onClick={() => go(i)} aria-label={`Show ${x.title}`} aria-current={i === active} className="grid h-6 place-items-center px-1">
-            <span className={`block h-1.5 rounded-full transition-all duration-300 ${i === active ? "w-5 bg-white" : "w-1.5 bg-white/30"}`} />
+            <span className={`block h-1.5 rounded-full transition-all duration-300 ${i === active ? "brand-line w-5" : "w-1.5 bg-white/30"}`} />
           </button>
         ))}
       </div>

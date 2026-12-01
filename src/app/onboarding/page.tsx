@@ -32,7 +32,7 @@ export default function Onboarding() {
         <div className="flex flex-1 gap-1.5" role="progressbar" aria-valuemin={1} aria-valuemax={SLIDES.length} aria-valuenow={i + 1} aria-label="Onboarding progress">
           {SLIDES.map((_, k) => (
             <span key={k} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/25">
-              <motion.span className="block h-full bg-white" initial={false} animate={{ width: k <= i ? "100%" : "0%" }} transition={{ duration: 0.6 }} />
+              <motion.span className="brand-line block h-full" initial={false} animate={{ width: k <= i ? "100%" : "0%" }} transition={{ duration: 0.6 }} />
             </span>
           ))}
         </div>
