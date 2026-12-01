@@ -127,7 +127,7 @@ export default function Checkout() {
           <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.co.uk" className="mt-2 h-14 w-full rounded-[6px] border border-hair bg-tint px-5 text-[15px] outline-none placeholder:text-fg-3 focus:border-hair" />
         </label>
         <label className="flex items-start gap-3 text-[13.5px] text-fg-2">
-          <input type="checkbox" required checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 accent-[#b51f1f]" />
+          <input type="checkbox" required checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 accent-[#f5555d]" />
           <span>I agree to the organiser&apos;s terms: {event.terms}</span>
         </label>
         <Pill type="submit" variant="white" size="lg" className="w-full" disabled={expired || paying || !agree || !email || !name}>

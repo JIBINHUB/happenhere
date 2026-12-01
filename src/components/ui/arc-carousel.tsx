@@ -302,7 +302,7 @@ export function ArcCarousel({ items, initialIndex = 0, gapAngle = 15, autoplayMs
                 <span
                   className={clsx(
                     "absolute inset-0 flex flex-col overflow-hidden rounded-[4px] border border-[#141312]/20 text-left transition-transform duration-700 ease-[var(--ease-out-soft)]",
-                    i % 2 ? "bg-[#ffffff] text-[#141312]" : "bg-[#b51f1f] text-[#141312]",
+                    i % 2 ? "bg-[#ffffff] text-[#141312]" : "bg-[#f5555d] text-[#141312]",
                     i === focused && "group-hover:-translate-y-2",
                   )}
                 >

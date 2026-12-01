@@ -29,7 +29,7 @@ const TITLES: [string, string][] = [
 export function LogoMark({ size = 32, className }: { size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden className={className}>
-      <rect width="32" height="32" rx="5" fill="#b51f1f" />
+      <rect width="32" height="32" rx="5" fill="#f5555d" />
       <path d="M10.5 11v12.5M10.5 18a4.75 4.75 0 0 1 9.5 0v5.5" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       <g stroke="#fff" strokeWidth="2" strokeLinecap="round">
         <path d="M10.5 7.2V5.6" />

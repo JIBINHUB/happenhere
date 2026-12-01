@@ -6,7 +6,7 @@
 ---------------------------------------------------------------- */
 @theme {
   /* Pure white, red and black (exhibition-ticket style) */
-  --color-ink: #f4f4f4;
+  --color-ink: #f8f9fb;
   --color-ink-2: #ffffff;
   --color-ink-3: #ececec;
   --color-card: #ffffff;
@@ -19,11 +19,11 @@
   --color-fg-2: rgb(20 19 18 / 0.72);
   --color-fg-3: rgb(20 19 18 / 0.52);
 
-  --color-flame: #b51f1f;
-  --color-flame-2: #b51f1f;
-  --color-flame-deep: #8f1616;
-  --color-blush: #f0d2cd;
-  --color-ember: #5c0f0f;
+  --color-flame: #f5555d;
+  --color-flame-2: #ff6f76;
+  --color-flame-deep: #e03e47;
+  --color-blush: #ffe3e5;
+  --color-ember: #a8242c;
   --color-paper: #ffffff;
   --color-paper-2: #f4f4f4;
 
@@ -56,7 +56,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Soft white page, no blends */
+/* Clean cool white so the glass surfaces read clearly */
 .ambient { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--color-ink); }
 
 @layer components {
@@ -74,19 +74,30 @@ body {
   .label { text-transform: uppercase; letter-spacing: 0.1em; font-size: 10.5px; font-weight: 600; color: var(--color-fg-3); }
   .eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 11px; font-weight: 700; color: var(--color-flame); }
 
-  /* Solid controls over photos */
-  .glass-btn { background: #141312; border: 1px solid #141312; color: #fff; }
-  /* Solid white control with a hairline */
-  .soft-btn { background: #ffffff; border: 1px solid #ffffff; box-shadow: 0 6px 18px rgb(0 0 0 / 0.07); }
-  .glass { background: #ffffff; border: 1px solid rgb(20 19 18 / 0.16); }
-  .icon-chip { background: #b51f1f; color: #fff; }
-  .card { background: #ffffff; border: 1px solid #ffffff; box-shadow: 0 6px 18px rgb(0 0 0 / 0.05); }
-  /* Iconly-style raised bar: soft white with a bright lower-left edge */
-  .nav-raised {
-    background: #f6f6f6;
-    border: 1px solid #ffffff;
-    box-shadow: inset 2px -3px 0 #ffffff, 0 18px 40px rgb(0 0 0 / 0.16), 0 3px 10px rgb(0 0 0 / 0.06);
+  /* Frosted glass over photos */
+  .glass-btn {
+    background: rgb(255 255 255 / 0.22);
+    border: 1px solid rgb(255 255 255 / 0.55);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45);
+    color: #fff;
+    backdrop-filter: blur(16px) saturate(170%);
+    -webkit-backdrop-filter: blur(16px) saturate(170%);
   }
+  /* Pure glass-white surfaces: translucent, bright edge, soft shadow */
+  .soft-btn, .card, .glass, .nav-raised {
+    background: rgb(255 255 255 / 0.62);
+    border: 1px solid #ffffff;
+    box-shadow: inset 0 1px 0 #ffffff, inset 0 -1px 0 rgb(255 255 255 / 0.7), 0 8px 26px rgb(30 35 60 / 0.07), 0 1px 3px rgb(30 35 60 / 0.05);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+  }
+  .nav-raised {
+    background: rgb(255 255 255 / 0.55);
+    box-shadow: inset 0 1px 0 #ffffff, inset 1px -2px 0 rgb(255 255 255 / 0.9), 0 18px 44px rgb(30 35 60 / 0.16), 0 3px 10px rgb(30 35 60 / 0.07);
+    backdrop-filter: blur(26px) saturate(200%);
+    -webkit-backdrop-filter: blur(26px) saturate(200%);
+  }
+  .icon-chip { background: #f5555d; color: #fff; }
   .blob { display: none; }
 }
 
