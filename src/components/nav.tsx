@@ -117,7 +117,7 @@ export function BottomNav() {
                 aria-current={on ? "page" : undefined}
                 className={clsx(
                   "flex flex-col items-center justify-center gap-1 rounded-full py-1.5 transition-colors duration-200 active:scale-95",
-                  on ? "text-[#0a0a0a]" : "text-[#a6a6a6] hover:text-[#555]",
+                  on ? "text-[#0a0a0a]" : "text-[#6b6b6b] hover:text-[#222]",
                 )}
               >
                 <Icon size={26} />
