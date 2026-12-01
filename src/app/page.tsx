@@ -12,7 +12,7 @@ import { StoriesRow } from "@/components/stories";
 const PILLARS = [
   { href: "/discover", icon: ICompass, strip: "Find it tonight", title: "Discover events", meta: "Gigs | Comedy | Clubs", hype: `${EVENTS.length} on sale now`, photo: PHOTOS.crowdLights },
   { href: "/host", icon: IParty, strip: "Throw it free", title: "Host a party", meta: "Invites | RSVPs | Countdown", hype: "Ready in 2 minutes", photo: PHOTOS.birthday },
-  { href: "/organise", icon: IChart, strip: "Keep it all", title: "Sell tickets", meta: "Seats | General admission", hype: "Zero Brittix commission", photo: PHOTOS.stage },
+  { href: "/organise", icon: IChart, strip: "Keep it all, 0% fee", title: "Sell tickets", meta: "Seats | General admission", hype: "Zero Brittix commission", photo: PHOTOS.stage },
   { href: "/make-it-happen", icon: IMegaphone, strip: "Ask for it", title: "Make it happen", meta: "Request | Vote | Offer", hype: `${REQUESTS[0].interested}+ are hyped!`, photo: PHOTOS.band },
 ];
 
@@ -52,26 +52,26 @@ export default function Home() {
             const Icon = p.icon;
             return (
               <Reveal key={p.href} delay={i * 0.05}>
-                <Link href={p.href} className="glass-frame group flex h-full flex-col rounded-[22px] p-1.5">
-                  <div className="relative overflow-hidden rounded-[17px]">
-                    <Photo id={p.photo} alt="" w={640} h={780} className="aspect-[4/4.4] w-full transition-transform duration-[900ms] group-hover:scale-105" />
-                    <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-[linear-gradient(180deg,transparent,rgb(0_0_0/.5))]" />
-                    {/* brand ticket across the photo: notched sides, dashed tear after the label */}
-                    <span
-                      className="ticket-shell absolute inset-x-2 bottom-2 flex h-9 items-center gap-2 rounded-[10px] bg-[linear-gradient(100deg,#7b2ff7_0%,#f012b4_58%,#ff9a5e_100%)] px-3.5 text-[12.5px] font-semibold text-white md:h-10 md:text-[14px]"
-                      style={{ "--notch": "5px", "--notch-y": "50%" } as React.CSSProperties}
-                    >
+                <Link href={p.href} className="group block h-full overflow-hidden rounded-[24px] border border-white/12 bg-[#131316]">
+                  <div className="relative overflow-hidden">
+                    <Photo id={p.photo} alt="" w={640} h={780} className="aspect-[4/4.6] w-full transition-transform duration-[900ms] group-hover:scale-105" />
+                    {/* offer-style strip across the bottom of the photo */}
+                    <span className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-[linear-gradient(90deg,#7b2ff7_0%,#f012b4_58%,#ff9a5e_100%)] px-3 py-2.5 text-[13px] font-medium text-white md:px-4 md:text-[15px]">
+                      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden className="shrink-0">
+                        <path fill="currentColor" d="M3.5 12.4V5.2a1.7 1.7 0 0 1 1.7-1.7h7.2l8.1 8.1a1.7 1.7 0 0 1 0 2.4l-5.7 5.7a1.7 1.7 0 0 1-2.4 0z" />
+                        <circle cx="8.2" cy="8.2" r="1.5" fill="#f012b4" />
+                      </svg>
                       <span className="truncate">{p.strip}</span>
                     </span>
                   </div>
-                  <div className="flex flex-1 items-start gap-2 px-2 pb-1.5 pt-3">
+                  <div className="flex items-start gap-2 p-3 md:p-4">
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-[17px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[20px]">{p.title}</h3>
-                      <p className="mt-1.5 text-[12px] text-fg-3 md:text-[13px]">{p.meta}</p>
-                      <p className="mt-2 text-[12.5px] font-medium text-[#ffb98a] md:text-[13.5px]">{p.hype}</p>
+                      <h3 className="text-[18px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[22px]">{p.title}</h3>
+                      <p className="mt-1.5 text-[12px] text-white/50 md:text-[13.5px]">{p.meta}</p>
+                      <p className="mt-2 text-[13px] text-[#f4d23c] md:text-[14.5px]">{p.hype}</p>
                     </div>
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-flame text-white shadow-[0_8px_20px_rgb(255_90_36/.3)] transition-transform duration-300 group-hover:scale-110">
-                      <Icon size={20} />
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[13px] bg-flame text-white shadow-[0_8px_20px_rgb(255_90_36/.3)] transition-colors group-hover:bg-flame-2 md:h-12 md:w-12 md:rounded-[15px]">
+                      <Icon size={22} />
                     </span>
                   </div>
                 </Link>
