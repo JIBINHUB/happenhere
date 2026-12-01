@@ -6,9 +6,9 @@
 ---------------------------------------------------------------- */
 @theme {
   /* Pure white, red and black (exhibition-ticket style) */
-  --color-ink: #ffffff;
+  --color-ink: #f4f4f4;
   --color-ink-2: #ffffff;
-  --color-ink-3: #f2f2f2;
+  --color-ink-3: #ececec;
   --color-card: #ffffff;
   --color-line: rgb(20 19 18 / 0.14);
   --color-line-strong: rgb(20 19 18 / 0.3);
@@ -25,7 +25,7 @@
   --color-blush: #f0d2cd;
   --color-ember: #5c0f0f;
   --color-paper: #ffffff;
-  --color-paper-2: #f5f5f5;
+  --color-paper-2: #f4f4f4;
 
   --color-track: #dcebd9;
   --color-track-fg: #17653a;
@@ -56,7 +56,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Pure white — no blends or gradients */
+/* Soft white page, no blends */
 .ambient { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--color-ink); }
 
 @layer components {
@@ -77,10 +77,16 @@ body {
   /* Solid controls over photos */
   .glass-btn { background: #141312; border: 1px solid #141312; color: #fff; }
   /* Solid white control with a hairline */
-  .soft-btn { background: #ffffff; border: 1px solid rgb(20 19 18 / 0.16); }
+  .soft-btn { background: #ffffff; border: 1px solid #ffffff; box-shadow: 0 6px 18px rgb(0 0 0 / 0.07); }
   .glass { background: #ffffff; border: 1px solid rgb(20 19 18 / 0.16); }
   .icon-chip { background: #b51f1f; color: #fff; }
-  .card { background: #ffffff; border: 1px solid rgb(20 19 18 / 0.14); }
+  .card { background: #ffffff; border: 1px solid #ffffff; box-shadow: 0 6px 18px rgb(0 0 0 / 0.05); }
+  /* Iconly-style raised bar: soft white with a bright lower-left edge */
+  .nav-raised {
+    background: #f6f6f6;
+    border: 1px solid #ffffff;
+    box-shadow: inset 2px -3px 0 #ffffff, 0 18px 40px rgb(0 0 0 / 0.16), 0 3px 10px rgb(0 0 0 / 0.06);
+  }
   .blob { display: none; }
 }
 

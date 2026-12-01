@@ -5,7 +5,7 @@
 type P = { className?: string; size?: number; bold?: boolean };
 
 const svg = (size = 22) => ({ width: size, height: size, viewBox: "0 0 24 24", "aria-hidden": true as const });
-const line = { fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+const line = { fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 const solid = { fill: "currentColor", fillRule: "evenodd" as const, clipRule: "evenodd" as const };
 
 /* ---------- Navigation icons (Light + Bold) ---------- */

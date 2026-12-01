@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
-import { motion } from "motion/react";
-import { IBell, IChart, ICompass, IHome, IMegaphone, IParty, ISearch, ITicket } from "./icons";
+import { IBell, IChart, IHome, IMegaphone, IParty, ISearch, ITicket } from "./icons";
 
-const TABS = [
+const NAV = [
   { href: "/", label: "Home", icon: IHome },
-  { href: "/discover", label: "Discover", icon: ICompass },
+  { href: "/discover", label: "Search", icon: ISearch },
+  { href: "/host", label: "Party", icon: IParty },
   { href: "/make-it-happen", label: "Happen", icon: IMegaphone },
   { href: "/organise", label: "Sell", icon: IChart },
   { href: "/tickets", label: "Tickets", icon: ITicket },
@@ -83,7 +83,7 @@ export function Nav() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Link href="/tickets" aria-label="Notifications, 3 new" className="soft-btn flex h-[52px] items-center gap-2 rounded-[6px] px-4">
+          <Link href="/tickets" aria-label="Notifications, 3 new" className="soft-btn flex h-[52px] items-center gap-2 rounded-full px-4">
             <IBell size={22} />
             <span className="num text-[17px] font-semibold">3</span>
           </Link>
@@ -97,53 +97,33 @@ export function Nav() {
 }
 
 /**
- * Floating bottom nav (phones AND desktop): black buttons, the current page is a red
- * button with its label, and an orange + for hosting a party.
+ * Floating bottom nav (phones AND desktop), Iconly style: a soft raised white bar,
+ * outline icon over label — black for the current page, grey for the rest.
  */
 export function BottomNav() {
   const path = usePathname();
   if (isImmersive(path)) return null;
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
-  const onParty = path.startsWith("/host");
-
-  const items = TABS.map((t) => ({ ...t, on: active(t.href) }));
-  // Orange + sits right after the active tab (or after Home), like the reference
-  const plusAt = Math.max(0, items.findIndex((t) => t.on)) + 1;
 
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-4 z-40 flex justify-center px-2 md:bottom-6">
-      <ul className="flex items-center gap-1.5 rounded-full bg-white/55 p-1.5  sm:gap-2">
-        {items.map((t, i) => {
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-3 z-40 flex justify-center px-2.5 md:bottom-6">
+      <ul className="nav-raised flex w-full max-w-[580px] items-stretch justify-between rounded-full px-2 py-2 sm:px-5">
+        {NAV.map((t) => {
+          const on = active(t.href);
           const Icon = t.icon;
           return (
-            <li key={t.href} className="contents">
-              <span className="relative">
-                <Link
-                  href={t.href}
-                  aria-current={t.on ? "page" : undefined}
-                  aria-label={t.label}
-                  className={clsx(
-                    "relative flex h-[46px] items-center justify-center rounded-full text-white transition-[width,padding,background-color] duration-300 sm:h-[54px]",
-                    t.on ? "w-[58px] gap-2 bg-flame min-[410px]:w-auto min-[410px]:px-4 sm:px-5" : "w-[46px] bg-[#141312] hover:bg-black sm:w-[54px]",
-                  )}
-                >
-                  {t.on && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-flame" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
-                  <Icon size={20} bold={t.on} className="relative" />
-                  {t.on && <span className="relative hidden text-[14px] font-medium min-[410px]:inline">{t.label}</span>}
-                </Link>
-              </span>
-              {i + 1 === plusAt && (
-                <span className="relative">
-                  <Link
-                    href="/host"
-                    aria-label="Host a party"
-                    aria-current={onParty ? "page" : undefined}
-                    className={clsx("group grid h-[46px] w-[46px] place-items-center rounded-full text-white transition-[transform,background-color] hover:scale-105 active:scale-95 sm:h-[54px] sm:w-[54px]", onParty ? "bg-flame" : "bg-[#141312] hover:bg-black")}
-                  >
-                    <IParty size={22} bold={onParty} className="transition-transform duration-300 group-hover:-rotate-12" />
-                  </Link>
-                </span>
-              )}
+            <li key={t.href} className="flex-1">
+              <Link
+                href={t.href}
+                aria-current={on ? "page" : undefined}
+                className={clsx(
+                  "flex flex-col items-center justify-center gap-1 rounded-full py-1.5 transition-colors duration-200 active:scale-95",
+                  on ? "text-[#0a0a0a]" : "text-[#a6a6a6] hover:text-[#555]",
+                )}
+              >
+                <Icon size={26} />
+                <span className={clsx("text-[10.5px] leading-none sm:text-[12px]", on ? "font-semibold" : "font-medium")}>{t.label}</span>
+              </Link>
             </li>
           );
         })}
