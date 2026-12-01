@@ -62,7 +62,7 @@ export function StoriesRow() {
           >
             <span className="relative">
               <Photo id={AVATARS[5]} alt="" w={140} h={140} className="h-14 w-14 rounded-full" />
-              <span className="absolute -bottom-1 left-1/2 grid h-6 w-6 -translate-x-1/2 place-items-center rounded-full bg-flame text-white ring-2 ring-ink">
+              <span className="absolute -bottom-1 left-1/2 grid h-6 w-6 -translate-x-1/2 place-items-center rounded-full bg-[linear-gradient(135deg,#7b2ff7_0%,#f012b4_60%,#ff9a5e_100%)] text-white ring-2 ring-ink">
                 <IPlus size={14} />
               </span>
             </span>
