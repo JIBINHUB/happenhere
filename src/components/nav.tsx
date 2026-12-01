@@ -96,11 +96,11 @@ export function Logo({ className }: { className?: string }) {
   return (
     <Link href="/" className={clsx("group inline-flex shrink-0 items-center gap-2", className)} aria-label="Brittix home">
       <LogoMark />
-      <span className="flex pt-[0.3em] text-[24px] font-bold leading-none tracking-[-0.04em]" aria-hidden>
+      <span className="flex pt-[0.4em] text-[24px] font-bold leading-none tracking-[-0.04em]" aria-hidden>
         {["B", "r", "i", "t", "t", "ı", "x"].map((ch, i) => (
           <span key={i} className="relative">
             {ch}
-            {ch === "ı" && <svg viewBox="0 0 12 12" className="bx-animate bx-spark absolute left-1/2 top-[-0.02em] h-[0.4em] w-[0.4em] -translate-x-1/2 overflow-visible"><path d="M6 0Q6 6 12 6Q6 6 6 12Q6 6 0 6Q6 6 6 0Z" fill="#ffb36b" /></svg>}
+            {ch === "ı" && <svg viewBox="0 0 12 12" className="bx-i-star absolute left-1/2 top-[-0.32em] h-[0.42em] w-[0.42em] -translate-x-1/2 overflow-visible"><path d="M6 0Q6 6 12 6Q6 6 6 12Q6 6 0 6Q6 6 6 0Z" fill="#ffb36b" /></svg>}
           </span>
         ))}
       </span>
