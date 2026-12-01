@@ -70,7 +70,7 @@ export default function Home() {
                       <p className="mt-1.5 text-[12px] text-white/50 md:text-[13.5px]">{p.meta}</p>
                       <p className="mt-2 text-[13px] text-[#f4d23c] md:text-[14.5px]">{p.hype}</p>
                     </div>
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[13px] bg-flame text-white shadow-[0_8px_20px_rgb(255_90_36/.3)] transition-colors group-hover:bg-flame-2 md:h-12 md:w-12 md:rounded-[15px]">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[13px] bg-[#2c2c30] text-white transition-colors group-hover:bg-[#3a3a40] md:h-12 md:w-12 md:rounded-[15px]">
                       <Icon size={22} />
                     </span>
                   </div>
