@@ -198,3 +198,19 @@ body {
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l, 0px), #000 calc(100% - var(--fade-r, 0px)), transparent);
   mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l, 0px), #000 calc(100% - var(--fade-r, 0px)), transparent);
 }
+
+/* Page transitions: open = new page rises over the old one; back = it drops away again.
+   The bottom bar stays put. data-nav is set while a transition runs. */
+.bx-dock { view-transition-name: bx-dock; }
+::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; transform-origin: 50% 40%; }
+::view-transition-old(root) { animation: bx-recede 0.44s cubic-bezier(0.32, 0.72, 0, 1) both; }
+::view-transition-new(root) { animation: bx-rise 0.52s cubic-bezier(0.32, 0.72, 0, 1) both; }
+html[data-nav="back"]::view-transition-old(root) { z-index: 2; animation: bx-drop 0.44s cubic-bezier(0.32, 0.72, 0, 1) both; }
+html[data-nav="back"]::view-transition-new(root) { animation: bx-return 0.48s cubic-bezier(0.32, 0.72, 0, 1) both; }
+::view-transition-group(bx-dock) { z-index: 10; animation: none; }
+::view-transition-old(bx-dock) { display: none; }
+::view-transition-new(bx-dock) { animation: none; }
+@keyframes bx-rise { from { opacity: 0; transform: translateY(9vh) scale(0.98); } }
+@keyframes bx-recede { to { opacity: 0; transform: scale(0.93); } }
+@keyframes bx-drop { to { opacity: 0; transform: translateY(11vh) scale(0.98); } }
+@keyframes bx-return { from { opacity: 0.2; transform: scale(0.93); } }

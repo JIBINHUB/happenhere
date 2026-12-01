@@ -1,5 +1,6 @@
 "use client";
 
+import { withTransition } from "@/components/page-transitions";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
@@ -16,7 +17,7 @@ export default function Onboarding() {
   const [i, setI] = useState(0);
   const router = useRouter();
   const s = SLIDES[i];
-  const next = () => (i < SLIDES.length - 1 ? setI(i + 1) : router.push("/discover"));
+  const next = () => (i < SLIDES.length - 1 ? setI(i + 1) : withTransition(() => router.push("/discover")));
 
   return (
     <div className="relative mx-auto flex min-h-dvh max-w-[520px] flex-col overflow-hidden bg-black">
@@ -35,7 +36,7 @@ export default function Onboarding() {
             </span>
           ))}
         </div>
-        <button onClick={() => router.push("/discover")} className="text-[15px] font-medium text-white">Skip</button>
+        <button onClick={() => withTransition(() => router.push("/discover"))} className="text-[15px] font-medium text-white">Skip</button>
       </div>
 
       <div className="relative z-10 mt-auto px-6 pb-10">

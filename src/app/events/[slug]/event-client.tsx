@@ -1,5 +1,6 @@
 "use client";
 
+import { withTransition } from "@/components/page-transitions";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
@@ -39,7 +40,7 @@ export function TicketCta({ event, fromPence, scarce }: { event: EventItem; from
   const count = Object.values(qty).reduce((a, b) => a + b, 0);
 
   const go = () => {
-    if (event.seating === "reserved") return router.push(`/events/${event.slug}/seats`);
+    if (event.seating === "reserved") return withTransition(() => router.push(`/events/${event.slug}/seats`));
     setOpen(true);
   };
 
@@ -50,7 +51,7 @@ export function TicketCta({ event, fromPence, scarce }: { event: EventItem; from
       seats: [],
       gaQty: event.tiers.filter((t) => qty[t.id]).map((t) => ({ tierId: t.id, qty: qty[t.id], pricePence: t.pricePence })),
     });
-    router.push("/checkout");
+    withTransition(() => router.push("/checkout"));
   };
 
   return (

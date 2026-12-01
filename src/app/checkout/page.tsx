@@ -1,5 +1,6 @@
 "use client";
 
+import { withTransition } from "@/components/page-transitions";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -62,7 +63,7 @@ export default function Checkout() {
       const ref = `HH-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 1e6)).padStart(6, "0")}`;
       addTicket({ ref, eventSlug: event.slug, performance: draft.performance, seats: draft.seats.map((s) => s.id), label: lines.map((l) => `${l.qty}× ${l.name}`).join(", "), totalPence: total, name: name.trim() });
       setDraft(null);
-      router.push(`/tickets/${ref}`);
+      withTransition(() => router.push(`/tickets/${ref}`));
     }, 1100);
   };
 

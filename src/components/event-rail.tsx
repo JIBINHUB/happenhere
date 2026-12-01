@@ -176,6 +176,7 @@ export function PopularRow() {
             <li key={x.slug} className="w-[240px] shrink-0 snap-center md:w-[300px]">
               <Link
                 href={`/events/${x.slug}`}
+                data-no-transition={i !== active}
                 onClick={(ev) => {
                   if (i !== active) {
                     ev.preventDefault();

@@ -5,6 +5,7 @@
  * UI only: availability here is demo data. In production the seat map snapshot and
  * holds come from the server, and every selection is confirmed by an atomic hold.
  */
+import { withTransition } from "@/components/page-transitions";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -69,7 +70,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
 
   const proceed = () => {
     setDraft({ eventSlug: event.slug, performance: perf, seats: picked });
-    router.push("/checkout");
+    withTransition(() => router.push("/checkout"));
   };
 
   return (
