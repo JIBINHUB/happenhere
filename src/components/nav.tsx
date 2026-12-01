@@ -36,7 +36,9 @@ const CROWD: [number, number][] = [[35, -0.5], [41.5, 2], [48, -1.5], [54.5, 1.5
  * Animation: the ticket slides in along its slant, the crowd bounces gently, the sparkle twinkles;
  * hovering the logo pushes the ticket forward.
  */
-export function LogoMark({ size = 36, className, animate = true, mono = false }: { size?: number; className?: string; animate?: boolean; mono?: boolean }) {
+export function LogoMark({ size = 36, className, animate = true, mono = false, outline = false }: { size?: number; className?: string; animate?: boolean; mono?: boolean; outline?: boolean }) {
+  // On a coloured backdrop the logo keeps its colours and gets a clean white edge (the gaps turn white too)
+  const gap = outline ? "#ffffff" : "var(--color-ink)";
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   return (
     <svg width={size * 1.04} height={size} viewBox="0 -2 108 104" aria-hidden className={clsx("overflow-visible", animate && "bx-animate", className)}>
@@ -61,14 +63,15 @@ export function LogoMark({ size = 36, className, animate = true, mono = false }:
           <path d={TICKET_PATH} fill="#000" stroke="#000" strokeWidth="8" strokeLinejoin="round" />
         </mask>
       </defs>
+      {outline && <path d={B_PATH} fill="#ffffff" stroke="#ffffff" strokeWidth="9" strokeLinejoin="round" />}
       <path d={B_PATH} fill={mono ? "#ffffff" : `url(#bx-b${id})`} mask={mono ? `url(#bx-m${id})` : undefined} />
       <g className="bx-ticket">
         {/* dark gap that cuts the ticket out of the B */}
-        {!mono && <path d={TICKET_PATH} fill="var(--color-ink)" stroke="var(--color-ink)" strokeWidth="8" strokeLinejoin="round" />}
+        {!mono && <path d={TICKET_PATH} fill={gap} stroke={gap} strokeWidth="8" strokeLinejoin="round" />}
         <path d={TICKET_PATH} fill={mono ? "#ffffff" : `url(#bx-t${id})`} stroke={mono ? "#ffffff" : `url(#bx-t${id})`} strokeWidth="3" strokeLinejoin="round" />
         {/* perforation */}
         {[52, 58.5, 65, 71.5].map((y) => (
-          <circle key={y} cx="17.6" cy={y} r="1.8" fill={mono ? "rgb(122 32 190 / .75)" : "var(--color-ink)"} />
+          <circle key={y} cx="17.6" cy={y} r="1.8" fill={mono ? "rgb(122 32 190 / .75)" : gap} />
         ))}
         {/* crowd */}
         <g clipPath={`url(#bx-tclip${id})`}>
@@ -87,7 +90,7 @@ export function LogoMark({ size = 36, className, animate = true, mono = false }:
           </g>
         </g>
       </g>
-      <path className="bx-spark" d={spark(100, 17, 7.5)} fill={mono ? "#ffffff" : "#ffb36b"} />
+      <path className="bx-spark" d={spark(100, 17, 7.5)} fill={mono || outline ? "#ffffff" : "#ffb36b"} />
     </svg>
   );
 }
