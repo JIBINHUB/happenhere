@@ -148,7 +148,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
 function Row({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <div className="card flex items-center gap-3.5 rounded-[22px] p-3.5">
-      <span className="icon-chip grid h-11 w-11 shrink-0 place-items-center rounded-full text-flame">{icon}</span>
+      <span className="icon-chip grid h-11 w-11 shrink-0 place-items-center rounded-full">{icon}</span>
       <div className="min-w-0">
         <p className="text-[11.5px] text-fg-3">{label}</p>
         <p className="text-[14.5px]">{value}</p>
