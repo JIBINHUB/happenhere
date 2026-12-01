@@ -39,7 +39,7 @@ export function SocialFeed() {
     <>
       <section aria-labelledby="feed-title">
         <SectionLine id="feed-title">Events on sale</SectionLine>
-        <div className="no-scrollbar -mx-5 mt-5 overflow-x-auto px-5 md:mx-0 md:px-0">
+        <div className="edge-fade no-scrollbar -mx-5 mt-5 overflow-x-auto px-5 md:mx-0 md:px-0">
           <div className="mx-auto flex w-max gap-2" role="tablist" aria-label="Event categories">
             {CATS.map((x) => {
               const on = x.id === cat;

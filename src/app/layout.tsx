@@ -1,3 +1,4 @@
+import { EdgeFades } from "@/components/edge-fades";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Nav, BottomNav } from "@/components/nav";
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-dvh">
         <div className="ambient" aria-hidden />
+        <EdgeFades />
         <BookingProvider>
           <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-[22px] focus:bg-white focus:px-4 focus:py-2 focus:text-black">
             Skip to content

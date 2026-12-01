@@ -79,7 +79,7 @@ export function EventRail({ match }: { match: (e: EventItem) => boolean }) {
 
   return (
     <div className="relative">
-    <ul ref={scroller} onScroll={measure} aria-label="Events on sale" className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 md:mx-0 md:scroll-px-0 md:px-0">
+    <ul ref={scroller} onScroll={measure} aria-label="Events on sale" className="edge-fade no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 md:mx-0 md:scroll-px-0 md:px-0">
       {events.map((e) => {
         const price = fromPrice(e);
         const live = isLive(e);
@@ -164,7 +164,7 @@ export function PopularRow() {
           ref={sc}
           onScroll={onScroll}
           aria-label="Popular events"
-          className="no-scrollbar relative -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-[calc(50%-120px)] py-3 md:mx-0 md:gap-5 md:px-[calc(50%-150px)]"
+          className="edge-fade no-scrollbar relative -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-[calc(50%-120px)] py-3 md:mx-0 md:gap-5 md:px-[calc(50%-150px)]"
         >
           {events.map((x, i) => (
             <li key={x.slug} className="w-[240px] shrink-0 snap-center md:w-[300px]">

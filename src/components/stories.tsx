@@ -52,7 +52,7 @@ export function StoriesRow() {
   return (
     <section aria-label="Happening now" className="relative">
       <h2 className="mb-3 text-[16px] font-medium tracking-[-0.02em]">Happening <span className="font-normal text-fg-3">now</span></h2>
-      <ul className="no-scrollbar -mx-5 flex gap-2.5 overflow-x-auto px-5 pb-2 md:mx-0 md:px-0">
+      <ul className="edge-fade no-scrollbar -mx-5 flex gap-2.5 overflow-x-auto px-5 pb-2 md:mx-0 md:px-0">
         {/* Your story → host a party */}
         <li className="shrink-0">
           <Link
