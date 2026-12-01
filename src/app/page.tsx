@@ -2,6 +2,7 @@ import Link from "next/link";
 import { EVENTS, PHOTOS, REQUESTS, gbp } from "@/lib/data";
 import { AvatarStack, DemoBadge, Photo, Pill, SectionHead, SeeAll } from "@/components/ui";
 import { IChart, ICompass, IMegaphone, IParty } from "@/components/icons";
+import { Artists } from "@/components/artists";
 import { Greeting } from "@/components/greeting";
 import { LocationPill } from "@/components/location-pill";
 import { Offers } from "@/components/offers";
@@ -126,6 +127,9 @@ export default function Home() {
           <p className="mt-4 text-[12px] text-fg-3">Votes are free and never a purchase. Tickets go on sale once an organiser is confirmed.</p>
         </div>
       </section>
+
+      {/* ARTISTS */}
+      <Artists />
     </div>
   );
 }
