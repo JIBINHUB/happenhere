@@ -43,20 +43,15 @@ export function Invitation({ d }: { d: PartyDraft }) {
     : new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" }).format(when);
 
   return (
-    <div className="on-photo relative isolate mx-auto aspect-[9/16] w-full max-w-[400px] overflow-hidden rounded-[44px] shadow-[0_30px_70px_rgb(80_20_20/.22)] bg-[#1a0b09]">
-      {/* Blurred copy of the cover fills the whole card so its colours carry down */}
-      <Photo id={d.cover} alt="" w={400} className="absolute inset-0 -z-20 h-full w-full scale-125 blur-3xl saturate-150" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/0 via-black/45 to-black/75" />
-      <div className={`blob blob-${d.theme} -z-10 opacity-25 mix-blend-soft-light`} />
-
-      {/* Sharp cover that dissolves into the card — no hard edge */}
-      <div className="absolute inset-x-0 top-0 h-[62%] [mask-image:linear-gradient(to_bottom,#000_40%,rgb(0_0_0/.55)_65%,transparent_100%)]">
+    <div className="on-photo relative isolate mx-auto aspect-[9/16] w-full max-w-[400px] overflow-hidden rounded-[6px] bg-[#b51f1f]">
+      {/* Photo on top, solid ticket block below — no blending */}
+      <div className="absolute inset-x-0 top-0 h-[44%] border-b border-dashed border-white/70">
         <Photo id={d.cover} alt="" w={800} className="h-full w-full" />
       </div>
-      <p className="label absolute left-0 right-0 top-6 text-center text-white/85">You&apos;re invited</p>
+      <p className="label absolute left-4 top-4 rounded-[3px] bg-[#141312] px-2.5 py-1.5 !text-white">You&apos;re invited</p>
 
-      <div className="h-[40%]" aria-hidden />
-      <div className="relative px-7 text-center">
+      <div className="h-[44%]" aria-hidden />
+      <div className="relative px-7 pt-6 text-center">
         <p className="label text-white/70">{d.type}</p>
         <h3 className="mt-2 text-[34px] font-semibold leading-[1] tracking-[-0.04em]">{d.title || "Your party"}</h3>
         <p className="mt-3 text-[14px] leading-relaxed text-white/75">{d.message}</p>
@@ -65,7 +60,7 @@ export function Invitation({ d }: { d: PartyDraft }) {
 
         <div className="mt-5 grid grid-cols-4 gap-2" aria-label="Countdown">
           {["Days", "Hrs", "Min", "Sec"].map((l, i) => (
-            <div key={l} className="rounded-[16px] bg-black/35 py-2 backdrop-blur">
+            <div key={l} className="rounded-[6px] bg-black/35 py-2 ">
               <p className="num text-[20px] leading-none">{cd[i]}</p>
               <p className="label mt-1 text-[9px]">{l}</p>
             </div>

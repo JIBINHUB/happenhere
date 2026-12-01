@@ -23,11 +23,11 @@ export function Pill({ href, onClick, variant = "white", arrow, glow, size = "md
     "group inline-flex items-center justify-center gap-2 rounded-full font-medium transition-[transform,background-color,opacity,box-shadow] duration-300 ease-[var(--ease-out-soft)] active:scale-[0.97] select-none",
     size === "lg" ? "h-14 text-[16px]" : "h-12 text-[15px]",
     arrow ? (size === "lg" ? "pl-7 pr-1.5" : "pl-6 pr-1.5") : size === "lg" ? "px-8" : "px-6",
-    variant === "white" && "bg-[#16110e] text-white hover:bg-black",
-    variant === "flame" && "bg-flame text-white hover:bg-flame-2 shadow-[0_10px_28px_rgb(255_106_31/.30)]",
+    variant === "white" && "bg-[#141312] text-white hover:bg-black",
+    variant === "flame" && "bg-flame text-white hover:bg-flame-2",
     variant === "ghost" && "soft-btn text-fg hover:bg-tint-2",
     variant === "dark" && "bg-tint text-fg hover:bg-tint-2",
-    glow && "shadow-[0_0_30px_6px_rgb(255_106_31/.30)]",
+    glow && "",
     disabled && "pointer-events-none opacity-40",
     className,
   );
@@ -65,7 +65,7 @@ export function MonoPill({ children, tone = "light", className }: { children: Re
   return (
     <span
       className={clsx(
-        "num inline-flex h-8 items-center rounded-full px-3 text-[13px] font-medium",
+        "num inline-flex h-8 items-center rounded-[6px] px-3 text-[13px] font-medium",
         tone === "light" && "bg-black/[0.06] text-black",
         tone === "dark" && "bg-tint text-fg",
         tone === "flame" && "bg-flame text-white",
@@ -84,7 +84,7 @@ export function Chip({ children, active, onClick, className }: { children: React
     <Comp
       {...(onClick ? { type: "button" as const, onClick, "aria-pressed": active } : {})}
       className={clsx(
-        "inline-flex h-10 shrink-0 items-center rounded-full border px-5 text-[14px] transition-colors duration-200",
+        "inline-flex h-10 shrink-0 items-center rounded-[6px] border px-5 text-[14px] transition-colors duration-200",
         active ? "border-fg bg-fg font-semibold text-ink" : "border-hair bg-tint text-fg/80 hover:bg-tint-2",
         className,
       )}
@@ -141,5 +141,5 @@ export function LiveDot({ className }: { className?: string }) {
 }
 
 export function DemoBadge({ className }: { className?: string }) {
-  return <span className={clsx("label rounded-full border border-line px-2.5 py-1 text-[10px]", className)}>Demo data</span>;
+  return <span className={clsx("label rounded-[6px] border border-line px-2.5 py-1 text-[10px]", className)}>Demo data</span>;
 }

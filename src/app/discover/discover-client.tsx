@@ -37,12 +37,12 @@ export function DiscoverClient() {
       <h1 className="font-display text-[33px] leading-[1.06] md:text-[53px]">What&apos;s <span className="accent text-[1.1em]">happening.</span></h1>
 
       <div className="mt-8 flex flex-col gap-3 md:flex-row">
-        <label className="flex h-14 flex-1 items-center gap-3 rounded-full border border-line-strong bg-tint px-5 focus-within:border-hair">
+        <label className="flex h-14 flex-1 items-center gap-3 rounded-[6px] border border-line-strong bg-tint px-5 focus-within:border-hair">
           <ISearch size={18} className="text-fg-3" />
           <span className="sr-only">Search</span>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search events, venues, artists" className="flex-1 bg-transparent text-[15px] outline-none placeholder:text-fg-3" />
         </label>
-        <label className="flex h-14 items-center gap-2 rounded-full border border-line-strong bg-tint px-5">
+        <label className="flex h-14 items-center gap-2 rounded-[6px] border border-line-strong bg-tint px-5">
           <IPin size={18} className="text-fg-3" />
           <span className="sr-only">City</span>
           <select value={city} onChange={(e) => setCity(e.target.value)} className="bg-transparent pr-2 text-[15px] outline-none [&>option]:bg-ink">
@@ -68,7 +68,7 @@ export function DiscoverClient() {
         </p>
         <div className="flex items-center gap-4">
           <label className="flex cursor-pointer items-center gap-2 text-fg-2">
-            <input type="checkbox" checked={freeOnly} onChange={(e) => setFreeOnly(e.target.checked)} className="accent-[#ff6a1f]" /> Free only
+            <input type="checkbox" checked={freeOnly} onChange={(e) => setFreeOnly(e.target.checked)} className="accent-[#b51f1f]" /> Free only
           </label>
           <label className="flex items-center gap-2 text-fg-2">
             <span className="hidden sm:inline">Sort</span>
@@ -84,7 +84,7 @@ export function DiscoverClient() {
         <div className="py-24 text-center">
           <p className="font-display text-[21px]">Nothing on for that yet.</p>
           <p className="mt-3 text-fg-2">Try another city or category — or ask for it on Make It Happen.</p>
-          <a href="/make-it-happen" className="mt-6 inline-flex h-11 items-center rounded-full bg-flame px-6 font-medium">Request this event</a>
+          <a href="/make-it-happen" className="mt-6 inline-flex h-11 items-center rounded-[6px] bg-flame px-6 font-medium">Request this event</a>
         </div>
       ) : (
         <motion.div layout className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

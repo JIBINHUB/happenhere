@@ -5,34 +5,34 @@
    Warm near-black, ember/orange glow, white chips, orange actions.
 ---------------------------------------------------------------- */
 @theme {
-  /* Orange & white (light) */
-  --color-ink: #fffaf6;
+  /* Pure white, red and black (exhibition-ticket style) */
+  --color-ink: #ffffff;
   --color-ink-2: #ffffff;
-  --color-ink-3: #f6ede6;
+  --color-ink-3: #f2f2f2;
   --color-card: #ffffff;
-  --color-line: rgb(30 18 10 / 0.08);
-  --color-line-strong: rgb(30 18 10 / 0.14);
-  --color-hair: rgb(30 18 10 / 0.08);
-  --color-tint: rgb(30 18 10 / 0.04);
-  --color-tint-2: rgb(30 18 10 / 0.07);
-  --color-fg: #16110e;
-  --color-fg-2: rgb(22 17 14 / 0.64);
-  --color-fg-3: rgb(22 17 14 / 0.46);
+  --color-line: rgb(20 19 18 / 0.14);
+  --color-line-strong: rgb(20 19 18 / 0.3);
+  --color-hair: rgb(20 19 18 / 0.14);
+  --color-tint: rgb(20 19 18 / 0.05);
+  --color-tint-2: rgb(20 19 18 / 0.1);
+  --color-fg: #141312;
+  --color-fg-2: rgb(20 19 18 / 0.72);
+  --color-fg-3: rgb(20 19 18 / 0.52);
 
-  --color-flame: #ff6a1f;
-  --color-flame-2: #ff8a3d;
-  --color-flame-deep: #e2520f;
-  --color-blush: #ffd9c2;
-  --color-ember: #7a2e08;
+  --color-flame: #b51f1f;
+  --color-flame-2: #b51f1f;
+  --color-flame-deep: #8f1616;
+  --color-blush: #f0d2cd;
+  --color-ember: #5c0f0f;
   --color-paper: #ffffff;
-  --color-paper-2: #fff4ec;
+  --color-paper-2: #f5f5f5;
 
-  --color-track: rgb(22 163 74 / 0.12);
-  --color-track-fg: #15803d;
-  --color-tickets: #2563eb;
+  --color-track: #dcebd9;
+  --color-track-fg: #17653a;
+  --color-tickets: #1d4ed8;
 
-  --color-seat-free: rgb(22 17 14 / 0.35);
-  --color-seat-sold: rgb(22 17 14 / 0.08);
+  --color-seat-free: rgb(20 19 18 / 0.45);
+  --color-seat-sold: rgb(20 19 18 / 0.14);
 
   --font-sans: "Google Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Google Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -49,28 +49,15 @@ html { background: var(--color-ink); }
 h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.03em; }
 
 body {
-  background: transparent; /* lets the fixed .ambient red/white blend show through */
+  background: transparent; /* lets the flat .ambient layer show through */
   color: var(--color-fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Red & white blend — soft red clouds drifting over warm white */
-.ambient {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  /* Orange sky melting into white, with the same orange in every corner */
-  background:
-    linear-gradient(180deg, rgb(255 138 61 / 0.55) 0%, rgb(255 178 122 / 0.28) 22%, rgb(255 250 246 / 0) 46%),
-    radial-gradient(circle at 0% 0%, rgb(255 106 31 / 0.55), rgb(255 106 31 / 0) 38%),
-    radial-gradient(circle at 100% 0%, rgb(255 106 31 / 0.55), rgb(255 106 31 / 0) 38%),
-    radial-gradient(circle at 0% 100%, rgb(255 106 31 / 0.45), rgb(255 106 31 / 0) 36%),
-    radial-gradient(circle at 100% 100%, rgb(255 106 31 / 0.45), rgb(255 106 31 / 0) 36%),
-    #fffaf6;
-}
+/* Pure white — no blends or gradients */
+.ambient { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--color-ink); }
 
 @layer components {
   .font-display { font-family: var(--font-display); letter-spacing: -0.03em; font-weight: 700; }
@@ -87,39 +74,14 @@ body {
   .label { text-transform: uppercase; letter-spacing: 0.1em; font-size: 10.5px; font-weight: 600; color: var(--color-fg-3); }
   .eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 11px; font-weight: 700; color: var(--color-flame); }
 
-  /* Frosted circle on photos (white icons) */
-  .glass-btn {
-    background: rgb(255 255 255 / 0.22);
-    border: 1px solid rgb(255 255 255 / 0.38);
-    color: #fff;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-  }
-  /* Soft raised white control */
-  .soft-btn {
-    background: rgb(255 255 255 / 0.88);
-    border: 1px solid rgb(255 255 255 / 0.95);
-    box-shadow: 0 8px 22px rgb(120 50 10 / 0.08), inset 0 1px 0 #fff;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-  }
-  .glass {
-    background: rgb(255 255 255 / 0.72);
-    border: 1px solid rgb(255 255 255 / 0.9);
-    backdrop-filter: blur(22px) saturate(140%);
-    -webkit-backdrop-filter: blur(22px) saturate(140%);
-  }
-  .icon-chip { background: rgb(255 106 31 / 0.12); color: var(--color-flame-deep); }
-  .card {
-    background: #fff;
-    border: 1px solid rgb(255 255 255 / 0.9);
-    box-shadow: 0 14px 36px rgb(120 50 10 / 0.08);
-  }
-
-  .blob { position: absolute; inset: -20%; filter: blur(48px); pointer-events: none; }
-  .blob-flame, .blob-teal, .blob-blue, .blob-violet, .blob-copper { background: radial-gradient(45% 45% at 50% 55%, #c2410c 0%, #ff6a1f 35%, #ffc89e 65%, transparent 82%); }
-  .blob-amber { background: radial-gradient(45% 45% at 50% 55%, #c2410c 0%, #fb923c 40%, #fed7aa 70%, transparent 85%); }
-  .blob-rose { background: radial-gradient(45% 45% at 50% 55%, #9f1239 0%, #f43f5e 40%, #fecdd3 70%, transparent 85%); }
+  /* Solid controls over photos */
+  .glass-btn { background: #141312; border: 1px solid #141312; color: #fff; }
+  /* Solid white control with a hairline */
+  .soft-btn { background: #ffffff; border: 1px solid rgb(20 19 18 / 0.16); }
+  .glass { background: #ffffff; border: 1px solid rgb(20 19 18 / 0.16); }
+  .icon-chip { background: #b51f1f; color: #fff; }
+  .card { background: #ffffff; border: 1px solid rgb(20 19 18 / 0.14); }
+  .blob { display: none; }
 }
 
 /* Numbers: Google Sans semibold, even-width digits — sits outside the layer so it wins over light utility weights */
@@ -133,7 +95,7 @@ body {
 
 /* Ticket perforation notches */
 .ticket-shell {
-  --notch: 14px;
+  --notch: 12px;
   --notch-y: 60%;
   -webkit-mask:
     radial-gradient(circle var(--notch) at 0 var(--notch-y), transparent 98%, #000) left / 51% 100% no-repeat,
@@ -146,7 +108,7 @@ body {
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
-:focus-visible { outline: 2px solid #16110e; outline-offset: 3px; border-radius: 10px; }
+:focus-visible { outline: 2px solid #141312; outline-offset: 3px; border-radius: 10px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

@@ -39,7 +39,8 @@ export function UpcomingHero({ match, filterKey = "all" }: { match?: (e: EventIt
         eyebrow: `${e.category} · ${e.city}`,
         title: `${e.title}${e.subtitle ? ` ${e.subtitle}` : ""}`,
         meta: `${fmtDate(e.startsAt, { weekday: "short", day: "numeric", month: "short" })} · ${fmtTime(e.startsAt)}`,
-        badge: from === 0 ? "Free" : `from ${gbp(from)}`,
+        badge: from === 0 ? "Free" : gbp(from),
+        date: `${fmtDate(e.startsAt, { day: "2-digit", month: "2-digit" }).replace("/", ".")}.`,
       };
     });
     return { items: list, localCount: local.length, start };
@@ -94,10 +95,10 @@ function FocusPanel({ item }: { item: ArcItem }) {
         initial={{ rotate: -14, y: 10, opacity: 0 }}
         animate={{ rotate: -5, y: 0, opacity: 1 }}
         transition={{ type: "spring", stiffness: 260, damping: 18 }}
-        className="relative w-[84px] shrink-0 overflow-hidden rounded-[22px] bg-white shadow-[0_14px_34px_rgb(120_50_10/.18)] ring-1 ring-white"
+        className="relative w-[84px] shrink-0 overflow-hidden rounded-[6px] bg-white border border-[#141312]/20"
         aria-hidden
       >
-        <div className="bg-gradient-to-br from-[#ffa15c] to-[#ff6a1f] py-1.5 text-center text-[11px] font-bold uppercase tracking-[0.18em] text-white">
+        <div className="bg-flame py-1.5 text-center text-[11px] font-bold uppercase tracking-[0.18em] text-white">
           {fmtDate(e.startsAt, { month: "short" })}
         </div>
         <div className="flex flex-col items-center py-2">
@@ -109,7 +110,7 @@ function FocusPanel({ item }: { item: ArcItem }) {
       </motion.div>
 
       <div className="min-w-0">
-        <span className="inline-block rounded-md bg-[#16110e] px-2.5 py-[3px] text-[11px] font-semibold uppercase tracking-[0.14em] text-white">{e.category}</span>
+        <span className="inline-block rounded-md bg-[#141312] px-2.5 py-[3px] text-[11px] font-semibold uppercase tracking-[0.14em] text-white">{e.category}</span>
         <h2 className="mt-2 text-[24px] font-semibold leading-[1.1] tracking-[-0.035em] md:text-[30px]">
           {words.map((w, k) => (
             <motion.span
@@ -124,16 +125,16 @@ function FocusPanel({ item }: { item: ArcItem }) {
           ))}
         </h2>
         <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 sm:justify-start">
-          <span className="soft-btn flex items-center gap-1 rounded-full px-3 py-1.5 text-[12.5px]">
+          <span className="soft-btn flex items-center gap-1 rounded-[6px] px-3 py-1.5 text-[12.5px]">
             <IPin size={14} className="text-flame" /> {e.venue}, {e.city}
           </span>
-          <span className="num soft-btn rounded-full px-3 py-1.5 text-[12.5px]">{fmtTime(e.startsAt)}</span>
+          <span className="num soft-btn rounded-[6px] px-3 py-1.5 text-[12.5px]">{fmtTime(e.startsAt)}</span>
           {days !== null && days >= 0 && (
-            <span className="num rounded-full bg-[#16110e] px-3 py-1.5 text-[12.5px] text-white">
+            <span className="num rounded-[6px] bg-[#141312] px-3 py-1.5 text-[12.5px] text-white">
               {days === 0 ? "Today" : days === 1 ? "Tomorrow" : `in ${days} days`}
             </span>
           )}
-          <Link href={item.href} className="group flex h-[34px] items-center gap-1.5 rounded-full bg-flame pl-3.5 pr-1 text-[12.5px] font-semibold text-white shadow-[0_8px_20px_rgb(255_106_31/.35)]">
+          <Link href={item.href} className="group flex h-[34px] items-center gap-1.5 rounded-[6px] bg-flame pl-3.5 pr-1 text-[12.5px] font-semibold text-white">
             <span className="num">{from === 0 ? "Free" : `from ${gbp(from)}`}</span>
             <span className="grid h-[26px] w-[26px] place-items-center rounded-full bg-white text-black transition-transform group-hover:translate-x-0.5">
               <IArrowRight size={13} />

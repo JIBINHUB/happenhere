@@ -23,21 +23,13 @@ const TITLES: [string, string][] = [
 ];
 
 /**
- * Brand mark: an orange gradient squircle with a white lowercase "h" whose stem pops a
+ * Brand mark: a flat red tile with a white lowercase "h" whose stem pops a
  * little confetti burst — part monogram, part party popper.
  */
 export function LogoMark({ size = 32, className }: { size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden className={className}>
-      <defs>
-        <linearGradient id="hh-mark" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#ffa15c" />
-          <stop offset=".55" stopColor="#ff6a1f" />
-          <stop offset="1" stopColor="#e2520f" />
-        </linearGradient>
-      </defs>
-      <rect width="32" height="32" rx="10" fill="url(#hh-mark)" />
-      <rect x=".5" y=".5" width="31" height="31" rx="9.5" fill="none" stroke="#fff" strokeOpacity=".22" />
+      <rect width="32" height="32" rx="5" fill="#b51f1f" />
       <path d="M10.5 11v12.5M10.5 18a4.75 4.75 0 0 1 9.5 0v5.5" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       <g stroke="#fff" strokeWidth="2" strokeLinecap="round">
         <path d="M10.5 7.2V5.6" />
@@ -91,7 +83,7 @@ export function Nav() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Link href="/tickets" aria-label="Notifications, 3 new" className="soft-btn flex h-[52px] items-center gap-2 rounded-full px-4">
+          <Link href="/tickets" aria-label="Notifications, 3 new" className="soft-btn flex h-[52px] items-center gap-2 rounded-[6px] px-4">
             <IBell size={22} />
             <span className="num text-[17px] font-semibold">3</span>
           </Link>
@@ -105,8 +97,8 @@ export function Nav() {
 }
 
 /**
- * Floating bottom nav (phones AND desktop): black circles, the current page grows into a
- * black pill with its label, and an orange + for hosting a party.
+ * Floating bottom nav (phones AND desktop): black buttons, the current page is a red
+ * button with its label, and an orange + for hosting a party.
  */
 export function BottomNav() {
   const path = usePathname();
@@ -120,7 +112,7 @@ export function BottomNav() {
 
   return (
     <nav aria-label="Main" className="fixed inset-x-0 bottom-4 z-40 flex justify-center px-2 md:bottom-6">
-      <ul className="flex items-center gap-1.5 rounded-full bg-white/55 p-1.5 shadow-[0_18px_50px_rgb(120_50_10/.18)] backdrop-blur-xl sm:gap-2">
+      <ul className="flex items-center gap-1.5 rounded-full bg-white/55 p-1.5  sm:gap-2">
         {items.map((t, i) => {
           const Icon = t.icon;
           return (
@@ -132,7 +124,7 @@ export function BottomNav() {
                   aria-label={t.label}
                   className={clsx(
                     "relative flex h-[46px] items-center justify-center rounded-full text-white transition-[width,padding,background-color] duration-300 sm:h-[54px]",
-                    t.on ? "w-[58px] gap-2 bg-flame shadow-[0_10px_24px_rgb(255_106_31/.45)] min-[410px]:w-auto min-[410px]:px-4 sm:px-5" : "w-[46px] bg-[#16110e] hover:bg-black sm:w-[54px]",
+                    t.on ? "w-[58px] gap-2 bg-flame min-[410px]:w-auto min-[410px]:px-4 sm:px-5" : "w-[46px] bg-[#141312] hover:bg-black sm:w-[54px]",
                   )}
                 >
                   {t.on && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-flame" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
@@ -146,7 +138,7 @@ export function BottomNav() {
                     href="/host"
                     aria-label="Host a party"
                     aria-current={onParty ? "page" : undefined}
-                    className={clsx("group grid h-[46px] w-[46px] place-items-center rounded-full text-white transition-[transform,background-color] hover:scale-105 active:scale-95 sm:h-[54px] sm:w-[54px]", onParty ? "bg-flame shadow-[0_10px_24px_rgb(255_106_31/.45)]" : "bg-[#16110e] hover:bg-black")}
+                    className={clsx("group grid h-[46px] w-[46px] place-items-center rounded-full text-white transition-[transform,background-color] hover:scale-105 active:scale-95 sm:h-[54px] sm:w-[54px]", onParty ? "bg-flame" : "bg-[#141312] hover:bg-black")}
                   >
                     <IParty size={22} bold={onParty} className="transition-transform duration-300 group-hover:-rotate-12" />
                   </Link>

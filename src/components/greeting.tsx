@@ -20,8 +20,8 @@ export function Greeting() {
     : "";
 
   return (
-    <p className="soft-btn inline-flex h-9 items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-[13px]">
-      <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-[#ffa15c] to-[#ff6a1f] text-white shadow-[0_4px_10px_rgb(255_106_31/.35)]">
+    <p className="soft-btn inline-flex h-9 items-center gap-2 rounded-[6px] py-1 pl-1 pr-3.5 text-[13px]">
+      <span className="grid h-7 w-7 place-items-center rounded-full bg-flame text-white">
         {day ? <ISun size={15} /> : <IMoon size={15} />}
       </span>
       <span className="font-medium text-fg">{part}</span>

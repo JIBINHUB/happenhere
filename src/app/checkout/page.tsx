@@ -72,7 +72,7 @@ export default function Checkout() {
       <h1 className="font-display mt-4 text-[30px] leading-[1.05]">Checkout</h1>
 
       {/* Hold timer – Aura "Day 14/30" card */}
-      <div className="relative mt-6 overflow-hidden rounded-[36px] card p-6">
+      <div className="relative mt-6 overflow-hidden rounded-[6px] card p-6">
         <div className="flex items-center justify-between">
           <div>
             <p className="label">Seats held for you</p>
@@ -89,9 +89,9 @@ export default function Checkout() {
       </div>
 
       {/* Order */}
-      <div className="mt-3 overflow-hidden rounded-[36px] bg-white text-black">
+      <div className="mt-3 overflow-hidden rounded-[6px] bg-white text-black">
         <div className="flex items-center gap-4 border-b border-black/8 p-5">
-          <Photo id={event.cover} alt="" w={200} h={200} className="h-16 w-16 rounded-[18px]" />
+          <Photo id={event.cover} alt="" w={200} h={200} className="h-16 w-16 rounded-[6px]" />
           <div className="min-w-0">
             <p className="truncate text-[18px] font-semibold tracking-[-0.02em]">{event.title} {event.subtitle}</p>
             <p className="num text-[12.5px] text-black/55">{fmtDate(draft.performance, { weekday: "short", day: "numeric", month: "short" })} · {fmtTime(draft.performance)} · {event.venue}</p>
@@ -120,14 +120,14 @@ export default function Checkout() {
       <form className="mt-6 space-y-4" onSubmit={(e) => { e.preventDefault(); pay(); }}>
         <label className="block">
           <span className="label">Name on the tickets</span>
-          <input required value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Full name" className="mt-2 h-14 w-full rounded-[20px] border border-hair bg-tint px-5 text-[15px] outline-none placeholder:text-fg-3 focus:border-hair" />
+          <input required value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Full name" className="mt-2 h-14 w-full rounded-[6px] border border-hair bg-tint px-5 text-[15px] outline-none placeholder:text-fg-3 focus:border-hair" />
         </label>
         <label className="block">
           <span className="label">Email for your tickets</span>
-          <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.co.uk" className="mt-2 h-14 w-full rounded-[20px] border border-hair bg-tint px-5 text-[15px] outline-none placeholder:text-fg-3 focus:border-hair" />
+          <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.co.uk" className="mt-2 h-14 w-full rounded-[6px] border border-hair bg-tint px-5 text-[15px] outline-none placeholder:text-fg-3 focus:border-hair" />
         </label>
         <label className="flex items-start gap-3 text-[13.5px] text-fg-2">
-          <input type="checkbox" required checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 accent-[#ff6a1f]" />
+          <input type="checkbox" required checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 accent-[#b51f1f]" />
           <span>I agree to the organiser&apos;s terms: {event.terms}</span>
         </label>
         <Pill type="submit" variant="white" size="lg" className="w-full" disabled={expired || paying || !agree || !email || !name}>

@@ -23,7 +23,7 @@ export default function Onboarding() {
       <AnimatePresence mode="popLayout">
         <motion.div key={s.photo} className="absolute inset-x-0 top-0 h-[64%]" initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}>
           <Photo id={s.photo} alt="" w={1000} priority className="h-full w-full" />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black" />
+          <div className="absolute inset-0 bg-black/35" />
         </motion.div>
       </AnimatePresence>
 

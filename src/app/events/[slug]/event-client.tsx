@@ -56,7 +56,7 @@ export function TicketCta({ event, fromPence, scarce }: { event: EventItem; from
   return (
     <>
       <div className="fixed inset-x-0 bottom-0 z-40 lg:left-auto lg:right-8 lg:bottom-6 lg:w-[calc(50%-52px)] lg:max-w-[580px]">
-        <div className="flex items-center justify-between gap-4 border-t border-line bg-white/90 px-5 pb-[max(14px,env(safe-area-inset-bottom))] pt-3.5 backdrop-blur-2xl lg:rounded-[30px] lg:border lg:p-3 lg:pl-6">
+        <div className="flex items-center justify-between gap-4 border-t border-line bg-white/90 px-5 pb-[max(14px,env(safe-area-inset-bottom))] pt-3.5  lg:rounded-[6px] lg:border lg:p-3 lg:pl-6">
           <div>
             <p className="text-[11.5px] text-fg-3">from</p>
             <p className="num text-[26px] font-semibold leading-none tracking-[-0.03em]">
@@ -70,13 +70,13 @@ export function TicketCta({ event, fromPence, scarce }: { event: EventItem; from
 
       <AnimatePresence>
         {open && (
-          <motion.div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm md:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)}>
+          <motion.div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60  md:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)}>
             <motion.div
               role="dialog"
               aria-modal="true"
               aria-label="Choose tickets"
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[520px] rounded-t-[36px] border border-hair bg-ink-2 p-6 md:rounded-[36px]"
+              className="w-full max-w-[520px] rounded-t-[6px] border border-hair bg-ink-2 p-6 md:rounded-[6px]"
               initial={{ y: 60, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 60, opacity: 0 }}
@@ -91,7 +91,7 @@ export function TicketCta({ event, fromPence, scarce }: { event: EventItem; from
                   const n = qty[t.id] ?? 0;
                   const soldOut = t.remaining === 0;
                   return (
-                    <li key={t.id} className="flex items-center justify-between rounded-[22px] bg-tint p-4">
+                    <li key={t.id} className="flex items-center justify-between rounded-[6px] bg-tint p-4">
                       <div>
                         <p className="text-[15px]">{t.name}</p>
                         <p className="num mt-1 text-[13px] text-fg-2">{soldOut ? "Sold out" : gbp(t.pricePence)}</p>

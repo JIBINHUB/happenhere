@@ -46,17 +46,17 @@ export default function Home() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PILLARS.map((p, i) => (
             <Reveal key={p.href} delay={i * 0.05}>
-              <Link href={p.href} className="group block rounded-[32px] bg-gradient-to-b from-white to-[#fff1e6] p-2.5 shadow-[0_16px_40px_rgb(120_50_10/.08)] ring-1 ring-white">
-                <div className="relative overflow-hidden rounded-[24px]">
+              <Link href={p.href} className="group block rounded-[6px] bg-card p-2.5 ring-1 ring-white">
+                <div className="relative overflow-hidden rounded-[6px]">
                   <Photo id={p.photo} alt="" w={700} h={460} className="aspect-[4/2.9] w-full transition-transform duration-[900ms] group-hover:scale-105" />
-                  <span className="glass-btn absolute left-1/2 top-3 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1 text-[11.5px] font-semibold">{p.tag}</span>
+                  <span className="glass-btn absolute left-1/2 top-3 -translate-x-1/2 whitespace-nowrap rounded-[6px] px-3 py-1 text-[11.5px] font-semibold">{p.tag}</span>
                 </div>
                 <div className="px-2.5 pb-1.5 pt-4">
                   <h3 className="text-[20px] font-bold leading-[1.1] tracking-[-0.02em]">
                     {p.title[0]} <span className="accent">{p.title[1]}</span>
                   </h3>
                   <p className="mt-1.5 text-[13.5px] leading-snug text-fg-2">{p.body}</p>
-                  <span className="mt-4 flex h-12 items-center justify-between rounded-full bg-tint pl-5 pr-1.5 text-[14px] font-semibold">
+                  <span className="mt-4 flex h-12 items-center justify-between rounded-[6px] bg-tint pl-5 pr-1.5 text-[14px] font-semibold">
                     {p.cta}
                     <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-black shadow transition-transform duration-300 group-hover:translate-x-0.5">
                       <IArrowRight size={17} />
@@ -71,7 +71,7 @@ export default function Home() {
 
       {/* MAKE IT HAPPEN */}
       <section className="mt-14 grid grid-cols-1 gap-4 lg:grid-cols-[1.1fr_minmax(0,1fr)]">
-        <div className="on-photo relative isolate overflow-hidden rounded-[34px] bg-gradient-to-br from-[#ff6a1f] via-[#a3201a] to-[#2a0b0a] p-6 text-white md:p-9">
+        <div className="on-photo relative isolate overflow-hidden rounded-[6px] bg-flame p-6 text-white md:p-9">
           <p className="text-[12px] font-semibold uppercase tracking-[0.12em] opacity-85">Trending request · {req.city}</p>
           <h2 className="mt-3 text-[28px] font-bold leading-[1.08] tracking-[-0.03em] md:text-[38px]">
             The concert didn&apos;t exist. <span className="accent">So they asked.</span>
@@ -79,11 +79,11 @@ export default function Home() {
           <p className="mt-4 max-w-md text-[14.5px] opacity-90">{req.summary}</p>
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <Pill href={`/make-it-happen/${req.id}`} variant="white" arrow>See the request</Pill>
-            <span className="rounded-full bg-white/85 px-3 py-1.5 text-[#141111] [--color-fg:#141111] [--color-fg-2:rgb(20_17_17/.66)]"><AvatarStack count={req.interested} label="interested" size={24} /></span>
+            <span className="rounded-[6px] bg-white/85 px-3 py-1.5 text-[#141111] [--color-fg:#141111] [--color-fg-2:rgb(20_17_17/.66)]"><AvatarStack count={req.interested} label="interested" size={24} /></span>
           </div>
         </div>
 
-        <div className="card rounded-[34px] p-6 md:p-8">
+        <div className="card rounded-[6px] p-6 md:p-8">
           <div className="flex items-center justify-between">
             <p className="text-[16px] font-bold tracking-[-0.02em]">Best proposals</p>
             <DemoBadge />
@@ -93,7 +93,7 @@ export default function Home() {
               const total = req.proposals.reduce((s, x) => s + x.votes, 0);
               const pct = Math.round((p.votes / total) * 100);
               return (
-                <li key={p.id} className="rounded-[22px] bg-ink p-4">
+                <li key={p.id} className="rounded-[6px] bg-ink p-4">
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-[15px] font-bold">{p.organiser}</p>

@@ -33,10 +33,10 @@ export default function MakeItHappen() {
 
       <section className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3" aria-label="Trending requests">
         {REQUESTS.map((r) => (
-          <Link key={r.id} href={`/make-it-happen/${r.id}`} className="group overflow-hidden rounded-[36px] bg-white text-black transition-transform duration-500 hover:-translate-y-1">
+          <Link key={r.id} href={`/make-it-happen/${r.id}`} className="group overflow-hidden rounded-[6px] bg-white text-black transition-transform duration-500 hover:-translate-y-1">
             <div className="relative h-44 overflow-hidden">
               <Photo id={r.cover} alt="" w={800} className="h-full w-full transition-transform duration-[1200ms] group-hover:scale-105" />
-              <span className="label absolute left-4 top-4 rounded-full bg-black/55 px-3 py-1.5 text-white backdrop-blur">{r.city}</span>
+              <span className="label absolute left-4 top-4 rounded-[6px] bg-black/55 px-3 py-1.5 text-white ">{r.city}</span>
             </div>
             <div className="p-5">
               <div className="flex items-start justify-between gap-3">

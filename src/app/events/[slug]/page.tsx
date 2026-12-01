@@ -42,9 +42,9 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
 
       {/* HERO PHOTO */}
       <div className="relative lg:sticky lg:top-8 lg:self-start">
-        <div className="on-photo relative isolate h-[68svh] min-h-[460px] overflow-hidden lg:h-[calc(100svh-64px)] lg:rounded-[36px]">
+        <div className="on-photo relative isolate h-[68svh] min-h-[460px] overflow-hidden lg:h-[calc(100svh-64px)] lg:rounded-[6px]">
           <Photo id={e.cover} alt={`${e.title} atmosphere`} w={1600} priority className="absolute inset-0 -z-10 h-full w-full" />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/45 via-transparent to-ink lg:to-black/80" />
+          <div className="absolute inset-0 -z-10 bg-black/40" />
 
           <div className="flex items-center justify-between p-5">
             <Link href="/discover" aria-label="Back" className="glass-btn grid h-12 w-12 place-items-center rounded-full">
@@ -53,13 +53,13 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             <EventActions title={e.title} />
           </div>
 
-          <span className="glass-btn absolute left-5 top-24 flex items-center gap-2 rounded-full px-3 py-1.5 text-[12.5px]">
+          <span className="glass-btn absolute left-5 top-24 flex items-center gap-2 rounded-[6px] px-3 py-1.5 text-[12.5px]">
             <span className="h-1.5 w-1.5 rounded-full bg-track-fg" /> {e.ageRule}
           </span>
           {e.doors && (
             <div className="absolute right-6 top-[42%] flex items-center gap-2">
               <span className="h-px w-10 bg-tint-2" />
-              <span className="glass-btn rounded-[14px] px-3 py-2 text-right">
+              <span className="glass-btn rounded-[6px] px-3 py-2 text-right">
                 <span className="block text-[9.5px] font-semibold uppercase tracking-[0.12em] text-fg/60">Doors open</span>
                 <span className="num text-[13px] font-medium">{e.doors}</span>
               </span>
@@ -83,7 +83,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
 
       {/* DETAILS */}
       <div className="px-5 pt-5 lg:px-0 lg:pt-0">
-        <dl className="card grid grid-cols-3 rounded-[24px] p-4">
+        <dl className="card grid grid-cols-3 rounded-[6px] p-4">
           {[
             ["Date", fmtDate(e.startsAt, { weekday: "short", day: "numeric", month: "short" })],
             ["Starts", fmtTime(e.startsAt)],
@@ -103,7 +103,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           </div>
           <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:px-0">
             {lineup.map((l) => (
-              <span key={l.name} className="card flex h-12 shrink-0 items-center gap-2.5 rounded-full py-1 pl-1 pr-4 text-[14px]">
+              <span key={l.name} className="card flex h-12 shrink-0 items-center gap-2.5 rounded-[6px] py-1 pl-1 pr-4 text-[14px]">
                 <Photo id={l.photo} alt="" w={90} h={90} className="h-10 w-10 rounded-full" /> {l.name}
               </span>
             ))}
@@ -121,7 +121,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           <h2 id="gallery" className="text-[18px] font-semibold tracking-[-0.02em]">Gallery</h2>
           <div className="no-scrollbar -mx-5 mt-3 flex snap-x gap-3 overflow-x-auto px-5 lg:mx-0 lg:px-0">
             {e.gallery.map((g) => (
-              <Photo key={g} id={g} alt={`${e.title} gallery photo`} w={600} h={460} className="aspect-[4/3] w-[64%] shrink-0 snap-start rounded-[22px] sm:w-[44%]" />
+              <Photo key={g} id={g} alt={`${e.title} gallery photo`} w={600} h={460} className="aspect-[4/3] w-[64%] shrink-0 snap-start rounded-[6px] sm:w-[44%]" />
             ))}
           </div>
         </section>
@@ -132,7 +132,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           <Row icon={<IShield size={19} />} label="Refunds" value={e.terms} />
         </section>
 
-        <section className="card mt-7 rounded-[26px] p-5">
+        <section className="card mt-7 rounded-[6px] p-5">
           <div className="flex items-center justify-between">
             <h2 className="text-[18px] font-semibold tracking-[-0.02em]">Tickets</h2>
             <span className="text-[12px] text-fg-3">{e.seating === "reserved" ? "Choose your seats" : "General admission"}</span>
@@ -162,7 +162,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
 
 function Row({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
-    <div className="card flex items-center gap-3.5 rounded-[20px] p-3.5">
+    <div className="card flex items-center gap-3.5 rounded-[6px] p-3.5">
       <span className="icon-chip grid h-11 w-11 shrink-0 place-items-center rounded-full text-flame">{icon}</span>
       <div className="min-w-0">
         <p className="text-[11.5px] text-fg-3">{label}</p>

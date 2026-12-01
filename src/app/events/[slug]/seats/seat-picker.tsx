@@ -75,7 +75,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
   return (
     <div className="relative mx-auto flex min-h-dvh max-w-[1100px] flex-col">
       {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-hair bg-ink/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-hair bg-ink/85 ">
         <div className="flex items-center gap-3 px-4 py-3">
           <Link href={`/events/${event.slug}`} aria-label="Back to event" className="grid h-10 w-10 place-items-center rounded-full hover:bg-tint-2">
             <IArrowLeft />
@@ -84,7 +84,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
             <h1 className="truncate text-[16px] font-semibold tracking-[-0.02em]">{event.title} {event.subtitle}</h1>
             <p className="truncate text-[12.5px] text-fg-3">{event.venue}, {event.city}</p>
           </div>
-          <button onClick={() => setAskQty(true)} className="num flex h-9 items-center gap-1.5 rounded-full border border-hair px-3.5 text-[13px]">
+          <button onClick={() => setAskQty(true)} className="num flex h-9 items-center gap-1.5 rounded-[6px] border border-hair px-3.5 text-[13px]">
             {qty} {qty === 1 ? "ticket" : "tickets"}
             <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden><path d="M1 3l4 4 4-4" stroke="currentColor" fill="none" strokeWidth="1.5" /></svg>
           </button>
@@ -100,7 +100,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
                 key={d}
                 onClick={() => { setPerf(firstPerf); setPicked([]); }}
                 aria-pressed={active}
-                className={clsx("flex w-[60px] shrink-0 flex-col items-center rounded-[16px] border py-2 transition-colors", active ? "border-fg bg-fg text-ink" : "border-hair text-fg-2 hover:border-hair")}
+                className={clsx("flex w-[60px] shrink-0 flex-col items-center rounded-[6px] border py-2 transition-colors", active ? "border-fg bg-fg text-ink" : "border-hair text-fg-2 hover:border-hair")}
               >
                 <span className="label text-[10px]" style={{ color: "inherit", opacity: 0.7 }}>{fmtDate(firstPerf, { weekday: "short" })}</span>
                 <span className="num text-[18px] leading-tight">{fmtDate(firstPerf, { day: "numeric" })}</span>
@@ -114,7 +114,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
               key={p}
               onClick={() => { setPerf(p); setPicked([]); }}
               aria-pressed={p === perf}
-              className={clsx("num shrink-0 self-center rounded-[14px] border px-4 py-2.5 text-[13px] transition-colors", p === perf ? "border-flame bg-flame/15 text-white" : "border-hair text-fg-2 hover:border-hair")}
+              className={clsx("num shrink-0 self-center rounded-[6px] border px-4 py-2.5 text-[13px] transition-colors", p === perf ? "border-flame bg-flame/15 text-white" : "border-hair text-fg-2 hover:border-hair")}
             >
               {fmtTime(p)}
             </button>
@@ -124,7 +124,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
 
       {/* Seat map */}
       <div className="relative flex-1">
-        <div className="absolute right-4 top-4 z-20 flex flex-col overflow-hidden rounded-full border border-hair bg-ink-2/90 backdrop-blur">
+        <div className="absolute right-4 top-4 z-20 flex flex-col overflow-hidden rounded-full border border-hair bg-ink-2/90 ">
           <button aria-label="Zoom in" onClick={() => setZoom((z) => Math.min(1.8, +(z + 0.2).toFixed(1)))} className="grid h-10 w-10 place-items-center hover:bg-tint-2"><IZoomIn size={18} /></button>
           <button aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(0.6, +(z - 0.2).toFixed(1)))} className="grid h-10 w-10 place-items-center border-t border-hair hover:bg-tint-2"><IZoomOut size={18} /></button>
         </div>
@@ -173,8 +173,8 @@ export function SeatPicker({ event }: { event: EventItem }) {
               <svg viewBox="0 0 400 40" className="w-[min(560px,90%)]" aria-hidden>
                 <defs>
                   <linearGradient id="stageGlow" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stopColor="#ff5a1f" stopOpacity=".55" />
-                    <stop offset="1" stopColor="#ff5a1f" stopOpacity="0" />
+                    <stop offset="0" stopColor="#b51f1f" stopOpacity=".9" />
+                    <stop offset="1" stopColor="#b51f1f" stopOpacity=".9" />
                   </linearGradient>
                 </defs>
                 <path d="M10 30 Q200 0 390 30 L370 40 Q200 14 30 40 Z" fill="url(#stageGlow)" />
@@ -189,7 +189,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
       <p className="sr-only" aria-live="polite">{announce}</p>
 
       {/* Bottom bar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-hair bg-ink/90 backdrop-blur-xl">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-hair bg-ink/90 ">
         <div className="mx-auto max-w-[1100px] px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3">
           <ul className="no-scrollbar mb-3 flex justify-center gap-5 overflow-x-auto text-[12px] text-fg-2">
             <Legend kind="available">Available</Legend>
@@ -219,12 +219,12 @@ export function SeatPicker({ event }: { event: EventItem }) {
       {/* How many tickets? */}
       <AnimatePresence>
         {askQty && (
-          <motion.div className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 backdrop-blur-sm md:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <motion.div className="fixed inset-0 z-50 flex items-end justify-center bg-black/65  md:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <motion.div
               role="dialog"
               aria-modal="true"
               aria-labelledby="qty-title"
-              className="relative w-full max-w-[460px] overflow-hidden rounded-t-[40px] border border-hair bg-ink-2 p-7 text-center md:rounded-[40px]"
+              className="relative w-full max-w-[460px] overflow-hidden rounded-t-[6px] border border-hair bg-ink-2 p-7 text-center md:rounded-[6px]"
               initial={{ y: 80 }}
               animate={{ y: 0 }}
               exit={{ y: 80 }}
@@ -279,10 +279,10 @@ function SeatButton({ seat, selected, label, onClick }: { seat: NonNullable<Seat
       disabled={sold}
       onClick={onClick}
       className={clsx(
-        "num relative grid h-[26px] w-[26px] place-items-center rounded-[7px] text-[9.5px] transition-[transform,background-color,border-color] duration-200 md:h-[30px] md:w-[30px] md:text-[10.5px]",
+        "num relative grid h-[26px] w-[26px] place-items-center rounded-[4px] text-[9.5px] transition-[transform,background-color,border-color] duration-200 md:h-[30px] md:w-[30px] md:text-[10.5px]",
         sold && "cursor-not-allowed bg-seat-sold text-transparent",
         !sold && !selected && "border border-seat-free text-fg-2 hover:border-fg hover:text-fg",
-        selected && "scale-[1.08] bg-flame text-white shadow-[0_0_14px_rgb(255_90_31/.6)]",
+        selected && "scale-[1.08] bg-flame text-white",
         seat.accessible && !sold && !selected && "border-tickets text-tickets",
       )}
     >

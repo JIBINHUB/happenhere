@@ -17,6 +17,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
+import { Barcode } from "../barcode";
 
 export type ArcItem = {
   id: string;
@@ -27,6 +28,8 @@ export type ArcItem = {
   subtitle?: string;
   meta?: string;
   badge?: string;
+  /** Large date on the ticket stub, e.g. "19.12." */
+  date?: string;
 };
 
 type Props = {
@@ -42,9 +45,9 @@ type Props = {
 type Dims = { cardW: number; cardH: number; radius: number; top: number; height: number };
 
 function dimsFor(width: number): Dims {
-  if (width < 640) return { cardW: 176, cardH: 248, radius: 720, top: 28, height: 340 };
-  if (width < 1024) return { cardW: 206, cardH: 290, radius: 860, top: 32, height: 390 };
-  return { cardW: 236, cardH: 330, radius: 1000, top: 36, height: 430 };
+  if (width < 640) return { cardW: 188, cardH: 300, radius: 760, top: 28, height: 396 };
+  if (width < 1024) return { cardW: 214, cardH: 340, radius: 900, top: 32, height: 440 };
+  return { cardW: 244, cardH: 384, radius: 1060, top: 36, height: 490 };
 }
 
 export function ArcCarousel({ items, initialIndex = 0, gapAngle = 15, autoplayMs = 5200, renderFocus, className, ariaLabel = "Carousel" }: Props) {
@@ -134,7 +137,7 @@ export function ArcCarousel({ items, initialIndex = 0, gapAngle = 15, autoplayMs
         const a = card.a;
         const abs = Math.abs(a);
         const t = Math.min(abs / gapAngle, 3);
-        const fade = Math.max(0, Math.min(1, 1 - (abs - gapAngle * 1.5) / (gapAngle * 1.6)));
+        const fade = abs < gapAngle * 2.4 ? 1 : 0; // flat: cards are either shown or hidden
         const scale = 1.04 - Math.min(t, 1) * 0.1 - Math.max(0, t - 1) * 0.03;
 
         const orbit = orbitRef.current[i];
@@ -244,20 +247,6 @@ export function ArcCarousel({ items, initialIndex = 0, gapAngle = 15, autoplayMs
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      {/* Blurred glow of the focused image */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-10 bottom-0 -z-10 overflow-hidden [mask-image:radial-gradient(60%_60%_at_50%_60%,#000,transparent)]">
-        {items.map((it, i) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            key={it.id}
-            src={it.image}
-            alt=""
-            className="absolute left-1/2 top-1/2 h-[120%] w-[70%] -translate-x-1/2 -translate-y-1/2 object-cover blur-[70px] saturate-150 transition-opacity duration-[1200ms]"
-            style={{ opacity: i === focused ? 0.4 : 0 }}
-          />
-        ))}
-      </div>
-
       {renderFocus && items[focused] && (
         <div aria-live="polite" className="relative min-h-[172px] md:min-h-[188px]">
           <AnimatePresence mode="wait" initial={false}>
@@ -285,16 +274,9 @@ export function ArcCarousel({ items, initialIndex = 0, gapAngle = 15, autoplayMs
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        className="arc-mask relative w-full cursor-grab touch-pan-y select-none overflow-hidden outline-none active:cursor-grabbing"
+        className="arc-mask relative w-full cursor-grab touch-pan-y select-none outline-none active:cursor-grabbing"
         style={{ height: dims.height + 40 }}
       >
-        {/* Soft arch glow */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute left-1/2 z-0 -translate-x-1/2 rounded-[50%_50%_0_0] bg-[radial-gradient(50%_50%_at_50%_0%,rgb(255_106_31/.28),rgb(255_106_31/.05)_60%,transparent_75%)]"
-          style={{ top: dims.top + dims.cardH * 0.72, width: dims.radius * 1.9, height: dims.radius }}
-        />
-
         <div className="absolute left-1/2 z-10 h-0 w-0" style={{ top: pivotTop }}>
           {items.map((it, i) => (
             <Link
@@ -319,33 +301,40 @@ export function ArcCarousel({ items, initialIndex = 0, gapAngle = 15, autoplayMs
               >
                 <span
                   className={clsx(
-                    "absolute inset-0 overflow-hidden rounded-[28px] bg-ink-3 ring-[3px] ring-white transition-[transform,box-shadow] duration-700 ease-[var(--ease-out-soft)]",
-                    i === focused
-                      ? "shadow-[0_28px_60px_rgb(120_50_10/.35)] group-hover:-translate-y-2"
-                      : "shadow-[0_16px_36px_rgb(120_50_10/.22)]",
+                    "absolute inset-0 flex flex-col overflow-hidden rounded-[4px] border border-[#141312]/20 text-left transition-transform duration-700 ease-[var(--ease-out-soft)]",
+                    i % 2 ? "bg-[#ffffff] text-[#141312]" : "bg-[#b51f1f] text-[#141312]",
+                    i === focused && "group-hover:-translate-y-2",
                   )}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    ref={(el) => {
-                      imgRef.current[i] = el;
-                    }}
-                    src={it.image}
-                    alt=""
-                    draggable={false}
-                    className="absolute inset-0 h-full w-full object-cover will-change-transform"
-                  />
-                  <span className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/90" />
-                  <span className="absolute inset-0 bg-[linear-gradient(115deg,transparent_35%,rgb(255_255_255/.10)_50%,transparent_65%)] opacity-0 transition-opacity duration-700 group-hover:opacity-100" />
-                  {it.badge && (
-                    <span className="absolute left-3 top-3 rounded-full bg-black/45 px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-white backdrop-blur">
-                      {it.badge}
+                  {/* ticket header strip */}
+                  <span className={clsx("flex h-9 shrink-0 items-center justify-between gap-2 px-2.5", i % 2 ? "bg-[#141312] text-white" : "bg-[#ffffff] text-[#141312]")}>
+                    <span className="truncate text-[8.5px] font-semibold uppercase leading-[1.15] tracking-[0.06em]">{it.eyebrow}</span>
+                    <Barcode value={it.id} className="h-5 w-[74px] shrink-0" />
+                  </span>
+                  <span className="relative block min-h-0 flex-1 overflow-hidden">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      ref={(el) => {
+                        imgRef.current[i] = el;
+                      }}
+                      src={it.image}
+                      alt=""
+                      draggable={false}
+                      className="absolute inset-0 h-full w-full object-cover will-change-transform"
+                    />
+                  </span>
+                  {/* perforation */}
+                  <span className="relative block border-t border-dashed border-[#141312]/70">
+                    <span className="absolute -left-[7px] -top-[7px] h-3.5 w-3.5 rounded-full border border-[#141312]/20 bg-white" />
+                    <span className="absolute -right-[7px] -top-[7px] h-3.5 w-3.5 rounded-full border border-[#141312]/20 bg-white" />
+                  </span>
+                  <span className={clsx("block shrink-0 px-3 pb-3 pt-2.5", i % 2 ? "text-[#141312]" : "text-white")}>
+                    <span className="num block text-[30px] font-normal leading-none tracking-[-0.04em]">{it.date}</span>
+                    <span className="mt-1 line-clamp-2 block min-h-[34px] text-[14.5px] font-bold leading-[1.15] tracking-[-0.02em]">{it.title}</span>
+                    <span className="num mt-1.5 flex items-center justify-between text-[10.5px]">
+                      <span className="truncate">{it.meta}</span>
+                      <span className="shrink-0 pl-2 font-bold uppercase">{it.badge}</span>
                     </span>
-                  )}
-                  <span className="absolute inset-x-0 bottom-0 p-4 text-left text-white">
-                    {it.eyebrow && <span className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-white/70">{it.eyebrow}</span>}
-                    <span className="mt-0.5 block text-[16px] font-semibold leading-[1.15] tracking-[-0.02em]">{it.title}</span>
-                    {it.meta && <span className="num mt-1 block truncate text-[11.5px] text-white/75">{it.meta}</span>}
                   </span>
                 </span>
               </span>
@@ -355,8 +344,8 @@ export function ArcCarousel({ items, initialIndex = 0, gapAngle = 15, autoplayMs
       </div>
 
       {/* Thumbnail dock — current event grows with an orange countdown ring */}
-      <div className="relative z-20 -mt-6 flex justify-center">
-        <div className="flex items-center gap-1.5 rounded-full bg-white/70 p-1.5 shadow-[0_12px_30px_rgb(120_50_10/.15)] ring-1 ring-white backdrop-blur-xl" role="tablist" aria-label="Choose event">
+      <div className="relative z-20 mt-2 flex justify-center">
+        <div className="flex items-center gap-1.5 rounded-full bg-white/70 p-1.5 ring-1 ring-white " role="tablist" aria-label="Choose event">
           {items.map((it, i) => {
             const on = i === focused;
             return (
@@ -404,12 +393,7 @@ export function ArcCarousel({ items, initialIndex = 0, gapAngle = 15, autoplayMs
 
       <style>{`
         @keyframes arc-ring { from { stroke-dashoffset: 100 } to { stroke-dashoffset: 0 } }
-        .arc-mask {
-          -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent), linear-gradient(to bottom, #000 62%, transparent 96%);
-          -webkit-mask-composite: source-in;
-          mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent), linear-gradient(to bottom, #000 62%, transparent 96%);
-          mask-composite: intersect;
-        }
+        .arc-mask { overflow-x: clip; }
         @media (prefers-reduced-motion: reduce) { .arc-ring { animation: none !important; stroke-dashoffset: 0 !important; } }
       `}</style>
       <p className="sr-only">Drag or swipe the cards, use the left and right arrow keys, or pick an event from the thumbnails. Select the centre card to open it.</p>

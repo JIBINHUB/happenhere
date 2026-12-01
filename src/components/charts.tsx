@@ -18,7 +18,7 @@ export function Bars({ data, unit = "votes", highlight, caption }: { data: { lab
             <div key={d.label} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
               <span className="num text-[12px] text-fg-2">{d.votes}</span>
               <motion.div
-                className={clsx("w-full rounded-[14px]", hot ? "bg-flame" : "bg-tint-2")}
+                className={clsx("w-full rounded-[6px]", hot ? "bg-flame" : "bg-tint-2")}
                 initial={reduce ? false : { height: 0 }}
                 whileInView={{ height: `${Math.max(6, pct * 100)}%` }}
                 viewport={{ once: true }}
@@ -90,7 +90,7 @@ export function Funnel({ steps }: { steps: { label: string; value: number; note:
             </span>
           </div>
           <div className="h-3 overflow-hidden rounded-full bg-tint">
-            <motion.div className="h-full rounded-full bg-gradient-to-r from-flame to-[#ffb27a]" initial={{ width: 0 }} whileInView={{ width: `${(s.value / top) * 100}%` }} viewport={{ once: true }} transition={{ duration: 1, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] }} />
+            <motion.div className="h-full rounded-full bg-flame" initial={{ width: 0 }} whileInView={{ width: `${(s.value / top) * 100}%` }} viewport={{ once: true }} transition={{ duration: 1, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] }} />
           </div>
           <p className="mt-1 text-[12px] text-fg-3">{s.note}</p>
         </li>

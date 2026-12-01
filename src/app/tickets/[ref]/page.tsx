@@ -9,6 +9,7 @@ import { useBooking } from "@/lib/booking";
 import { DotQR } from "@/components/qr";
 import { IChevronLeft, IMore, ISend, IWallet } from "@/components/icons";
 import { Photo } from "@/components/ui";
+import { Barcode } from "@/components/barcode";
 
 function useStartsIn(iso: string) {
   const [now, setNow] = useState<number | null>(null);
@@ -41,15 +42,14 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
   return (
     <div className="relative isolate min-h-dvh overflow-hidden">
       {/* Orange wash */}
-      <div className="absolute inset-x-0 top-0 -z-10 h-[560px] bg-gradient-to-b from-[#ff6a1f] via-[#ee6a5f] to-transparent" />
-      <div className="absolute inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(60%_50%_at_85%_0%,rgb(255_255_255/.35),transparent_70%)]" />
+      <div className="absolute inset-0 -z-10 bg-flame" />
 
-      <div className="mx-auto max-w-[460px] px-5 pt-5">
+      <div className="mx-auto max-w-[460px] px-5 pb-10 pt-5">
         <div className="on-photo">
         <div className="flex items-center justify-between">
-          <Link href="/tickets" aria-label="Back to my tickets" className="grid h-12 w-12 place-items-center rounded-full bg-white/18 backdrop-blur"><IChevronLeft /></Link>
+          <Link href="/tickets" aria-label="Back to my tickets" className="grid h-12 w-12 place-items-center rounded-full bg-white/18 "><IChevronLeft /></Link>
           <h1 className="text-[17px] font-semibold tracking-[-0.02em]">My pass</h1>
-          <button aria-label="More options" className="grid h-12 w-12 place-items-center rounded-full bg-white/18 backdrop-blur"><IMore /></button>
+          <button aria-label="More options" className="grid h-12 w-12 place-items-center rounded-full bg-white/18 "><IMore /></button>
         </div>
 
         <div className="mt-7 flex items-end justify-between gap-4">
@@ -72,15 +72,19 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="ticket-shell mt-6 rounded-[30px] bg-paper p-2.5 text-black shadow-[0_30px_70px_rgb(80_20_20/.18)]"
-          style={{ ["--notch-y" as string]: "64.5%" }}
+          className="ticket-shell mt-6 rounded-[6px] bg-paper p-2.5 text-black"
+          style={{ ["--notch-y" as string]: "67.5%" }}
         >
-          <div className="relative isolate h-[132px] overflow-hidden rounded-[22px]">
+          <div className="flex items-center justify-between px-1.5 pb-2.5 pt-1">
+            <span className="text-[10px] font-semibold uppercase leading-tight tracking-[0.08em]">Happen Here<br />Admit one</span>
+            <Barcode value={t.ref} className="h-9 w-[150px]" />
+          </div>
+          <div className="relative isolate h-[132px] overflow-hidden rounded-[6px]">
             <Photo id={e.cover} alt="" w={900} h={300} className="absolute inset-0 -z-10 h-full w-full" />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 to-black/5" />
+            <div className="absolute inset-0 -z-10 bg-black/40" />
             <div className="flex items-start justify-between p-3">
-              <span className="rounded-full bg-flame px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-white">{tierName}</span>
-              <span className="num rounded-full bg-black/40 px-2.5 py-1 text-[11px] text-white backdrop-blur">{String(i + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}</span>
+              <span className="rounded-[6px] bg-flame px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-white">{tierName}</span>
+              <span className="num rounded-[6px] bg-black/40 px-2.5 py-1 text-[11px] text-white ">{String(i + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}</span>
             </div>
             <p className="absolute bottom-3 left-4 right-4 truncate text-[21px] font-semibold tracking-[-0.03em] text-white">{e.title} {e.subtitle}</p>
           </div>
@@ -101,7 +105,7 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
 
           <div className="flex items-center gap-4 px-3.5 pb-3.5">
             <AnimatePresence mode="wait">
-              <motion.div key={i} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} className="shrink-0 rounded-[18px] bg-white p-2.5 shadow-sm">
+              <motion.div key={i} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} className="shrink-0 rounded-[6px] bg-white p-2.5">
                 <DotQR value={`hh:t:${t.ref}:${i + 1}`} size={108} color="#0c0908" shape="square" />
               </motion.div>
             </AnimatePresence>

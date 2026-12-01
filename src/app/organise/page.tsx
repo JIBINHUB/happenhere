@@ -37,7 +37,7 @@ export default function Organise() {
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
           {/* Sales card – Spend style */}
-          <div className="relative isolate overflow-hidden rounded-[48px] bg-card p-7 lg:col-span-2">
+          <div className="on-photo relative isolate overflow-hidden rounded-[6px] bg-flame p-7 lg:col-span-2">
             <div className="blob blob-flame -z-10 !inset-[10%_-20%_-30%_20%]" />
             <p className="text-center text-[14px] font-medium text-fg/90">{ev.title} · Ticket sales</p>
             <div className="mt-10 flex items-end justify-between gap-4">
@@ -51,23 +51,23 @@ export default function Organise() {
 
           {/* Sell-through – Japan Trip card */}
           <div className="flex flex-col gap-3">
-            <div className="flex h-[76px] items-center justify-between rounded-full bg-flame pl-6 pr-3">
+            <div className="flex h-[76px] items-center justify-between rounded-[6px] bg-flame pl-6 pr-3">
               <span className="flex items-center gap-3 text-[18px] font-medium tracking-[-0.02em]">
                 <span className="grid h-7 w-7 place-items-center rounded-full bg-white text-[13px] font-semibold text-flame">£</span>
                 Next payout
               </span>
               <MonoPill tone="flame">£2,980.40</MonoPill>
             </div>
-            <div className="relative flex-1 overflow-hidden rounded-[40px] bg-white text-black">
+            <div className="relative flex-1 overflow-hidden rounded-[6px] bg-white text-black">
               <div className="flex items-center justify-between border-b border-black/8 p-6">
                 <p className="text-[20px] font-semibold tracking-[-0.03em]">Sell-through</p>
                 <MonoPill tone="light">240 seats</MonoPill>
               </div>
               <div className="relative grid h-[220px] place-items-center">
-                <div className="absolute h-40 w-40 rounded-full bg-[radial-gradient(circle_at_35%_40%,#5a0000,#e0341b_45%,#ffb02e_70%,transparent_75%)] blur-xl" />
+                <div className="absolute h-40 w-40 rounded-full bg-flame" />
                 <div className="relative text-center">
-                  <p className="num bg-gradient-to-r from-[#ff3b1f] to-[#ffd34d] bg-clip-text text-[52px] font-semibold leading-none text-transparent">68%</p>
-                  <p className="label mt-2 text-fg">Sold</p>
+                  <p className="num text-[52px] font-semibold leading-none text-white">68%</p>
+                  <p className="label mt-2 !text-white">Sold</p>
                 </div>
               </div>
               <div className="flex items-center gap-4 border-t border-black/8 p-4">
@@ -83,7 +83,7 @@ export default function Organise() {
 
         {/* Check-in strip – Day 14/30 style */}
         <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-[1fr_1.3fr]">
-          <div className="relative overflow-hidden rounded-[40px] card p-6">
+          <div className="relative overflow-hidden rounded-[6px] card p-6">
             <p className="text-[15px] font-medium">Check-ins</p>
             <div className="my-6 grid grid-cols-10 gap-1.5" aria-hidden>
               {Array.from({ length: 40 }).map((_, i) => (
@@ -100,7 +100,7 @@ export default function Organise() {
             </div>
           </div>
 
-          <div className="rounded-[40px] border border-hair p-6">
+          <div className="rounded-[6px] border border-hair p-6">
             <div className="flex items-center justify-between">
               <p className="text-[15px] font-medium">Your events</p>
               <Pill variant="dark" className="!h-9 !px-4 text-[13px]">New event</Pill>
@@ -108,13 +108,13 @@ export default function Organise() {
             <ul className="mt-4 divide-y divide-white/8">
               {EVENTS.slice(0, 4).map((e, i) => (
                 <li key={e.slug} className="flex items-center gap-4 py-3">
-                  <Photo id={e.cover} alt="" w={120} h={120} className="h-12 w-12 rounded-[14px]" />
+                  <Photo id={e.cover} alt="" w={120} h={120} className="h-12 w-12 rounded-[6px]" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[15px]">{e.title} {e.subtitle}</p>
                     <p className="num text-[12px] text-fg-3">{fmtDate(e.startsAt)} · {e.city}</p>
                   </div>
                   <span className="num hidden text-[13px] text-fg-2 sm:block">{gbp([841200, 312000, 98000, 21000][i])}</span>
-                  <span className={`label rounded-full px-2.5 py-1 text-[10px] ${i === 3 ? "bg-white/8" : "bg-track text-track-fg"}`}>{i === 3 ? "Draft" : "On sale"}</span>
+                  <span className={`label rounded-[6px] px-2.5 py-1 text-[10px] ${i === 3 ? "bg-white/8" : "bg-track text-track-fg"}`}>{i === 3 ? "Draft" : "On sale"}</span>
                 </li>
               ))}
             </ul>
@@ -124,12 +124,12 @@ export default function Organise() {
 
       {/* Demand for organisers */}
       <section className="mt-16 grid grid-cols-1 items-center gap-8 md:grid-cols-2">
-        <div className="on-photo relative isolate aspect-[4/3] overflow-hidden rounded-[44px]">
+        <div className="on-photo relative isolate aspect-[4/3] overflow-hidden rounded-[6px]">
           <Photo id={PHOTOS.crowd2} alt="" w={1200} className="absolute inset-0 -z-10 h-full w-full" />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 to-black/10" />
+          <div className="absolute inset-0 -z-10 bg-black/45" />
           <div className="absolute bottom-6 left-6 right-6 space-y-2">
             {REQUESTS.map((r) => (
-              <div key={r.id} className="flex items-center justify-between rounded-full bg-black/55 py-2 pl-4 pr-2 backdrop-blur-md">
+              <div key={r.id} className="flex items-center justify-between rounded-[6px] bg-black/55 py-2 pl-4 pr-2 ">
                 <span className="truncate text-[14px]">{r.title}</span>
                 <MonoPill tone="dark" className="!h-8">{r.interested} in</MonoPill>
               </div>
