@@ -103,10 +103,6 @@ body {
   .blob { display: none; }
 }
 
-/* Logo lettering */
-.font-logo { font-family: "Pacifico", cursive; }
-.font-logo-caps { font-family: "Nunito", var(--font-sans); }
-
 /* Numbers: Google Sans semibold, even-width digits — sits outside the layer so it wins over light utility weights */
 .num {
   font-family: var(--font-numeric);

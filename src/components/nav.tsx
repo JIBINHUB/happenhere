@@ -21,20 +21,24 @@ const TITLES: [string, string][] = [
   ["/host", "Host a party"],
 ];
 
-/**
- * Wordmark: red script "happen" with rounded capitals "HERE", no background.
- * Fonts (Pacifico, Nunito — both OFL, Google Fonts) are linked in the root layout.
- */
+/** Brand mark: a punched ticket holding a lowercase "h"; the sunny dot is the "here". */
+export function LogoMark({ size = 38, className }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden className={className}>
+      <path d="M10 3H22A8 8 0 0 1 30 11V12.5A3.5 3.5 0 0 0 30 19.5V21A8 8 0 0 1 22 29H10A8 8 0 0 1 2 21V19.5A3.5 3.5 0 0 0 2 12.5V11A8 8 0 0 1 10 3Z" fill="var(--color-flame)" />
+      <path d="M11.5 9.5v13M11.5 17.2a4.3 4.3 0 0 1 8.6 0v5.3" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="21.4" cy="9.8" r="2.3" fill="var(--color-sun)" />
+    </svg>
+  );
+}
+
 export function Logo({ className }: { className?: string }) {
   return (
-    <Link href="/" className={clsx("group inline-flex shrink-0", className)} aria-label="Happen Here home">
-      <span className="inline-flex flex-col items-center pb-[4px] text-flame transition-transform duration-300 ease-[var(--ease-out-soft)] group-hover:-rotate-3 group-active:scale-95">
-        <span className="font-logo text-[26px] leading-[1.35]" aria-hidden>
-          happen
-        </span>
-        <span className="font-logo-caps mt-[3px] pl-[0.36em] text-[9.5px] font-extrabold leading-none tracking-[0.36em]" aria-hidden>
-          HERE
-        </span>
+    <Link href="/" className={clsx("group inline-flex shrink-0 items-center gap-2.5", className)} aria-label="Happen Here home">
+      <LogoMark className="-rotate-6 transition-transform duration-500 ease-[var(--ease-out-soft)] group-hover:rotate-6 group-active:scale-90" />
+      <span className="text-[20px] leading-none tracking-[-0.045em]" aria-hidden>
+        <span className="font-bold">happen</span>
+        <span className="font-normal text-fg-3">here</span>
       </span>
     </Link>
   );
