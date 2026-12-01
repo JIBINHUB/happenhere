@@ -217,3 +217,27 @@ html[data-nav="back"]::view-transition-new(root) { animation: bx-return 0.48s cu
 
 /* Brand line: blue into the logo's violet, magenta and peach — progress bars and steppers */
 .brand-line { background-image: linear-gradient(90deg, #2f8cff 0%, #7b2ff7 36%, #f012b4 68%, #ff9a5e 100%); }
+
+/* Opening splash (once per visit) */
+.bx-splash {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(70% 45% at 50% 42%, rgb(123 47 247 / 0.3), rgb(241 7 163 / 0.08) 55%, transparent 100%), var(--color-ink);
+  animation: bx-splash-out 0.55s cubic-bezier(0.32, 0.72, 0, 1) 2.1s forwards;
+}
+html[data-nosplash] .bx-splash { display: none; }
+.bx-splash-logo { display: flex; flex-direction: column; align-items: center; animation: bx-splash-zoom 0.6s cubic-bezier(0.55, 0, 0.8, 0.4) 2.05s forwards; }
+.bx-splash-mark { animation: bx-splash-pop 0.75s cubic-bezier(0.34, 1.45, 0.5, 1) 0.1s both; }
+.bx-splash-mark .bx-ticket { animation: bx-splash-ticket 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both; }
+.bx-splash-mark .bx-spark { animation: bx-splash-pop 0.6s cubic-bezier(0.34, 1.6, 0.5, 1) 0.9s both; }
+.bx-splash-mark .bx-crowd { animation: bx-cheer 0.7s ease-in-out 1.1s 2; }
+.bx-splash-spark { position: absolute; left: 50%; top: 50%; margin: -8px; opacity: 0; animation: bx-splash-burst 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.bx-splash-letter { display: inline-block; animation: bx-splash-letter 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.bx-splash-bar { transform-origin: left; animation: bx-splash-bar 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.6s both; }
+@keyframes bx-splash-pop { from { opacity: 0; transform: scale(0.3) rotate(-18deg); } }
+@keyframes bx-splash-ticket { from { opacity: 0; transform: translate(-70px, 20px); } }
+@keyframes bx-splash-burst { 0% { opacity: 0; transform: translate(0, 0) scale(0); } 55% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1.1) rotate(110deg); } }
+@keyframes bx-splash-letter { from { opacity: 0; transform: translateY(110%); } }
+@keyframes bx-splash-bar { from { transform: scaleX(0); } }
+@keyframes bx-splash-zoom { to { transform: scale(3.2); opacity: 0; } }
+@keyframes bx-splash-out { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .bx-splash { display: none; } }

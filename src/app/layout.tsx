@@ -1,3 +1,4 @@
+import { Splash } from "@/components/splash";
 import { PageTransitions } from "@/components/page-transitions";
 import { EdgeFades } from "@/components/edge-fades";
 import type { Metadata, Viewport } from "next";
@@ -17,7 +18,7 @@ export const viewport: Viewport = { themeColor: "#0c0b0f", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB">
+    <html lang="en-GB" suppressHydrationWarning>
       <head>
         {/* Google Sans (OFL, Google Fonts). Not yet in next/font's catalogue, so it's linked directly. */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" />
       </head>
       <body className="min-h-dvh">
+        <Splash />
         <div className="ambient" aria-hidden />
         <EdgeFades />
         <PageTransitions />

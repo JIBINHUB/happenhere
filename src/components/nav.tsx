@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useId } from "react";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
 import { IBell, IChart, IHome, IMegaphone, IParty, ISearch, ITicket } from "./icons";
@@ -36,35 +37,36 @@ const CROWD: [number, number][] = [[35, -0.5], [41.5, 2], [48, -1.5], [54.5, 1.5
  * hovering the logo pushes the ticket forward.
  */
 export function LogoMark({ size = 36, className, animate = true }: { size?: number; className?: string; animate?: boolean }) {
+  const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   return (
     <svg width={size * 1.04} height={size} viewBox="0 -2 108 104" aria-hidden className={clsx("overflow-visible", animate && "bx-animate", className)}>
       <defs>
-        <linearGradient id="bx-b" x1="8" y1="98" x2="92" y2="6" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`bx-b${id}`} x1="8" y1="98" x2="92" y2="6" gradientUnits="userSpaceOnUse">
           <stop offset="0" stopColor="#7b2ff7" />
           <stop offset="0.48" stopColor="#f012b4" />
           <stop offset="0.78" stopColor="#ff5fa2" />
           <stop offset="1" stopColor="#ffa95e" />
         </linearGradient>
-        <linearGradient id="bx-t" x1="3" y1="72" x2="72" y2="40" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`bx-t${id}`} x1="3" y1="72" x2="72" y2="40" gradientUnits="userSpaceOnUse">
           <stop offset="0" stopColor="#c81fe0" />
           <stop offset="0.5" stopColor="#ff2fa0" />
           <stop offset="1" stopColor="#ffb067" />
         </linearGradient>
-        <clipPath id="bx-tclip">
+        <clipPath id={`bx-tclip${id}`}>
           <path d={TICKET_PATH} />
         </clipPath>
       </defs>
-      <path d={B_PATH} fill="url(#bx-b)" />
+      <path d={B_PATH} fill={`url(#bx-b${id})`} />
       <g className="bx-ticket">
         {/* dark gap that cuts the ticket out of the B */}
         <path d={TICKET_PATH} fill="var(--color-ink)" stroke="var(--color-ink)" strokeWidth="8" strokeLinejoin="round" />
-        <path d={TICKET_PATH} fill="url(#bx-t)" stroke="url(#bx-t)" strokeWidth="3" strokeLinejoin="round" />
+        <path d={TICKET_PATH} fill={`url(#bx-t${id})`} stroke={`url(#bx-t${id})`} strokeWidth="3" strokeLinejoin="round" />
         {/* perforation */}
         {[52, 58.5, 65, 71.5].map((y) => (
           <circle key={y} cx="17.6" cy={y} r="1.8" fill="var(--color-ink)" />
         ))}
         {/* crowd */}
-        <g clipPath="url(#bx-tclip)">
+        <g clipPath={`url(#bx-tclip${id})`}>
           <g className="bx-crowd" fill="#36105a" stroke="#36105a" strokeLinecap="round">
             {CROWD.map(([x, off]) => {
               const base = 86.5 - (x - 3) * 0.287;
