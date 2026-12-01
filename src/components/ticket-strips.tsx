@@ -16,6 +16,11 @@ import { fromPrice } from "./event-card";
 import { IArrowRight } from "./icons";
 
 const STEP_MS = 6000;
+/** Punched hole on a ticket edge (the strip clips it to a half circle). */
+function Notch({ className }: { className: string }) {
+  return <span aria-hidden className={clsx("absolute z-10 h-4 w-4 rounded-full border border-[#141312]/15 bg-ink", className)} />;
+}
+
 const dayMonth = (iso: string) => `${fmtDate(iso, { day: "2-digit", month: "2-digit" }).replace("/", ".")}.`;
 
 export function TicketStrips({ events, label }: { events: EventItem[]; label: string }) {
@@ -46,7 +51,8 @@ export function TicketStrips({ events, label }: { events: EventItem[]; label: st
           <li
             key={e.slug}
             className={clsx(
-              "relative overflow-hidden rounded-[10px] border border-[#141312]/10 bg-white",
+              "relative overflow-hidden rounded-[6px] border border-[#141312]/15",
+              !on && i % 2 ? "bg-flame text-white" : "bg-white text-[#141312]",
               "transition-[height,flex-grow] duration-700 ease-[var(--ease-out-soft)] md:h-auto md:min-w-0 md:basis-0",
               on ? "h-[420px] md:grow-[7]" : "h-[68px] md:grow",
             )}
@@ -72,7 +78,9 @@ export function TicketStrips({ events, label }: { events: EventItem[]; label: st
                       />
                     </span>
                   </div>
-                  <div className="relative border-t-2 border-dashed border-[#141312]/20">
+                  <div className="relative border-t-2 border-dashed border-[#141312]/25">
+                    <Notch className="-left-2 -top-[9px]" />
+                    <Notch className="-right-2 -top-[9px]" />
                     <motion.div
                       className="flex w-full items-end gap-4 p-4 md:min-w-[420px] md:p-5"
                       initial={{ y: reduce ? 0 : 18, opacity: 0 }}
@@ -106,18 +114,33 @@ export function TicketStrips({ events, label }: { events: EventItem[]; label: st
                   onClick={() => setActive(i)}
                   aria-expanded={false}
                   aria-label={`Show ${title}, ${fmtDate(e.startsAt, { day: "numeric", month: "long" })}`}
-                  className="group absolute inset-0 flex items-center gap-3 px-3 text-left md:flex-col md:justify-between md:px-0 md:py-4"
+                  className="group absolute inset-0 flex items-stretch text-left md:flex-col"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.35 }}
                 >
-                  <span className="num shrink-0 text-[17px] leading-none tracking-[-0.03em] md:text-[19px]">{dayMonth(e.startsAt)}</span>
-                  <span className="min-w-0 flex-1 truncate text-[14px] font-medium md:flex md:min-h-0 md:items-center md:overflow-hidden md:[writing-mode:vertical-rl] md:rotate-180">
-                    {title}
+                  {/* stub */}
+                  <span className="flex w-[80px] shrink-0 flex-col items-center justify-center gap-1 md:h-[86px] md:w-full">
+                    <span className="num text-[18px] leading-none tracking-[-0.03em] md:text-[20px]">{dayMonth(e.startsAt)}</span>
+                    <span className="text-[8px] font-semibold uppercase tracking-[0.2em] opacity-60">Admit one</span>
                   </span>
-                  <span className="h-11 w-11 shrink-0 overflow-hidden rounded-full grayscale transition-[filter,transform] duration-500 group-hover:scale-110 group-hover:grayscale-0">
-                    <Photo id={e.cover} alt="" w={120} h={120} className="h-full w-full" />
+                  {/* tear line */}
+                  <span aria-hidden className="relative shrink-0 border-l-2 border-dashed border-current opacity-100 md:border-l-0 md:border-t-2 [border-color:color-mix(in_srgb,currentColor_35%,transparent)]">
+                    <Notch className="-left-[9px] -top-2 md:-left-2 md:-top-[9px]" />
+                    <Notch className="-bottom-2 -left-[9px] md:-right-2 md:bottom-auto md:left-auto md:-top-[9px]" />
+                  </span>
+                  {/* body */}
+                  <span className="flex min-w-0 flex-1 items-center px-3 md:min-h-0 md:justify-center md:overflow-hidden md:px-0 md:py-4">
+                    <span className="truncate text-[14px] font-semibold md:max-h-full md:rotate-180 md:text-[15px] md:[writing-mode:vertical-rl]">{title}</span>
+                  </span>
+                  <span aria-hidden className="relative shrink-0 border-l-2 border-dashed md:border-l-0 md:border-t-2 [border-color:color-mix(in_srgb,currentColor_35%,transparent)]">
+                    <Notch className="-left-[9px] -top-2 md:-left-2 md:-top-[9px]" />
+                    <Notch className="-bottom-2 -left-[9px] md:-right-2 md:bottom-auto md:left-auto md:-top-[9px]" />
+                  </span>
+                  <span className="flex w-[62px] shrink-0 flex-col items-center justify-center px-2 md:h-[76px] md:w-full">
+                    <Barcode value={e.slug} className="h-8 w-full transition-transform duration-500 group-hover:scale-y-125 md:h-9 md:max-w-[84px]" />
+                    <span className="num mt-1 hidden text-[10px] uppercase md:block">{fromPrice(e) === 0 ? "Free" : gbp(fromPrice(e))}</span>
                   </span>
                 </motion.button>
               )}
