@@ -2,19 +2,20 @@
 
 /**
  * Home event rows.
- * - EventGrid: poster-first grid — tall poster in a glass frame with a save heart, then date,
- *   title, venue and starting price underneath. Your city first.
+ * - EventRail: big swipeable event cards — liquid-glass host pill with Follow on top, heavy
+ *   uppercase title, orange LIVE/date pill, time, going count and avatars. Your city first.
  * - PopularRow: the most-joined events as a centred spotlight carousel — one large poster, its
  *   details and Book tickets underneath, dots below. Swipe on touch, arrows with a mouse.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { EVENTS, EventItem, fmtDate, fmtTime, gbp } from "@/lib/data";
+import { AVATARS, EVENTS, EventItem, fmtDate, fmtTime, gbp } from "@/lib/data";
 import { fromPrice } from "./event-card";
 import { Photo } from "./ui";
-import { IChevronLeft, IHeart } from "./icons";
+import { IChevronLeft, IUser } from "./icons";
 import { STATUS } from "./stories";
 
+const k = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n));
 const isLive = (e: EventItem) => !!STATUS[EVENTS.indexOf(e)]?.startsWith("Live");
 
 function useCity() {
@@ -31,13 +32,15 @@ function useCity() {
   return city;
 }
 
-export function EventGrid({ match }: { match: (e: EventItem) => boolean }) {
+export function EventRail({ match }: { match: (e: EventItem) => boolean }) {
   const city = useCity();
-  const [saved, setSaved] = useState<Record<string, boolean>>({});
+  const [following, setFollowing] = useState<Record<string, boolean>>({});
+  const scroller = useRef<HTMLUListElement>(null);
+  const [edge, setEdge] = useState({ start: true, end: false });
 
   useEffect(() => {
     try {
-      setSaved(JSON.parse(localStorage.getItem("bx.saved") ?? "{}"));
+      setFollowing(JSON.parse(localStorage.getItem("bx.follow") ?? "{}"));
     } catch {}
   }, []);
 
@@ -46,58 +49,96 @@ export function EventGrid({ match }: { match: (e: EventItem) => boolean }) {
     return [...pool.filter((e) => e.city === city), ...pool.filter((e) => e.city !== city)];
   }, [match, city]);
 
-  const toggle = (slug: string) =>
-    setSaved((prev) => {
-      const next = { ...prev, [slug]: !prev[slug] };
-      try { localStorage.setItem("bx.saved", JSON.stringify(next)); } catch {}
+  const measure = () => {
+    const el = scroller.current;
+    if (!el) return;
+    setEdge({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth > el.scrollWidth - 8 });
+  };
+  const slide = (d: number) => {
+    const el = scroller.current;
+    const card = el?.children[0] as HTMLElement | undefined;
+    if (!el || !card) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollBy({ left: d * (card.offsetWidth + 12), behavior: calm ? "auto" : "smooth" });
+  };
+
+  useEffect(() => {
+    scroller.current?.scrollTo({ left: 0 });
+    measure();
+  }, [events]);
+
+  const toggle = (name: string) =>
+    setFollowing((prev) => {
+      const next = { ...prev, [name]: !prev[name] };
+      try { localStorage.setItem("bx.follow", JSON.stringify(next)); } catch {}
       return next;
     });
 
   if (!events.length) return <p className="py-14 text-center text-[14px] text-fg-3">Nothing here yet — try another category.</p>;
 
   return (
-    <ul aria-label="Events on sale" className="grid grid-cols-2 gap-x-3 gap-y-4 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
-      {events.map((e) => {
-        const on = !!saved[e.slug];
-        const from = fromPrice(e);
-        const title = `${e.title}${e.subtitle ? ` ${e.subtitle}` : ""}`;
+    <div className="relative">
+    <ul ref={scroller} onScroll={measure} aria-label="Events on sale" className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 md:mx-0 md:scroll-px-0 md:px-0">
+      {events.map((e, i) => {
+        const live = isLive(e);
+        const on = following[e.host.name];
         return (
-          <li key={e.slug} className="glass-frame group relative flex min-w-0 flex-col rounded-[22px] p-1.5 transition-transform duration-300 ease-[var(--ease-out-soft)] hover:-translate-y-1">
-            <div className="relative aspect-[3/4] overflow-hidden rounded-[17px] bg-[#1c1c1f]">
-              <Photo id={e.cover} alt="" w={560} h={750} className="h-full w-full transition-transform duration-700 group-hover:scale-[1.04]" />
-              {isLive(e) && (
-                <span className="liquid-glass absolute left-2 top-2 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-white">
-                  <span className="live-dot h-1.5 w-1.5 rounded-full bg-flame" /> Live
+          <li key={e.slug} className="relative aspect-[3/4.2] w-[272px] shrink-0 snap-start overflow-hidden rounded-[30px] bg-[#1c1c1f] md:w-[296px]">
+            <Photo id={e.cover} alt="" w={640} h={900} className="absolute inset-0 h-full w-full transition-transform duration-700 hover:scale-[1.03]" />
+            <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/.25)_0%,transparent_30%,transparent_50%,rgb(0_0_0/.82)_100%)]" />
+            <Link href={`/events/${e.slug}`} className="absolute inset-0" aria-label={`${e.title}${e.subtitle ? ` ${e.subtitle}` : ""}, ${fmtDate(e.startsAt, { day: "numeric", month: "long" })}`} />
+
+            {/* host */}
+            <div className="liquid-glass absolute inset-x-3 top-3 flex items-center gap-2.5 rounded-full p-1.5">
+              <Photo id={e.host.avatar} alt="" w={80} h={80} className="h-9 w-9 shrink-0 rounded-full" />
+              <div className="min-w-0 flex-1 leading-tight">
+                <p className="truncate text-[14px] font-medium text-white">{e.host.name}</p>
+                <p className="num truncate text-[9.5px] uppercase tracking-[0.06em] text-white/65">{k(e.joined)} going</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => toggle(e.host.name)}
+                aria-pressed={!!on}
+                aria-label={on ? `Unfollow ${e.host.name}` : `Follow ${e.host.name}`}
+                className="glass-chip relative rounded-full px-3.5 py-1.5 text-[12px] font-medium text-sun transition-colors hover:bg-white/20"
+              >
+                {on ? <span className="text-white/75">Following</span> : "Follow"}
+              </button>
+            </div>
+
+            {/* title + meta */}
+            <div className="pointer-events-none absolute inset-x-4 bottom-4">
+              <h3 className="poster line-clamp-2 text-[31px] text-white">{e.title}</h3>
+              <div className="mt-3 flex items-center gap-2 whitespace-nowrap text-[12.5px] text-white/80">
+                <span className="shrink-0 rounded-full bg-flame px-2.5 py-1 text-[12px] font-semibold uppercase text-white">
+                  {live ? "Live" : fmtDate(e.startsAt, { day: "numeric", month: "short" })}
                 </span>
-              )}
-              <span className="liquid-glass absolute bottom-2 left-2 max-w-[calc(100%-16px)] truncate rounded-full px-2.5 py-1 text-[11px] font-medium text-white">
-                {e.category}
-              </span>
+                <span className="num flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-white/50" />
+                  {fmtTime(e.startsAt)}
+                </span>
+                <span className="num flex items-center gap-1">
+                  <IUser size={14} /> {k(e.joined)}
+                </span>
+                <span className="ml-auto flex -space-x-2.5">
+                  {AVATARS.slice(i % 3, (i % 3) + 1).map((a) => (
+                    <Photo key={a} id={a} alt="" w={60} h={60} className="h-7 w-7 rounded-full ring-2 ring-black" />
+                  ))}
+                  <span className="num grid h-7 w-7 place-items-center glass-chip rounded-full text-[9.5px] font-semibold text-white backdrop-blur-md">+{(e.joined % 40) + 9}</span>
+                </span>
+              </div>
             </div>
-            <div className="flex flex-1 flex-col px-2 pb-1.5 pt-3">
-              <p className="num truncate text-[11.5px] uppercase !tracking-[0.04em] text-lilac md:text-[12px]">
-                {fmtDate(e.startsAt, { weekday: "short", day: "numeric", month: "short" })}, {fmtTime(e.startsAt)}
-              </p>
-              <h3 className="mt-1.5 line-clamp-2 text-[15px] font-semibold leading-[1.25] tracking-[-0.015em] md:text-[17px]">{title}</h3>
-              <p className="mt-1 truncate text-[12px] text-fg-3 md:text-[13px]">
-                {e.venue}, {e.city}
-              </p>
-              <p className="num mt-auto pt-2 text-[12.5px] text-fg-2 md:text-[13.5px]">{from === 0 ? "Free entry" : `${gbp(from)} onwards`}</p>
-            </div>
-            <Link href={`/events/${e.slug}`} className="absolute inset-0 rounded-[22px]" aria-label={`${title}, ${fmtDate(e.startsAt, { day: "numeric", month: "long" })}`} />
-            <button
-              type="button"
-              onClick={() => toggle(e.slug)}
-              aria-pressed={on}
-              aria-label={on ? `Remove ${title} from saved` : `Save ${title}`}
-              className={`liquid-glass absolute right-3.5 top-3.5 grid h-9 w-9 place-items-center rounded-full ${on ? "text-flame" : "text-white"}`}
-            >
-              <IHeart size={17} filled={on} />
-            </button>
           </li>
         );
       })}
     </ul>
+      <button type="button" aria-label="Previous events" onClick={() => slide(-1)} disabled={edge.start} className="liquid-glass mouse-only absolute left-2 top-1/2 h-11 w-11 -translate-y-1/2 place-items-center rounded-full disabled:invisible">
+        <IChevronLeft size={20} />
+      </button>
+      <button type="button" aria-label="Next events" onClick={() => slide(1)} disabled={edge.end} className="liquid-glass mouse-only absolute right-2 top-1/2 h-11 w-11 -translate-y-1/2 place-items-center rounded-full disabled:invisible">
+        <IChevronLeft size={20} className="rotate-180" />
+      </button>
+    </div>
   );
 }
 

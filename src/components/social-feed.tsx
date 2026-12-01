@@ -1,12 +1,12 @@
 "use client";
 
 /**
- * Home feed: "Events on sale" (category chips + poster grid) and the "Popular events" spotlight carousel.
+ * Home feed: "Events on sale" (category chips + card slider) and the "Popular events" spotlight carousel.
  */
 import { useState } from "react";
 import { EventItem } from "@/lib/data";
 import clsx from "clsx";
-import { EventGrid, PopularRow } from "./event-rail";
+import { EventRail, PopularRow } from "./event-rail";
 
 type Cat = { id: string; label: string; match: (e: EventItem) => boolean };
 
@@ -62,7 +62,7 @@ export function SocialFeed() {
           </div>
         </div>
         <div className="mt-6">
-          <EventGrid match={c.match} />
+          <EventRail match={c.match} />
         </div>
       </section>
 
