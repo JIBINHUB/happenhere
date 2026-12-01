@@ -21,13 +21,12 @@ const TITLES: [string, string][] = [
   ["/host", "Host a party"],
 ];
 
-/** Brand mark: a punched ticket holding a lowercase "h"; the sunny dot is the "here". */
-export function LogoMark({ size = 38, className }: { size?: number; className?: string }) {
+/** Brand mark: a line ticket (matching the app icons) with a star where the event happens. No tile. */
+export function LogoMark({ size = 36, className }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden className={className}>
-      <path d="M10 3H22A8 8 0 0 1 30 11V12.5A3.5 3.5 0 0 0 30 19.5V21A8 8 0 0 1 22 29H10A8 8 0 0 1 2 21V19.5A3.5 3.5 0 0 0 2 12.5V11A8 8 0 0 1 10 3Z" fill="var(--color-flame)" />
-      <path d="M11.5 9.5v13M11.5 17.2a4.3 4.3 0 0 1 8.6 0v5.3" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="21.4" cy="9.8" r="2.3" fill="var(--color-sun)" />
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden className={className} fill="none" stroke="var(--color-flame)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2.8 8A2.8 2.8 0 0 1 5.6 5.2h12.8A2.8 2.8 0 0 1 21.2 8v1.5a2.5 2.5 0 0 0 0 5V16a2.8 2.8 0 0 1-2.8 2.8H5.6A2.8 2.8 0 0 1 2.8 16v-1.5a2.5 2.5 0 0 0 0-5z" />
+      <path d="M12 8.4c.35 2.1 1.5 3.25 3.6 3.6-2.1.35-3.25 1.5-3.6 3.6-.35-2.1-1.5-3.25-3.6-3.6 2.1-.35 3.25-1.5 3.6-3.6z" fill="var(--color-flame)" strokeWidth="1" />
     </svg>
   );
 }

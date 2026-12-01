@@ -8,7 +8,6 @@ import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CITIES, EVENTS } from "@/lib/data";
-import { ITicket } from "./icons";
 
 const CODES: Record<string, string> = {
   London: "LDN",
@@ -112,17 +111,9 @@ export function LocationPill() {
           <span className="absolute -left-[7px] -top-[7px] h-3 w-3 rounded-full border border-[#141312]/10 bg-ink" />
           <span className="absolute -bottom-[7px] -left-[7px] h-3 w-3 rounded-full border border-[#141312]/10 bg-ink" />
         </span>
-        <span className="flex min-w-[132px] flex-col justify-center pl-4 pr-3">
+        <span className="flex min-w-[132px] flex-col justify-center pl-4 pr-6">
           <span className="text-[9.5px] font-semibold uppercase tracking-[0.2em] text-fg-3">Events in</span>
           <span className="text-[16px] font-semibold leading-tight tracking-[-0.02em]">{city}</span>
-        </span>
-        <span className="flex items-center pr-4">
-          {/* tilts when the list is open */}
-          <ITicket
-            size={24}
-            bold={open}
-            className={clsx("transition-[transform,color] duration-300 ease-[var(--ease-out-soft)]", open ? "rotate-0 text-flame" : "-rotate-12 text-fg group-hover:rotate-0")}
-          />
         </span>
       </button>
 
