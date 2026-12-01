@@ -1,14 +1,13 @@
 "use client";
 
 /**
- * City picker: a quiet outlined pill (white pin, "Events in", city, flipping city code)
- * with a list where the chosen city is a white pill. Manual choice — no location permission.
+ * City picker: grey pin, bold city with a chevron and a quiet line beneath, opening a list
+ * where the chosen city is a white pill. Manual choice — no location permission.
  */
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { CITIES, EVENTS } from "@/lib/data";
-import { IPin } from "./icons";
 
 const CODES: Record<string, string> = {
   London: "LDN",
@@ -32,7 +31,6 @@ export function LocationPill() {
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
-  const reduce = useReducedMotion();
 
   useEffect(() => {
     try {
@@ -85,33 +83,22 @@ export function LocationPill() {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={`Your city: ${city}. Change city`}
-        className="group relative flex h-[44px] border border-white/10 bg-[#1c1c1f] hover:border-white/20 items-center gap-2.5 rounded-full pl-[5px] pr-4 text-left transition-transform duration-300 active:scale-[0.97]"
+        className="group flex items-center gap-3 text-left transition-opacity duration-200 hover:opacity-85 active:opacity-70"
       >
-        <span className="grid bg-white h-[34px] w-[34px] shrink-0 place-items-center rounded-full text-[#111]">
-          <IPin size={15} />
-        </span>
-        <span className="flex min-w-[78px] flex-col leading-none">
-          <span className="text-[8.5px] font-semibold uppercase tracking-[0.18em] text-white/55">Events in</span>
-          <span className="mt-[3px] text-[14px] font-semibold tracking-[-0.02em]">{city}</span>
-        </span>
-        {/* city code, flips like a departure board */}
-        <span className="num flex text-[10.5px] font-semibold tracking-[0.08em] text-white/50 [perspective:200px]" aria-hidden>
-          {code(city).split("").map((ch, i) => (
-            <span key={i} className="relative inline-block w-[0.8em] text-center">
-              <AnimatePresence mode="popLayout" initial={false}>
-                <motion.span
-                  key={ch + city}
-                  className="inline-block"
-                  initial={reduce ? false : { rotateX: -90, opacity: 0 }}
-                  animate={{ rotateX: 0, opacity: 1 }}
-                  exit={reduce ? { opacity: 0 } : { rotateX: 90, opacity: 0 }}
-                  transition={{ duration: 0.28, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  {ch}
-                </motion.span>
-              </AnimatePresence>
-            </span>
-          ))}
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden className="shrink-0 text-white/60">
+          <path fill="currentColor" d="M12 22s7-6.1 7-12.2A7 7 0 0 0 5 9.8C5 15.9 12 22 12 22z" />
+          <circle cx="12" cy="9.8" r="2.6" fill="var(--color-ink)" />
+        </svg>
+        <span className="flex flex-col leading-tight">
+          <span className="flex items-center gap-1.5 text-[19px] font-semibold tracking-[-0.025em]">
+            {city}
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden className={`text-white/70 transition-transform duration-300 ${open ? "rotate-180" : ""}`}>
+              <path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+          <span className="mt-0.5 text-[13.5px] text-white/55">
+            {countFor(city) ? `${countFor(city)} ${countFor(city) === 1 ? "event" : "events"} near you` : "United Kingdom"}
+          </span>
         </span>
       </button>
 
@@ -128,7 +115,7 @@ export function LocationPill() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute left-0 top-[52px] z-50 max-h-[340px] w-[260px] origin-top-left overflow-y-auto rounded-[24px] border border-white/10 bg-[#161619]/95 p-1.5 text-fg shadow-[0_24px_60px_rgb(0_0_0/.6)] backdrop-blur-xl outline-none md:left-auto md:right-0 md:origin-top-right"
+            className="absolute left-0 top-[62px] z-50 max-h-[340px] w-[260px] origin-top-left overflow-y-auto rounded-[24px] border border-white/10 bg-[#161619]/95 p-1.5 text-fg shadow-[0_24px_60px_rgb(0_0_0/.6)] backdrop-blur-xl outline-none md:left-auto md:right-0 md:origin-top-right"
           >
             {CITIES.map((c, i) => {
               const on = c === city;
