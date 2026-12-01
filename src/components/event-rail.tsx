@@ -2,8 +2,8 @@
 
 /**
  * Home event rows.
- * - EventRail: big swipeable event cards — liquid-glass host pill with Follow on top and a glass
- *   ticket stub below (title, venue, tear line, date, time, price). Your city first.
+ * - EventRail: big swipeable event cards — liquid-glass host pill with Follow on top and a slim
+ *   glass ticket bar below (date, title, time, price). Your city first.
  * - PopularRow: the most-joined events as a centred spotlight carousel — one large poster, its
  *   details and Book tickets underneath, dots below. Swipe on touch, arrows with a mouse.
  */
@@ -87,7 +87,7 @@ export function EventRail({ match }: { match: (e: EventItem) => boolean }) {
         return (
           <li key={e.slug} className="relative aspect-[3/4.2] w-[272px] shrink-0 snap-start overflow-hidden rounded-[30px] bg-[#1c1c1f] md:w-[296px]">
             <Photo id={e.cover} alt="" w={640} h={900} className="absolute inset-0 h-full w-full transition-transform duration-700 hover:scale-[1.03]" />
-            <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/.25)_0%,transparent_30%,transparent_55%,rgb(0_0_0/.55)_100%)]" />
+            <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/.25)_0%,transparent_28%,transparent_75%,rgb(0_0_0/.45)_100%)]" />
             <Link href={`/events/${e.slug}`} className="absolute inset-0" aria-label={`${e.title}${e.subtitle ? ` ${e.subtitle}` : ""}, ${fmtDate(e.startsAt, { day: "numeric", month: "long" })}`} />
 
             {/* host */}
@@ -100,29 +100,21 @@ export function EventRail({ match }: { match: (e: EventItem) => boolean }) {
               <FollowButton name={e.host.name} on={!!on} onToggle={() => toggle(e.host.name)} />
             </div>
 
-            {/* ticket stub: title above the tear line; date, time and price below it */}
-            <div className="ticket-shell liquid-glass pointer-events-none absolute inset-x-3 bottom-3 rounded-[22px] text-white" style={{ "--notch": "9px", "--notch-y": "calc(100% - 62px)" } as React.CSSProperties}>
-              <div className="px-4 pb-3 pt-3.5">
-                <h3 className="poster line-clamp-2 text-[23px]">{e.title}</h3>
-                <p className="mt-1.5 truncate text-[12px] text-white/70">
-                  {e.venue}, {e.city}
+            {/* slim ticket bar: date | tear line | title and time, price */}
+            <div className="liquid-glass pointer-events-none absolute inset-x-2.5 bottom-2.5 flex h-[54px] items-center gap-2.5 rounded-[18px] pl-3 pr-2 text-white">
+              <p className="num flex w-7 shrink-0 flex-col items-center leading-none">
+                <span className="text-[18px] font-bold tracking-[-0.03em]">{fmtDate(e.startsAt, { day: "numeric" })}</span>
+                <span className="mt-0.5 text-[8.5px] font-semibold uppercase tracking-[0.1em] text-[#ffb36b]">{fmtDate(e.startsAt, { month: "short" })}</span>
+              </p>
+              <span aria-hidden className="h-8 border-l border-dashed border-white/35" />
+              <div className="min-w-0 flex-1 leading-tight">
+                <h3 className="truncate text-[13.5px] font-semibold tracking-[-0.01em]">{e.title}</h3>
+                <p className="num mt-0.5 flex items-center gap-1.5 truncate text-[11px] text-white/65">
+                  {live && <span className="live-dot h-1.5 w-1.5 shrink-0 rounded-full bg-flame" />}
+                  {live ? "Live" : fmtDate(e.startsAt, { weekday: "short" })} · {fmtTime(e.startsAt)}
                 </p>
               </div>
-              <div className="relative flex h-[62px] items-center gap-3 px-4 before:absolute before:inset-x-4 before:top-0 before:border-t before:border-dashed before:border-white/35">
-                <p className="num flex items-baseline gap-1">
-                  <span className="text-[28px] font-bold leading-none tracking-[-0.04em]">{fmtDate(e.startsAt, { day: "numeric" })}</span>
-                  <span className="text-[11px] font-semibold uppercase text-[#ffb36b]">{fmtDate(e.startsAt, { month: "short" })}</span>
-                </p>
-                <span aria-hidden className="h-7 w-px bg-white/20" />
-                <p className="min-w-0 flex-1 leading-tight">
-                  <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/60">
-                    {live && <span className="live-dot h-1.5 w-1.5 rounded-full bg-flame" />}
-                    {live ? "Live" : fmtDate(e.startsAt, { weekday: "long" })}
-                  </span>
-                  <span className="num block whitespace-nowrap text-[13px] font-semibold">{fmtTime(e.startsAt)}</span>
-                </p>
-                <span className="num shrink-0 rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-[#111]">{price === 0 ? "Free" : gbp(price)}</span>
-              </div>
+              <span className="num shrink-0 rounded-full bg-white px-2.5 py-1 text-[12px] font-bold text-[#111]">{price === 0 ? "Free" : gbp(price)}</span>
             </div>
           </li>
         );
