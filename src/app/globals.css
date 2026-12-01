@@ -19,11 +19,11 @@
   --color-fg-2: rgb(20 19 18 / 0.72);
   --color-fg-3: rgb(20 19 18 / 0.52);
 
-  --color-flame: #f5555d;
-  --color-flame-2: #ff6f76;
-  --color-flame-deep: #e03e47;
+  --color-flame: #e0353f;
+  --color-flame-2: #ea4d56;
+  --color-flame-deep: #c22832;
   --color-blush: #ffe3e5;
-  --color-ember: #a8242c;
+  --color-ember: #8a1b22;
   --color-paper: #ffffff;
   --color-paper-2: #f4f4f4;
 
@@ -97,7 +97,7 @@ body {
     backdrop-filter: blur(26px) saturate(200%);
     -webkit-backdrop-filter: blur(26px) saturate(200%);
   }
-  .icon-chip { background: #f5555d; color: #fff; }
+  .icon-chip { background: #e0353f; color: #fff; }
   .blob { display: none; }
 }
 

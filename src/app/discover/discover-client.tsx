@@ -68,7 +68,7 @@ export function DiscoverClient() {
         </p>
         <div className="flex items-center gap-4">
           <label className="flex cursor-pointer items-center gap-2 text-fg-2">
-            <input type="checkbox" checked={freeOnly} onChange={(e) => setFreeOnly(e.target.checked)} className="accent-[#f5555d]" /> Free only
+            <input type="checkbox" checked={freeOnly} onChange={(e) => setFreeOnly(e.target.checked)} className="accent-[#e0353f]" /> Free only
           </label>
           <label className="flex items-center gap-2 text-fg-2">
             <span className="hidden sm:inline">Sort</span>

@@ -118,7 +118,7 @@ export default function HostParty() {
                     <>
                       <Field label="Guest limit">
                         <div className="flex items-center gap-4">
-                          <input type="range" min={5} max={200} value={d.capacity} onChange={(e) => set("capacity", +e.target.value)} className="flex-1 accent-[#f5555d]" aria-label="Guest limit" />
+                          <input type="range" min={5} max={200} value={d.capacity} onChange={(e) => set("capacity", +e.target.value)} className="flex-1 accent-[#e0353f]" aria-label="Guest limit" />
                           <span className="num w-12 text-right text-[18px]">{d.capacity}</span>
                         </div>
                       </Field>

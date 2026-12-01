@@ -43,7 +43,7 @@ export function Invitation({ d }: { d: PartyDraft }) {
     : new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" }).format(when);
 
   return (
-    <div className="on-photo relative isolate mx-auto aspect-[9/16] w-full max-w-[400px] overflow-hidden rounded-[6px] bg-[#f5555d]">
+    <div className="on-photo relative isolate mx-auto aspect-[9/16] w-full max-w-[400px] overflow-hidden rounded-[6px] bg-[#e0353f]">
       {/* Photo on top, solid ticket block below — no blending */}
       <div className="absolute inset-x-0 top-0 h-[44%] border-b border-dashed border-white/70">
         <Photo id={d.cover} alt="" w={800} className="h-full w-full" />

@@ -173,8 +173,8 @@ export function SeatPicker({ event }: { event: EventItem }) {
               <svg viewBox="0 0 400 40" className="w-[min(560px,90%)]" aria-hidden>
                 <defs>
                   <linearGradient id="stageGlow" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stopColor="#f5555d" stopOpacity=".9" />
-                    <stop offset="1" stopColor="#f5555d" stopOpacity=".9" />
+                    <stop offset="0" stopColor="#e0353f" stopOpacity=".9" />
+                    <stop offset="1" stopColor="#e0353f" stopOpacity=".9" />
                   </linearGradient>
                 </defs>
                 <path d="M10 30 Q200 0 390 30 L370 40 Q200 14 30 40 Z" fill="url(#stageGlow)" />
