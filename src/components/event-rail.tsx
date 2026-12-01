@@ -4,8 +4,9 @@
  * Home event rows.
  * - EventRail: big swipeable event cards — host pill with Follow on top, heavy uppercase title,
  *   an orange LIVE/date pill, time, going count and an avatar stack. Your city first.
- * - PopularRow: the most-joined events on a curved row; cards tilt and dip as they leave the
- *   centre, each with a blue date pill on its top edge.
+ * - PopularRow: the most-joined events fanned like a hand of tickets — the top pick upright in
+ *   the middle (orange date pill), the rest tilting and dipping outwards (blue pills).
+ *   Hover/focus lifts a card, straightens it and brings it forward.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -121,64 +122,59 @@ export function EventRail({ match }: { match: (e: EventItem) => boolean }) {
 }
 
 export function PopularRow() {
-  const events = useMemo(() => [...EVENTS].sort((a, b) => b.joined - a.joined), []);
-  const sc = useRef<HTMLUListElement>(null);
+  // Most popular sits upright in the middle; the rest alternate outwards
+  const fan = useMemo(() => {
+    const ranked = [...EVENTS].sort((a, b) => b.joined - a.joined);
+    const out: EventItem[] = [];
+    ranked.forEach((e, i) => (i % 2 ? out.unshift(e) : out.push(e)));
+    return { list: out, top: out.indexOf(ranked[0]) };
+  }, []);
+  const sc = useRef<HTMLDivElement>(null);
 
-  // Curve: cards tilt and dip with their distance from the centre (direct DOM writes, no re-render)
-  const bend = () => {
-    const el = sc.current;
-    if (!el) return;
-    const mid = el.scrollLeft + el.clientWidth / 2;
-    for (const c of Array.from(el.children) as HTMLElement[]) {
-      const o = Math.max(-1.6, Math.min(1.6, (c.offsetLeft + c.offsetWidth / 2 - mid) / (el.clientWidth / 2)));
-      c.style.transform = `translateY(${o * o * 16}px) rotate(${o * 8}deg)`;
-    }
-  };
-
+  // Phones scroll the fan: start centred on the top pick
   useIsoLayoutEffect(() => {
     const el = sc.current;
-    if (!el) return;
-    const second = el.children[1] as HTMLElement | undefined;
-    if (second) el.scrollLeft = second.offsetLeft + second.offsetWidth / 2 - el.clientWidth / 2;
-    bend();
-    const ro = new ResizeObserver(bend);
-    ro.observe(el);
-    return () => ro.disconnect();
+    if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
   }, []);
 
-  let raf = 0;
-  const onScroll = () => {
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(bend);
-  };
-
   return (
-    <ul
-      ref={sc}
-      onScroll={onScroll}
-      aria-label="Popular events"
-      className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-[calc(50%-85px)] pb-12 pt-5 md:mx-0 md:px-[calc(50%-100px)]"
-    >
-      {events.map((e) => {
-        const d = Number(fmtDate(e.startsAt, { day: "numeric" }));
-        return (
-          <li key={e.slug} className="relative w-[170px] shrink-0 snap-center origin-bottom will-change-transform md:w-[200px]">
-            <Link href={`/events/${e.slug}`} className="block">
-              <span className="relative block aspect-[3/4] overflow-hidden rounded-[26px] bg-[#1c1c1f]">
-                <Photo id={e.cover} alt="" w={420} h={560} className="h-full w-full" />
-                <span className="absolute inset-x-0 bottom-0 bg-[linear-gradient(180deg,transparent,rgb(0_0_0/.75))] px-3.5 pb-3 pt-10">
-                  <span className="line-clamp-2 text-[13.5px] font-semibold leading-tight text-white">{e.title}</span>
-                  <span className="num mt-0.5 block text-[11px] text-white/65">{e.city}</span>
+    <div ref={sc} className="no-scrollbar -mx-5 overflow-x-auto md:mx-0 md:overflow-visible">
+      <ul aria-label="Popular events" className="mx-auto flex w-max px-10 pb-16 pt-9">
+        {fan.list.map((e, i) => {
+          const d = i - (fan.list.length - 1) / 2; // symmetric curve
+          const day = Number(fmtDate(e.startsAt, { day: "numeric" }));
+          const top = i === fan.top;
+          return (
+            <li
+              key={e.slug}
+              className="group relative -ml-8 w-[150px] shrink-0 [z-index:var(--z)] first:ml-0 focus-within:[z-index:60] hover:[z-index:60] md:-ml-7 md:w-[196px]"
+              style={{ "--z": Math.round(20 - Math.abs(d) * 2) + (top ? 1 : 0) } as React.CSSProperties}
+            >
+              <Link
+                href={`/events/${e.slug}`}
+                style={{ "--r": `${d * 5}deg`, "--y": `${d * d * 4}px` } as React.CSSProperties}
+                className="relative block origin-bottom transition-transform duration-500 ease-[var(--ease-out-soft)] [transform:translateY(var(--y))_rotate(var(--r))] hover:[transform:translateY(calc(var(--y)-22px))_rotate(0deg)_scale(1.06)] focus-visible:[transform:translateY(calc(var(--y)-22px))_rotate(0deg)_scale(1.06)]"
+              >
+                <span className="relative block aspect-[3/4] overflow-hidden rounded-[24px] bg-[#1c1c1f] shadow-[0_20px_40px_-12px_rgb(0_0_0/.9)] ring-1 ring-white/10">
+                  <Photo id={e.cover} alt="" w={420} h={560} className="h-full w-full" />
+                  <span className="absolute inset-x-0 bottom-0 bg-[linear-gradient(180deg,transparent,rgb(0_0_0/.8))] px-3 pb-3 pt-10">
+                    <span className="line-clamp-2 text-[13px] font-semibold leading-tight text-white md:text-[14px]">{e.title}</span>
+                    <span className="num mt-0.5 block text-[11px] text-white/65">
+                      {e.city} · {k(e.joined)} going
+                    </span>
+                  </span>
                 </span>
-              </span>
-              <span className="num absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-sky px-3.5 py-1 text-[15px] font-medium text-white shadow-[0_6px_16px_rgb(47_140_255/.4)]">
-                {d}
-                <sup className="text-[9px]">{ordinal(d)}</sup> {fmtDate(e.startsAt, { month: "short" }).toLowerCase()}
-              </span>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+                <span
+                  className={`num absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1 text-[14px] font-medium text-white md:text-[15px] ${top ? "bg-flame shadow-[0_6px_16px_rgb(255_90_36/.45)]" : "bg-sky shadow-[0_6px_16px_rgb(47_140_255/.4)]"}`}
+                >
+                  {day}
+                  <sup className="text-[9px]">{ordinal(day)}</sup> {fmtDate(e.startsAt, { month: "short" }).toLowerCase()}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
