@@ -32,13 +32,13 @@ export default function Home() {
           <Greeting />
           <LocationPill />
         </div>
-        <h1 className="mt-3 text-[19px] font-semibold leading-[1.15] tracking-[-0.03em] sm:text-[22px]">
+        <h1 className="mt-4 text-[19px] font-semibold leading-[1.15] tracking-[-0.03em] sm:text-[22px]">
           Don&apos;t just discover events. <span className="aurora-text">Make them happen.</span>
         </h1>
       </section>
 
       {/* Categories + upcoming events on the spring arc */}
-      <div className="mt-6">
+      <div className="mt-10">
         <SocialFeed />
       </div>
 
