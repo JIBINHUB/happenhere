@@ -75,18 +75,18 @@ export function EventRail({ match }: { match: (e: EventItem) => boolean }) {
             <Link href={`/events/${e.slug}`} className="absolute inset-0" aria-label={`${e.title}${e.subtitle ? ` ${e.subtitle}` : ""}, ${fmtDate(e.startsAt, { day: "numeric", month: "long" })}`} />
 
             {/* host */}
-            <div className="absolute inset-x-3 top-3 flex items-center gap-2.5 rounded-full border border-white/10 bg-black/50 p-1.5">
+            <div className="liquid-glass absolute inset-x-3 top-3 flex items-center gap-2.5 rounded-full p-1.5">
               <Photo id={e.host.avatar} alt="" w={80} h={80} className="h-9 w-9 shrink-0 rounded-full" />
               <div className="min-w-0 flex-1 leading-tight">
                 <p className="truncate text-[14px] font-medium text-white">{e.host.name}</p>
-                <p className="num truncate text-[9.5px] uppercase tracking-[0.06em] text-white/55">{k(e.joined)} going</p>
+                <p className="num truncate text-[9.5px] uppercase tracking-[0.06em] text-white/65">{k(e.joined)} going</p>
               </div>
               <button
                 type="button"
                 onClick={() => toggle(e.host.name)}
                 aria-pressed={!!on}
                 aria-label={on ? `Unfollow ${e.host.name}` : `Follow ${e.host.name}`}
-                className="relative rounded-full bg-white/10 px-3.5 py-1.5 text-[12px] font-medium text-sun transition-colors hover:bg-white/15"
+                className="glass-chip relative rounded-full px-3.5 py-1.5 text-[12px] font-medium text-sun transition-colors hover:bg-white/20"
               >
                 {on ? <span className="text-white/75">Following</span> : "Follow"}
               </button>
@@ -110,7 +110,7 @@ export function EventRail({ match }: { match: (e: EventItem) => boolean }) {
                   {AVATARS.slice(i % 3, (i % 3) + 1).map((a) => (
                     <Photo key={a} id={a} alt="" w={60} h={60} className="h-7 w-7 rounded-full ring-2 ring-black" />
                   ))}
-                  <span className="num grid h-7 w-7 place-items-center rounded-full bg-white/15 text-[9.5px] font-semibold text-white ring-2 ring-black">+{(e.joined % 40) + 9}</span>
+                  <span className="num grid h-7 w-7 place-items-center glass-chip rounded-full text-[9.5px] font-semibold text-white backdrop-blur-md">+{(e.joined % 40) + 9}</span>
                 </span>
               </div>
             </div>
