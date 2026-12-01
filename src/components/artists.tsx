@@ -60,7 +60,7 @@ export function Artists() {
         <DemoBadge className="shrink-0 whitespace-nowrap" />
       </div>
 
-      <ul className="edge-fade no-scrollbar -mx-5 mt-14 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 md:mx-0 md:px-0">
+      <ul className="edge-fade no-scrollbar -mx-5 mt-14 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-3 md:mx-0 md:scroll-px-0 md:px-0">
         {ARTISTS.map((a) => {
           const on = !!saved[a.name];
           return (

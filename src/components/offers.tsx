@@ -81,7 +81,7 @@ export function Offers() {
         <OfferArt />
       </div>
 
-      <ul className="edge-fade no-scrollbar -mx-5 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 md:mx-0 md:px-0">
+      <ul className="edge-fade no-scrollbar -mx-5 mt-6 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 md:mx-0 md:scroll-px-0 md:px-0">
         {OFFERS.map((o) => {
           const Icon = o.icon;
           return (

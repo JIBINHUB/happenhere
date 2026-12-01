@@ -121,7 +121,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
 
         <section className="mt-7" aria-labelledby="gallery">
           <h2 id="gallery" className="text-[18px] font-semibold tracking-[-0.02em]">Gallery</h2>
-          <div className="no-scrollbar -mx-5 mt-3 flex snap-x gap-3 overflow-x-auto px-5 lg:mx-0 lg:px-0">
+          <div className="no-scrollbar -mx-5 mt-3 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 lg:mx-0 lg:scroll-px-0 lg:px-0">
             {e.gallery.map((g) => (
               <Photo key={g} id={g} alt={`${e.title} gallery photo`} w={600} h={460} className="aspect-[4/3] w-[64%] shrink-0 snap-start rounded-[22px] sm:w-[44%]" />
             ))}
