@@ -215,7 +215,5 @@ html[data-nav="back"]::view-transition-new(root) { animation: bx-return 0.48s cu
 @keyframes bx-drop { to { opacity: 0; transform: translateY(11vh) scale(0.98); } }
 @keyframes bx-return { from { opacity: 0.2; transform: scale(0.93); } }
 
-/* Brand line: blue into the logo's violet, magenta and peach — progress bars, steppers and rules */
+/* Brand line: blue into the logo's violet, magenta and peach — progress bars and steppers */
 .brand-line { background-image: linear-gradient(90deg, #2f8cff 0%, #7b2ff7 36%, #f012b4 68%, #ff9a5e 100%); }
-.rule-l { background-image: linear-gradient(90deg, transparent, rgb(47 140 255 / 0.9) 55%, #7b2ff7); }
-.rule-r { background-image: linear-gradient(90deg, #f012b4, rgb(255 154 94 / 0.9) 45%, transparent); }

@@ -22,11 +22,11 @@ const CATS: Cat[] = [
 function SectionLine({ id, children }: { id: string; children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-4">
-      <span aria-hidden className="rule-l h-px flex-1" />
+      <span aria-hidden className="h-px flex-1 bg-[linear-gradient(90deg,transparent,rgb(255_255_255/.28))]" />
       <h2 id={id} className="whitespace-nowrap text-[13px] font-medium uppercase !tracking-[0.28em] text-fg-2">
         {children}
       </h2>
-      <span aria-hidden className="rule-r h-px flex-1" />
+      <span aria-hidden className="h-px flex-1 bg-[linear-gradient(270deg,transparent,rgb(255_255_255/.28))]" />
     </div>
   );
 }
