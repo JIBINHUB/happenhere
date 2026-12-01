@@ -7,7 +7,6 @@ import { IBell, IChart, IHome, IMegaphone, IParty, ISearch, ITicket } from "./ic
 
 const NAV = [
   { href: "/", label: "Home", icon: IHome },
-  { href: "/discover", label: "Search", icon: ISearch },
   { href: "/host", label: "Party", icon: IParty },
   { href: "/make-it-happen", label: "Happen", icon: IMegaphone },
   { href: "/organise", label: "Sell", icon: IChart },

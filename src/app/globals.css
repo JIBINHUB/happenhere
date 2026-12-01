@@ -122,17 +122,6 @@ body {
     radial-gradient(circle var(--notch) at 100% var(--notch-y), transparent 98%, #000) right / 51% 100% no-repeat;
 }
 
-/* Tiny ticket stub: rounded ends with a punched notch on each side */
-.ticket-count {
-  border-radius: 6px;
-  -webkit-mask:
-    radial-gradient(circle 3.5px at 0 50%, transparent 96%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle 3.5px at 100% 50%, transparent 96%, #000) right / 51% 100% no-repeat;
-  mask:
-    radial-gradient(circle 3.5px at 0 50%, transparent 96%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle 3.5px at 100% 50%, transparent 96%, #000) right / 51% 100% no-repeat;
-}
-
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
