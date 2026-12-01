@@ -4,6 +4,7 @@ import { AvatarStack, DemoBadge, Photo, Pill, SectionHead, SeeAll } from "@/comp
 import { IArrowRight } from "@/components/icons";
 import { Greeting } from "@/components/greeting";
 import { LocationPill } from "@/components/location-pill";
+import { Offers } from "@/components/offers";
 import { Reveal } from "@/components/reveal";
 import { SocialFeed } from "@/components/social-feed";
 import { StoriesRow } from "@/components/stories";
@@ -41,6 +42,9 @@ export default function Home() {
       </div>
 
       {/* FOUR PILLARS */}
+      {/* OFFERS */}
+      <Offers />
+
       <section className="mt-12" aria-labelledby="pillars">
         <SectionHead title={<span id="pillars"><span className="accent">Four ways to</span> make it happen</span>} />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
