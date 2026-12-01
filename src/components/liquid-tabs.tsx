@@ -90,7 +90,19 @@ export function LiquidTabs({ tabs, value, onChange, label }: { tabs: LiquidTab[]
               )}
             >
               {t.label}
-              <sup className={clsx("num ml-1 text-[10px]", on ? "text-white/75" : "text-fg-3")}>{t.count}</sup>
+              {/* count as a tiny ticket stub */}
+              <motion.span
+                aria-label={`${t.count} events`}
+                className={clsx(
+                  "ticket-count num ml-2 inline-flex h-[19px] min-w-[27px] items-center justify-center px-1.5 text-[11px] font-bold leading-none transition-colors duration-300",
+                  on ? "bg-white text-flame" : "bg-tint-2 text-fg-2",
+                )}
+                initial={false}
+                animate={reduce ? { rotate: on ? -8 : 0 } : { rotate: on ? -8 : 0, scale: on ? [1, 1.28, 1] : 1 }}
+                transition={{ rotate: { type: "spring", stiffness: 300, damping: 12 }, scale: { duration: 0.45, delay: on ? 0.18 : 0 } }}
+              >
+                {String(t.count).padStart(2, "0")}
+              </motion.span>
             </motion.button>
           );
         })}
