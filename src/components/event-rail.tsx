@@ -2,8 +2,8 @@
 
 /**
  * Home event rows.
- * - EventRail: big swipeable event cards — liquid-glass host pill with Follow on top and a caption
- *   on the photo below (date and time, title, venue, price). Your city first.
+ * - EventRail: big swipeable event cards — liquid-glass host pill with Follow on top and a centred
+ *   caption below (title, date and time, price shaped like a ticket). Your city first.
  * - PopularRow: the most-joined events as a centred spotlight carousel — one large poster, its
  *   details and Book tickets underneath, dots below. Swipe on touch, arrows with a mouse.
  */
@@ -100,9 +100,10 @@ export function EventRail({ match }: { match: (e: EventItem) => boolean }) {
               <FollowButton name={e.host.name} on={!!on} onToggle={() => toggle(e.host.name)} />
             </div>
 
-            {/* caption set straight on the photo: when, title, then venue and price */}
-            <div className="pointer-events-none absolute inset-x-4 bottom-4 text-white">
-              <p className="num flex items-center gap-1.5 text-[11px] uppercase !tracking-[0.12em] text-[#ffb98a]">
+            {/* centred caption on the photo: title, when, and the price as a little ticket */}
+            <div className="pointer-events-none absolute inset-x-4 bottom-3.5 flex flex-col items-center text-center text-white">
+              <h3 className="poster line-clamp-2 text-[22px] leading-[1.02]">{e.title}</h3>
+              <p className="num mt-1.5 flex items-center justify-center gap-1.5 whitespace-nowrap text-[11px] uppercase !tracking-[0.12em] text-white/70">
                 {live && (
                   <>
                     <span className="live-dot h-1.5 w-1.5 rounded-full bg-flame" /> Live <span className="text-white/35">·</span>
@@ -112,11 +113,16 @@ export function EventRail({ match }: { match: (e: EventItem) => boolean }) {
                 <span className="text-white/35">·</span>
                 {fmtTime(e.startsAt)}
               </p>
-              <h3 className="mt-1.5 truncate text-[20px] font-semibold leading-tight tracking-[-0.025em]">{e.title}</h3>
-              <div className="mt-2.5 flex items-baseline justify-between gap-3 border-t border-white/20 pt-2.5">
-                <p className="truncate text-[12.5px] text-white/65">{e.venue}</p>
-                <p className="num shrink-0 text-[14px]">{price === 0 ? "Free" : gbp(price)}</p>
-              </div>
+              <p
+                className="ticket-shell mt-3 flex h-9 items-stretch rounded-[10px] bg-[linear-gradient(100deg,#7b2ff7_0%,#f012b4_55%,#ff9a5e_100%)]"
+                style={{ "--notch": "5px", "--notch-y": "50%" } as React.CSSProperties}
+              >
+                <span className="flex items-center pl-4 pr-2.5 text-[9.5px] font-semibold uppercase tracking-[0.18em] text-white/85">
+                  {price === 0 ? "Entry" : "From"}
+                </span>
+                <span aria-hidden className="my-2 border-l border-dashed border-white/70" />
+                <span className="num flex items-center pl-2.5 pr-4 text-[17px] font-bold !tracking-[-0.02em]">{price === 0 ? "Free" : gbp(price)}</span>
+              </p>
             </div>
           </li>
         );
