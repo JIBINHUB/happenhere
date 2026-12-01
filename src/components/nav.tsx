@@ -22,31 +22,19 @@ const TITLES: [string, string][] = [
 ];
 
 /**
- * Brand mark: a flat red tile with a white lowercase "h" whose stem pops a
- * little confetti burst — part monogram, part party popper.
+ * Wordmark: red script "happen" with rounded capitals "HERE", no background.
+ * Fonts (Pacifico, Nunito — both OFL, Google Fonts) are linked in the root layout.
  */
-export function LogoMark({ size = 32, className }: { size?: number; className?: string }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden className={className}>
-      <rect width="32" height="32" rx="11" fill="#e0353f" />
-      <path d="M10.5 11v12.5M10.5 18a4.75 4.75 0 0 1 9.5 0v5.5" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      <g stroke="#fff" strokeWidth="2" strokeLinecap="round">
-        <path d="M10.5 7.2V5.6" />
-        <path d="M13.6 8.1l1.1-1.1" />
-        <path d="M7.4 8.1L6.3 7" />
-      </g>
-      <circle cx="22.6" cy="9.4" r="1.7" fill="#fff" />
-      <circle cx="18.2" cy="6.6" r="1" fill="#fff" fillOpacity=".8" />
-    </svg>
-  );
-}
-
 export function Logo({ className }: { className?: string }) {
   return (
-    <Link href="/" className={clsx("flex items-center gap-2.5", className)} aria-label="Happen Here home">
-      <LogoMark size={32} />
-      <span className="font-display text-[19px] font-bold tracking-[-0.04em]">
-        happen<span className="font-light text-fg-2">here</span>
+    <Link href="/" className={clsx("group inline-flex shrink-0", className)} aria-label="Happen Here home">
+      <span className="inline-flex flex-col items-center pb-[4px] text-flame transition-transform duration-300 ease-[var(--ease-out-soft)] group-hover:-rotate-3 group-active:scale-95">
+        <span className="font-logo text-[26px] leading-[1.35]" aria-hidden>
+          happen
+        </span>
+        <span className="font-logo-caps mt-[3px] pl-[0.36em] text-[9.5px] font-extrabold leading-none tracking-[0.36em]" aria-hidden>
+          HERE
+        </span>
       </span>
     </Link>
   );
@@ -73,13 +61,8 @@ export function Nav() {
     <header className="relative z-40">
       <div className="mx-auto flex h-[84px] max-w-[1240px] items-center justify-between gap-3 px-5 md:px-8">
         <div className="flex min-w-0 items-center gap-3">
-          <Link href="/" aria-label="Happen Here home" className="soft-btn grid h-[52px] w-[52px] shrink-0 place-items-center rounded-full">
-            <LogoMark size={30} />
-          </Link>
-          <div className="min-w-0 leading-tight">
-            <p className="truncate text-[22px] font-medium tracking-[-0.03em]">{title}</p>
-            <p className="hidden text-[12px] text-fg-3 sm:block">happen here</p>
-          </div>
+          <Logo />
+          {title !== "Home" && <p className="hidden truncate text-[20px] font-medium tracking-[-0.03em] sm:block">{title}</p>}
         </div>
         <div className="flex items-center gap-2">
           <Link href="/tickets" aria-label="Notifications, 3 new" className="soft-btn flex h-[52px] items-center gap-2 rounded-full px-4">

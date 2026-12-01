@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Ticket selector: a segmented rail where the active segment is a black ticket capsule
+ * Ticket selector: a segmented rail where the active segment is a red ticket capsule with a yellow count stub
  * with a punched perforation before its count. The capsule stretches as it travels
  * (leading edge fast, trailing edge soft) and a faint highlight follows the pointer.
  */
@@ -77,11 +77,14 @@ export function LiquidTabs({ tabs, value, onChange, label }: { tabs: LiquidTab[]
         {box && (
           <motion.span
             aria-hidden
-            className="pointer-events-none absolute bottom-1 top-1 rounded-full bg-[#141312] shadow-[inset_0_1px_0_rgb(255_255_255/.16),0_6px_16px_rgb(20_19_18/.22)]"
+            className="pointer-events-none absolute bottom-1 top-1 overflow-hidden rounded-full bg-flame shadow-[0_8px_20px_rgb(224_53_63/.35)]"
             initial={false}
             animate={{ left: box.left, right: box.right }}
             transition={reduce ? still : { left: box.dir === 1 ? soft : fast, right: box.dir === 1 ? fast : soft }}
-          />
+          >
+            {/* yellow count stub */}
+            <span className="absolute inset-y-0 right-0 w-[52px] bg-sun" />
+          </motion.span>
         )}
         {tabs.map((t) => {
           const on = value === t.id;
@@ -115,14 +118,14 @@ export function LiquidTabs({ tabs, value, onChange, label }: { tabs: LiquidTab[]
               <span className="flex items-center pl-5 pr-3">{t.label}</span>
               {/* perforation: punched only on the selected ticket */}
               <span aria-hidden className="relative w-px self-stretch">
-                <span className={clsx("absolute inset-y-[9px] left-0 border-l border-dashed transition-colors duration-300", on ? "border-white/35" : "border-[#141312]/15")} />
+                <span className={clsx("absolute inset-y-[9px] left-0 border-l border-dashed transition-colors duration-300", on ? "border-transparent" : "border-[#141312]/15")} />
                 <span className={clsx("absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-white transition-transform duration-300", on ? "scale-100 delay-200" : "scale-0")} />
                 <span className={clsx("absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-white transition-transform duration-300", on ? "scale-100 delay-200" : "scale-0")} />
               </span>
-              <span className="flex min-w-[46px] items-center justify-center overflow-hidden pl-2.5 pr-3.5">
+              <span className="flex w-[52px] items-center justify-center overflow-hidden pr-0.5">
                 <motion.span
                   key={on ? "on" : "off"}
-                  className={clsx("num text-[12px] font-bold", on ? "text-[#ff5a62]" : "text-fg-3")}
+                  className={clsx("num text-[12.5px] font-bold", on ? "text-[#8a0f16]" : "text-fg-3")}
                   initial={reduce || !on ? false : { y: 14, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ type: "spring", stiffness: 340, damping: 22, delay: 0.12 }}

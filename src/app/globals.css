@@ -20,6 +20,7 @@
   --color-fg-3: rgb(20 19 18 / 0.52);
 
   --color-flame: #e0353f;
+  --color-sun: #ffcb2d;
   --color-flame-2: #ea4d56;
   --color-flame-deep: #c22832;
   --color-blush: #ffe3e5;
@@ -101,6 +102,10 @@ body {
   .icon-chip { background: #e0353f; color: #fff; }
   .blob { display: none; }
 }
+
+/* Logo lettering */
+.font-logo { font-family: "Pacifico", cursive; }
+.font-logo-caps { font-family: "Nunito", var(--font-sans); }
 
 /* Numbers: Google Sans semibold, even-width digits — sits outside the layer so it wins over light utility weights */
 .num {
