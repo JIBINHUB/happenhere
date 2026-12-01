@@ -59,22 +59,28 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Liquid-glass backdrop: violet glow falling from the top, with a few still glass droplets.
-   All gradients — no blur filters, no animation. */
+/* Backdrop: one soft blend of the logo colours (violet → magenta → peach) melting into near-black,
+   with two slanted silk-like ribbons. Gradients only — no shapes with edges, blur filters or animation. */
 .ambient {
   position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
   background:
-    radial-gradient(120% 55% at 50% -8%, rgb(112 62 214 / 0.55), transparent 70%),
-    radial-gradient(55% 38% at 100% 8%, rgb(214 40 164 / 0.22), transparent 70%),
-    radial-gradient(60% 42% at 0% 62%, rgb(84 60 200 / 0.2), transparent 70%),
-    radial-gradient(70% 40% at 80% 108%, rgb(255 110 70 / 0.1), transparent 70%),
+    radial-gradient(90% 46% at 8% -6%, rgb(123 47 247 / 0.5), transparent 72%),
+    radial-gradient(70% 40% at 62% -10%, rgb(241 7 163 / 0.26), transparent 72%),
+    radial-gradient(60% 34% at 104% 4%, rgb(255 164 92 / 0.18), transparent 74%),
+    radial-gradient(80% 50% at 106% 70%, rgb(123 47 247 / 0.17), transparent 72%),
+    radial-gradient(75% 45% at -8% 104%, rgb(241 7 163 / 0.11), transparent 72%),
     var(--color-ink);
 }
 .ambient::before, .ambient::after {
-  content: ""; position: absolute; aspect-ratio: 1; border-radius: 50%;
-  background:
-    radial-gradient(circle at 32% 24%, rgb(255 255 255 / 0.2), transparent 17%),
-    radial-gradient(circle at 50% 50%, transparent 56%, rgb(189 164 255 / 0.08) 66%, rgb(255 255 255 / 0.11) 70%, transparent 70.8%);
+  content: ""; position: absolute; left: -40%; width: 180%; transform: rotate(-18deg);
+}
+.ambient::before {
+  top: 6%; height: 46%;
+  background: radial-gradient(50% 22% at 50% 50%, rgb(189 110 255 / 0.17), rgb(241 7 163 / 0.07) 55%, transparent 100%);
+}
+.ambient::after {
+  top: 52%; height: 52%;
+  background: radial-gradient(50% 20% at 46% 50%, rgb(255 96 150 / 0.09), rgb(123 47 247 / 0.07) 55%, transparent 100%);
 }
 .ambient::before { width: min(78vw, 620px); top: 4%; right: max(-24vw, -200px); }
 .ambient::after { width: min(56vw, 400px); bottom: 6%; left: max(-18vw, -130px); }
