@@ -242,6 +242,3 @@ html[data-nosplash] .bx-splash { display: none; }
 @keyframes bx-splash-out { to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .bx-splash { display: none; } }
 
-/* City pin (minimal): the pin stays still; one thin ring slowly widens and fades behind it */
-.bx-pin-pulse { border: 1.5px solid rgb(240 18 180 / 0.65); animation: bx-pin-ping 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-@keyframes bx-pin-ping { 0% { transform: scale(0.5); opacity: 0.8; } 65%, 100% { transform: scale(1.6); opacity: 0; } }

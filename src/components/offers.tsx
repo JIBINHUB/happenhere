@@ -1,3 +1,6 @@
+"use client";
+
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { ITicket, IParty, IChart, IMegaphone } from "./icons";
 
@@ -69,6 +72,24 @@ function OfferArt() {
 }
 
 export function Offers() {
+  const sc = useRef<HTMLUListElement>(null);
+  const [active, setActive] = useState(0);
+
+  const go = (i: number) => {
+    const el = sc.current;
+    const c = el?.children[i] as HTMLElement | undefined;
+    if (!el || !c) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollTo({ left: c.offsetLeft - 20, behavior: calm ? "auto" : "smooth" });
+  };
+  const onScroll = () => {
+    const el = sc.current;
+    if (!el) return;
+    const kids = Array.from(el.children) as HTMLElement[];
+    const nearest = kids.map((c) => Math.abs(c.offsetLeft - 20 - el.scrollLeft));
+    setActive(nearest.indexOf(Math.min(...nearest)));
+  };
+
   return (
     <section aria-labelledby="offers-title" className="mt-12">
       <div className="flex items-end justify-between gap-4">
@@ -81,22 +102,28 @@ export function Offers() {
         <OfferArt />
       </div>
 
-      <ul className="edge-fade no-scrollbar -mx-5 mt-6 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 md:mx-0 md:scroll-px-0 md:px-0">
+      <ul
+        ref={sc}
+        onScroll={onScroll}
+        aria-label="Offers"
+        className="edge-fade no-scrollbar -mx-5 mt-6 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 md:mx-0 md:scroll-px-0 md:px-0"
+      >
         {OFFERS.map((o) => {
           const Icon = o.icon;
           return (
-            <li key={o.href} className="w-[86%] shrink-0 snap-start sm:w-[420px]">
+            <li key={o.href} className="w-[80%] shrink-0 snap-start sm:w-[420px]">
+              {/* every card is exactly the same size */}
               <Link
                 href={o.href}
-                className={`relative grid min-h-[116px] grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1 overflow-hidden rounded-[26px] border bg-gradient-to-br px-5 py-4 sm:grid-cols-[auto_1fr_auto] ${o.tint} ${o.ring}`}
+                className={`relative grid h-[140px] grid-cols-[auto_1fr] content-center items-center gap-x-4 gap-y-1 overflow-hidden rounded-[26px] border bg-gradient-to-br px-5 sm:h-[120px] sm:grid-cols-[auto_1fr_auto] ${o.tint} ${o.ring}`}
               >
                 <span aria-hidden className={`absolute -left-6 -top-10 h-24 w-24 rounded-full opacity-30 blur-2xl ${o.glow}`} />
                 <span className="relative row-span-2 grid h-14 w-14 shrink-0 place-items-center self-center rounded-[18px] bg-white/12 text-white sm:row-span-1">
                   <Icon size={28} />
                 </span>
                 <span className="relative min-w-0">
-                  <span className="block text-[20px] font-semibold leading-tight tracking-[-0.025em] text-white sm:truncate sm:text-[21px]">{o.lead}</span>
-                  <span className="mt-1 block text-[13.5px] leading-snug text-white/70 sm:truncate">{o.note}</span>
+                  <span className="block truncate text-[19px] font-semibold leading-tight tracking-[-0.025em] text-white sm:text-[21px]">{o.lead}</span>
+                  <span className="mt-1 line-clamp-2 block text-[13px] leading-snug text-white/70 sm:truncate sm:text-[13.5px]">{o.note}</span>
                 </span>
                 <span className="relative col-start-2 mt-1 w-fit border-b border-dashed border-white/70 pb-0.5 text-[14px] font-semibold text-white sm:col-start-3 sm:mt-0">{o.cta}</span>
               </Link>
@@ -104,6 +131,15 @@ export function Offers() {
           );
         })}
       </ul>
+
+      {/* slide dots (tap to jump) */}
+      <div className="mt-4 flex justify-center gap-1.5 md:hidden">
+        {OFFERS.map((o, i) => (
+          <button key={o.href} type="button" onClick={() => go(i)} aria-label={`Show offer ${i + 1}: ${o.lead}`} aria-current={i === active} className="grid h-5 place-items-center px-0.5">
+            <span className={`block h-1.5 rounded-full transition-all duration-300 ${i === active ? "w-5 bg-white" : "w-1.5 bg-white/30"}`} />
+          </button>
+        ))}
+      </div>
     </section>
   );
 }
