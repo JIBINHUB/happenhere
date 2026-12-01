@@ -86,10 +86,10 @@ export function LocationPill() {
         aria-label={`Your city: ${city}. Change city`}
         className="group flex items-center gap-2 text-left md:gap-3 transition-opacity duration-200 hover:opacity-85 active:opacity-70"
       >
-        {/* pin with a gradient fill and a soft pulse, like a live location marker */}
+        {/* pin with a gradient fill and one thin, slow ring */}
         <span aria-hidden className="relative grid h-8 w-8 shrink-0 place-items-center md:h-10 md:w-10">
-          <span className="bx-pin-pulse absolute inset-1 rounded-full" />
-          <svg viewBox="0 0 24 24" className="bx-pin relative h-[26px] w-[26px] md:h-8 md:w-8">
+          <span className="bx-pin-pulse absolute inset-1.5 rounded-full" />
+          <svg viewBox="0 0 24 24" className="relative h-[26px] w-[26px] md:h-8 md:w-8">
             <defs>
               <linearGradient id={`pin${gid}`} x1="5" y1="22" x2="19" y2="3" gradientUnits="userSpaceOnUse">
                 <stop offset="0" stopColor="#7b2ff7" />
