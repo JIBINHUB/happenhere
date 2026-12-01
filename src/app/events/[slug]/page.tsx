@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { EVENTS, fmtDate, fmtTime, gbp, getEvent } from "@/lib/data";
+import { BookingCard } from "@/components/booking-card";
 import { AvatarStack, Chip, Photo } from "@/components/ui";
 import { IAccess, IChevronLeft, IPin, IShield, IVerified } from "@/components/icons";
 import { EventActions, TicketCta } from "./event-client";
@@ -133,26 +134,9 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           <Row icon={<IShield size={19} />} label="Refunds" value={e.terms} />
         </section>
 
-        <section className="card mt-7 rounded-[22px] p-5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-[18px] font-semibold tracking-[-0.02em]">Tickets</h2>
-            <span className="text-[12px] text-fg-3">{e.seating === "reserved" ? "Choose your seats" : "General admission"}</span>
-          </div>
-          <ul className="mt-3 divide-y divide-line">
-            {e.tiers.map((t) => (
-              <li key={t.id} className="flex items-center justify-between py-3.5">
-                <div>
-                  <p className="text-[15px]">{t.name}</p>
-                  <p className={`mt-0.5 text-[12px] ${t.remaining === 0 ? "text-fg-3" : t.remaining < 30 ? "text-flame" : "text-track-fg"}`}>
-                    {t.remaining === 0 ? "Sold out" : t.remaining < 30 ? `${t.remaining} left` : "Available"}
-                  </p>
-                </div>
-                <span className={`num text-[16px] font-medium ${t.remaining === 0 ? "text-fg-3 line-through" : ""}`}>{gbp(t.pricePence)}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-2 text-[12.5px] leading-relaxed text-fg-3">Prices are the full amount you pay — no hidden fees. Sold by {e.host.name}.</p>
-        </section>
+        <div className="mt-7">
+          <BookingCard e={e} />
+        </div>
         <div className="h-8" />
       </div>
 

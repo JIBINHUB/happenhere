@@ -21,19 +21,44 @@ const TITLES: [string, string][] = [
   ["/host", "Host a party"],
 ];
 
-/** Brand mark: a four-point spark filled with the aurora gradient (blue → lilac → peach → amber). */
-export function LogoMark({ size = 34, className }: { size?: number; className?: string }) {
+/**
+ * Brand mark: a bold B with an admit-one ticket sliced through its waist
+ * (violet → magenta → peach), plus a small sparkle. The ticket slides in on load
+ * and nudges forward on hover; the sparkle twinkles.
+ */
+export function LogoMark({ size = 36, className, animate = true }: { size?: number; className?: string; animate?: boolean }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden className={className}>
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden className={clsx("overflow-visible", animate && "bx-animate", className)}>
       <defs>
-        <linearGradient id="bx-spark" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#ffb347" />
-          <stop offset="0.35" stopColor="#ff6a6a" />
-          <stop offset="0.65" stopColor="#a98bf5" />
-          <stop offset="1" stopColor="#56c2f5" />
+        <linearGradient id="bx-b" x1="10" y1="60" x2="52" y2="4" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#7b2ff7" />
+          <stop offset="0.5" stopColor="#f107a3" />
+          <stop offset="1" stopColor="#ffa45c" />
         </linearGradient>
+        <linearGradient id="bx-t" x1="6" y1="40" x2="46" y2="24" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#d61dd0" />
+          <stop offset="0.55" stopColor="#ff3d9a" />
+          <stop offset="1" stopColor="#ffb36b" />
+        </linearGradient>
+        <mask id="bx-notch">
+          <rect x="0" y="0" width="64" height="64" fill="#fff" />
+          <circle cx="6" cy="33" r="3.4" fill="#000" />
+          <circle cx="45" cy="33" r="3.4" fill="#000" />
+        </mask>
       </defs>
-      <path d="M12 1.5c.7 5.6 4.9 9.8 10.5 10.5-5.6.7-9.8 4.9-10.5 10.5C11.3 16.9 7.1 12.7 1.5 12 7.1 11.3 11.3 7.1 12 1.5z" fill="url(#bx-spark)" />
+      {/* B */}
+      <path d="M14 5h20.5C42.6 5 48 10.2 48 17.4c0 4.6-2.4 8.2-6.3 10.2C47 29.6 51 34.3 51 41.2 51 51.3 43.8 59 33.4 59H14z" fill="url(#bx-b)" />
+      {/* ticket, cut out of the B by a dark gap */}
+      <g className="bx-ticket" transform="rotate(-13 28 33)">
+        <rect x="4.5" y="23.5" width="42" height="19" rx="4" fill="var(--color-ink)" />
+        <g mask="url(#bx-notch)">
+          <rect x="6" y="25" width="39" height="16" rx="3" fill="url(#bx-t)" />
+        </g>
+        <path d="M14.5 27.5v11" stroke="var(--color-ink)" strokeWidth="1.6" strokeLinecap="round" strokeDasharray="0.1 3.6" />
+        <path d="M20 37.5l3.2-4.2 2.6 2.6 3.4-5 4.8 6.6" fill="none" stroke="rgb(255 255 255 / .9)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+      {/* sparkle */}
+      <path className="bx-spark" d="M56 2.5c.35 2.9 1.6 4.15 4.5 4.5-2.9.35-4.15 1.6-4.5 4.5-.35-2.9-1.6-4.15-4.5-4.5 2.9-.35 4.15-1.6 4.5-4.5z" fill="#ffa45c" />
     </svg>
   );
 }
@@ -41,8 +66,8 @@ export function LogoMark({ size = 34, className }: { size?: number; className?: 
 export function Logo({ className }: { className?: string }) {
   return (
     <Link href="/" className={clsx("group inline-flex shrink-0 items-center gap-2", className)} aria-label="Brittix home">
-      <LogoMark className="transition-transform duration-700 ease-[var(--ease-out-soft)] group-hover:rotate-90 group-active:scale-90" />
-      <span className="text-[22px] font-medium leading-none tracking-[-0.04em]" aria-hidden>
+      <LogoMark />
+      <span className="text-[23px] font-bold leading-none tracking-[-0.045em]" aria-hidden>
         Brittix
       </span>
     </Link>
