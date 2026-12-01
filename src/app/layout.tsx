@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     "Discover UK events, host free private parties, sell tickets with zero initial platform commission, and make the events your community wants actually happen.",
 };
 
-export const viewport: Viewport = { themeColor: "#0b0b0d", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#0f0f11", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

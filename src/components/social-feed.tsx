@@ -1,14 +1,12 @@
 "use client";
 
 /**
- * Home feed: "Now showing" with quiet category tabs over the editorial poster deck.
+ * Home feed: "Events on sale" (category tabs + big event cards) and the curved "Popular events" row.
  */
 import { useState } from "react";
-import { EVENTS, EventItem } from "@/lib/data";
+import { EventItem } from "@/lib/data";
 import clsx from "clsx";
-import { EventShowcase } from "./event-showcase";
-
-const pad = (n: number) => String(n).padStart(2, "0");
+import { EventRail, PopularRow } from "./event-rail";
 
 type Cat = { id: string; label: string; match: (e: EventItem) => boolean };
 
@@ -23,16 +21,14 @@ const CATS: Cat[] = [
 export function SocialFeed() {
   const [cat, setCat] = useState("all");
   const c = CATS.find((x) => x.id === cat)!;
-  const count = EVENTS.filter(c.match).length;
 
   return (
-    <section aria-labelledby="feed-title">
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <h2 id="feed-title" className="text-[30px] font-semibold leading-none tracking-[-0.045em] md:text-[36px]">
-          Now showing
-          <sup className="num ml-1.5 align-super text-[13px] font-medium tracking-normal text-fg-3">{pad(count)}</sup>
+    <>
+      <section aria-labelledby="feed-title">
+        <h2 id="feed-title" className="text-[17px] font-medium tracking-[-0.02em]">
+          Events on <span className="font-normal text-fg-3">sale</span>
         </h2>
-        <div className="no-scrollbar -mx-5 flex gap-1.5 overflow-x-auto px-5 md:mx-0 md:px-0" role="tablist" aria-label="Event categories">
+        <div className="no-scrollbar -mx-5 mt-3 flex gap-1.5 overflow-x-auto px-5 md:mx-0 md:px-0" role="tablist" aria-label="Event categories">
           {CATS.map((x) => {
             const on = x.id === cat;
             return (
@@ -52,11 +48,17 @@ export function SocialFeed() {
             );
           })}
         </div>
-      </div>
+        <div className="mt-4">
+          <EventRail match={c.match} />
+        </div>
+      </section>
 
-      <div className="mt-8 md:mt-10">
-        <EventShowcase match={c.match} />
-      </div>
-    </section>
+      <section aria-labelledby="popular-title" className="mt-10">
+        <h2 id="popular-title" className="text-[17px] font-medium tracking-[-0.02em]">
+          Popular <span className="font-normal text-fg-3">events</span>
+        </h2>
+        <PopularRow />
+      </section>
+    </>
   );
 }

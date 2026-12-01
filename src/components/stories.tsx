@@ -18,7 +18,7 @@ type Choice = "joined" | "skipped";
 const STORY_MS = 6000;
 
 // Demo status labels — real data will come from event start/end times
-const STATUS = ["Live now", "Live now", "Live now", "Tonight", "Tomorrow", "This week"];
+export const STATUS = ["Live now", "Live now", "Live now", "Tonight", "Tomorrow", "This week"];
 
 export function StoriesRow() {
   const stories = EVENTS;

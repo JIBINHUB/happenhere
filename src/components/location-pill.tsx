@@ -85,9 +85,9 @@ export function LocationPill() {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={`Your city: ${city}. Change city`}
-        className="liquid-glass group relative flex h-[44px] items-center gap-2.5 rounded-full pl-[5px] pr-4 text-left transition-transform duration-300 active:scale-[0.97]"
+        className="group relative flex h-[44px] border border-white/10 bg-[#1c1c1f] hover:border-white/20 items-center gap-2.5 rounded-full pl-[5px] pr-4 text-left transition-transform duration-300 active:scale-[0.97]"
       >
-        <span className="lg-bubble grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full text-[#111]">
+        <span className="grid bg-white h-[34px] w-[34px] shrink-0 place-items-center rounded-full text-[#111]">
           <IPin size={15} />
         </span>
         <span className="flex min-w-[78px] flex-col leading-none">
