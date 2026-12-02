@@ -27,18 +27,18 @@ export default function Home() {
       </div>
 
       {/* Greeting + city */}
-      <section className="mt-6">
+      <section className="mt-9 md:mt-10">
         <div className="flex items-start justify-between gap-3">
           <Greeting />
           <LocationPill />
         </div>
-        <h1 className="mt-6 text-[19px] font-semibold leading-[1.15] tracking-[-0.03em] sm:text-[22px]">
-          Don&apos;t just discover events. <span className="aurora-text">Make them happen.</span>
+        <h1 className="mt-9 text-[21px] font-semibold leading-[1.3] tracking-[-0.03em] sm:text-[22px]">
+          Don&apos;t just discover events. <span className="aurora-text block sm:inline">Make them happen.</span>
         </h1>
       </section>
 
       {/* Categories + upcoming events on the spring arc */}
-      <div className="mt-10">
+      <div className="mt-12">
         <SocialFeed />
       </div>
 
