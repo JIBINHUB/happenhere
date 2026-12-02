@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Logo } from "./nav";
-import { CookieSettings } from "./analytics";
 
 export function Footer() {
   return (
@@ -22,7 +21,7 @@ export function Footer() {
             <ul className="space-y-2.5 text-[14px] text-fg-2">
               {c.l.map(([t, h]) => (
                 <li key={t}>
-                  {t === "Cookies" ? <CookieSettings className="hover:text-fg" /> : <Link href={h} className="hover:text-fg">{t}</Link>}
+                  <Link href={h} className="hover:text-fg">{t}</Link>
                 </li>
               ))}
             </ul>
@@ -30,7 +29,7 @@ export function Footer() {
         ))}
       </div>
       <div className="mt-12 flex flex-col justify-between gap-3 text-[12px] text-fg-3 md:flex-row">
-        <p className="num">© 2026 Brittix · Prices in GBP · Times shown in UK time</p>
+        <p className="num">© 2026 Brittix · Prices in GBP · Times shown in UK time · Visits measured with Microsoft Clarity (no cookies)</p>
         <p>
           Created and designed by Leaf Creationism · Most photos are AI-generated and the people shown are not real · After Dark and Street Food Social photos by{" "}
           <a href="https://commons.wikimedia.org/wiki/User:PattayaPatrol" target="_blank" rel="noopener noreferrer" data-no-transition="true" className="underline decoration-white/25 underline-offset-2">PattayaPatrol</a>{" "}
