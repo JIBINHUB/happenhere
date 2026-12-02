@@ -32,7 +32,7 @@ export default function Home() {
           <Greeting />
           <LocationPill />
         </div>
-        <h1 className="mt-9 text-[21px] font-semibold leading-[1.3] tracking-[-0.03em] sm:text-[22px]">
+        <h1 className="mt-9 text-[clamp(22px,7.1vw,28px)] font-bold leading-[1.18] tracking-[-0.035em] sm:text-[32px] md:text-[36px]">
           Don&apos;t just discover events. <span className="aurora-text block sm:inline">Make them happen.</span>
         </h1>
       </section>
