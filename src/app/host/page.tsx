@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
 import { PHOTOS } from "@/lib/data";
 import { Chip, Photo, Pill } from "@/components/ui";
 import { ICheck } from "@/components/icons";
-import { Invitation, type PartyDraft } from "@/components/invitation";
+import { Invitation, THEME_BG, type PartyDraft } from "@/components/invitation";
 
 const TYPES = ["Birthday", "House party", "Anniversary", "Engagement", "Student night", "Family", "Something else"];
 const THEMES: { id: PartyDraft["theme"]; name: string }[] = [
@@ -18,10 +18,15 @@ const THEMES: { id: PartyDraft["theme"]; name: string }[] = [
 ];
 const COVERS = [PHOTOS.birthday, PHOTOS.party, PHOTOS.sparkle, PHOTOS.friends, PHOTOS.dinner];
 const STEPS = ["Basics", "When & where", "Look", "Guests"];
+const INVITE_PATH = "/invite/k7Q2-mX9p-4Lr8"; // demo link: the same for every invitation
 
 export default function HostParty() {
   const [step, setStep] = useState(0);
   const [done, setDone] = useState(false);
+  // The link uses whatever address the site is opened on, so changing domain needs no code change
+  const [host, setHost] = useState("brittix.vercel.app");
+  useEffect(() => { setHost(window.location.host); }, []);
+  const inviteUrl = `${host}${INVITE_PATH}`;
   const [d, setD] = useState<PartyDraft>({
     type: "Birthday",
     title: "Maya turns 25",
@@ -104,8 +109,7 @@ export default function HostParty() {
                       <Field label="Invitation style">
                         <div className="flex flex-wrap gap-3">
                           {THEMES.map((t) => (
-                            <button key={t.id} onClick={() => set("theme", t.id)} aria-pressed={d.theme === t.id} className={clsx("relative h-16 w-16 overflow-hidden rounded-full ring-2 transition", d.theme === t.id ? "ring-fg" : "ring-black/10")}>
-                              <span className={`blob blob-${t.id} !inset-0 !blur-md`} />
+                            <button key={t.id} onClick={() => set("theme", t.id)} aria-pressed={d.theme === t.id} style={{ background: THEME_BG[t.id] }} className={clsx("h-14 w-14 rounded-full ring-2 ring-offset-[3px] ring-offset-ink transition", d.theme === t.id ? "ring-fg" : "ring-white/15 hover:ring-white/40")}>
                               <span className="sr-only">{t.name}</span>
                             </button>
                           ))}
@@ -144,10 +148,10 @@ export default function HostParty() {
               <p className="label">Ready to send</p>
               <p className="mt-2 text-[22px] font-semibold tracking-[-0.02em]">Your invite is live 🎉</p>
               <p className="mt-2 text-fg-2">Share the link. It&apos;s private, unguessable and never appears in search.</p>
-              <div className="num mt-5 truncate rounded-[22px] bg-tint px-4 py-3.5 text-[13px] text-fg-2">jibinchacko.online/invite/k7Q2-mX9p-4Lr8</div>
+              <div className="num mt-5 truncate rounded-[22px] bg-tint px-4 py-3.5 text-[13px] text-fg-2">{inviteUrl}</div>
               <div className="mt-5 flex flex-wrap gap-3">
-                <Pill href={`https://wa.me/?text=${encodeURIComponent(`You're invited to ${d.title}!`)}`} variant="flame">Share on WhatsApp</Pill>
-                <Pill href="/invite/k7Q2-mX9p-4Lr8" variant="ghost">Open guest view</Pill>
+                <Pill href={`https://wa.me/?text=${encodeURIComponent(`You're invited to ${d.title}! https://${inviteUrl}`)}`} variant="flame">Share on WhatsApp</Pill>
+                <Pill href={INVITE_PATH} variant="ghost">Open guest view</Pill>
               </div>
               <div className="mt-8 grid grid-cols-4 gap-2 text-center">
                 {[["Going", 0], ["Maybe", 0], ["Can't", 0], ["Pending", 0]].map(([l, n]) => (

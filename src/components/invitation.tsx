@@ -19,6 +19,15 @@ export type PartyDraft = {
   deadline: string;
 };
 
+/** Background of each invitation style; the picker on the Host page shows the same colours. */
+export const THEME_BG: Record<PartyDraft["theme"], string> = {
+  flame: "linear-gradient(160deg,#ff5a24 0%,#c8326f 55%,#3b2a8c 100%)",
+  teal: "linear-gradient(160deg,#19c3a6 0%,#0e7c8f 55%,#12315c 100%)",
+  blue: "linear-gradient(160deg,#4d7cff 0%,#2b3aa8 55%,#10123a 100%)",
+  violet: "linear-gradient(160deg,#f012b4 0%,#7b2ff7 55%,#23105c 100%)",
+  amber: "linear-gradient(160deg,#ffc23d 0%,#d9691c 55%,#5a1f2e 100%)",
+};
+
 export function useCountdown(iso: string) {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
@@ -43,7 +52,7 @@ export function Invitation({ d }: { d: PartyDraft }) {
     : new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" }).format(when);
 
   return (
-    <div className="on-photo relative isolate mx-auto aspect-[9/16] w-full max-w-[400px] overflow-hidden rounded-[22px] bg-[linear-gradient(160deg,#ff5a24_0%,#c8326f_55%,#3b2a8c_100%)]">
+    <div className="on-photo relative isolate mx-auto aspect-[9/16] w-full max-w-[400px] overflow-hidden rounded-[22px]" style={{ background: THEME_BG[d.theme] }}>
       {/* Photo on top, solid ticket block below — no blending */}
       <div className="absolute inset-x-0 top-0 h-[44%] border-b border-dashed border-white/70">
         <Photo id={d.cover} alt="" w={800} className="h-full w-full" />
