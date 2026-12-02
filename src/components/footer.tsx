@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "./nav";
+import { CookieSettings } from "./analytics";
 
 export function Footer() {
   return (
@@ -21,7 +22,7 @@ export function Footer() {
             <ul className="space-y-2.5 text-[14px] text-fg-2">
               {c.l.map(([t, h]) => (
                 <li key={t}>
-                  <Link href={h} className="hover:text-fg">{t}</Link>
+                  {t === "Cookies" ? <CookieSettings className="hover:text-fg" /> : <Link href={h} className="hover:text-fg">{t}</Link>}
                 </li>
               ))}
             </ul>

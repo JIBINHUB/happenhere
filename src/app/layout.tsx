@@ -1,3 +1,4 @@
+import { Analytics } from "@/components/analytics";
 import { Splash } from "@/components/splash";
 import { PageTransitions } from "@/components/page-transitions";
 import { EdgeFades } from "@/components/edge-fades";
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="ambient" aria-hidden />
         <EdgeFades />
         <PageTransitions />
+        <Analytics />
         <BookingProvider>
           <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-[22px] focus:bg-white focus:px-4 focus:py-2 focus:text-black">
             Skip to content
