@@ -25,6 +25,31 @@ export function useImIn(id: string) {
   return [on, toggle] as const;
 }
 
+/** One saved choice per poll, so the list and the request page show the same vote. */
+export function useVote(key: string) {
+  const [pick, setPick] = useState<string | null>(null);
+  useEffect(() => {
+    try { setPick(localStorage.getItem(`bx.vote.${key}`)); } catch {}
+  }, [key]);
+  const vote = (v: string | null) => {
+    setPick(v);
+    try {
+      if (v) localStorage.setItem(`bx.vote.${key}`, v);
+      else localStorage.removeItem(`bx.vote.${key}`);
+    } catch {}
+  };
+  return [pick, vote] as const;
+}
+
+/** Does a ticket price fall inside a poll answer such as "£25–40" or "£60+"? */
+export function inBudget(pence: number, label: string) {
+  const [low, high] = (label.match(/\d+/g) ?? []).map(Number);
+  const pounds = pence / 100;
+  return label.endsWith("+") ? pounds >= low : pounds >= low && pounds <= high;
+}
+
+export const venueName = (venue: string) => venue.replace(/,\s*[\d,]+ cap\.$/, "");
+
 export const thisWeek = (r: EventRequest) => r.weekly[r.weekly.length - 1] - r.weekly[r.weekly.length - 2];
 export const leader = (data: Votes) => data.reduce((a, b) => (b.votes > a.votes ? b : a));
 
@@ -76,14 +101,14 @@ export function StageTrack({ status, explain = false }: { status: EventRequest["
 }
 
 /** Each answer is one full-width button: the bar is its share, tap to vote, tap again to undo. */
-export function Poll({ title, data, pick, onPick }: { title: string; data: Votes; pick: string | null; onPick: (v: string | null) => void }) {
+export function Poll({ title, data, pick, onPick, inset = false }: { title: string; data: Votes; pick: string | null; onPick: (v: string | null) => void; inset?: boolean }) {
   const shown = data.map((d) => ({ ...d, votes: d.votes + (d.label === pick ? 1 : 0) }));
   const total = shown.reduce((s, d) => s + d.votes, 0);
   const top = leader(shown).label;
   return (
-    <div className="rounded-[22px] border border-hair bg-card p-5 md:p-7">
+    <div className={inset ? "rounded-[20px] bg-white/[0.04] p-4" : "rounded-[22px] border border-hair bg-card p-5 md:p-7"}>
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[18px] font-semibold tracking-[-0.02em]">{title}</h2>
+        <h3 className={clsx("font-semibold tracking-[-0.02em]", inset ? "text-[15px]" : "text-[18px]")}>{title}</h3>
         <p className="num shrink-0 text-[12px] text-fg-3">{total} votes</p>
       </div>
       <p className="mt-1 text-[12.5px] text-fg-3">{pick ? "Your vote is counted. Tap it again to undo." : "Tap an answer to vote."}</p>
@@ -98,7 +123,7 @@ export function Poll({ title, data, pick, onPick }: { title: string; data: Votes
               role="radio"
               aria-checked={mine}
               onClick={() => onPick(mine ? null : d.label)}
-              className={clsx("relative flex h-14 w-full items-center gap-3 overflow-hidden rounded-[18px] border px-4 text-left transition-colors", mine ? "border-white/70" : "border-hair hover:border-white/30")}
+              className={clsx(inset ? "h-[52px]" : "h-14", "relative flex w-full items-center gap-3 overflow-hidden rounded-[18px] border px-4 text-left transition-colors", mine ? "border-white/70" : "border-hair hover:border-white/30")}
             >
               <motion.span aria-hidden className={clsx("brand-line absolute inset-y-0 left-0", d.label === top ? "opacity-45" : "opacity-20")} initial={false} animate={{ width: `${pct}%` }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} />
               <span className={clsx("relative grid h-5 w-5 shrink-0 place-items-center rounded-full border", mine ? "border-white bg-white text-[#111]" : "border-white/40")}>{mine && <ICheck size={12} />}</span>

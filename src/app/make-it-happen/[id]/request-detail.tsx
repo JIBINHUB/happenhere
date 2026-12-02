@@ -7,20 +7,13 @@ import { motion } from "motion/react";
 import { EventRequest, gbp } from "@/lib/data";
 import { DemoBadge, MonoPill, Photo, Pill } from "@/components/ui";
 import { IArrowLeft, ICheck, IShare, IShield } from "@/components/icons";
-import { PeopleMeter, Poll, StageTrack, leader, thisWeek, useImIn } from "@/components/happen";
-
-/** Does a ticket price fall inside a poll answer such as "£25–40" or "£60+"? */
-function inBudget(pence: number, label: string) {
-  const [low, high] = (label.match(/\d+/g) ?? []).map(Number);
-  const pounds = pence / 100;
-  return label.endsWith("+") ? pounds >= low : pounds >= low && pounds <= high;
-}
+import { PeopleMeter, Poll, StageTrack, inBudget, leader, thisWeek, useImIn, useVote, venueName } from "@/components/happen";
 
 export function RequestDetail({ r }: { r: EventRequest }) {
   const [imIn, toggle] = useImIn(r.id);
-  const [dateVote, setDateVote] = useState<string | null>(null);
-  const [budgetVote, setBudgetVote] = useState<string | null>(null);
-  const [proposalVote, setProposalVote] = useState<string | null>(null);
+  const [dateVote, setDateVote] = useVote(`${r.id}.month`);
+  const [budgetVote, setBudgetVote] = useVote(`${r.id}.price`);
+  const [proposalVote, setProposalVote] = useVote(`${r.id}.offer`);
   const [shared, setShared] = useState(false);
 
   const withMine = (data: { label: string; votes: number }[], pick: string | null) => data.map((d) => (d.label === pick ? { ...d, votes: d.votes + 1 } : d));
@@ -137,7 +130,7 @@ export function RequestDetail({ r }: { r: EventRequest }) {
                     ))}
                   </div>
                   <div className="grid grid-cols-2 gap-x-4 gap-y-4 p-6">
-                    {[["Venue", p.venue.replace(/,\s*[\d,]+ cap\.$/, "")], ["Date", p.date], ["Room for", `${p.capacity.toLocaleString("en-GB")} people`], ["Needs to go ahead", `${p.minSales.toLocaleString("en-GB")} bookings`]].map(([k, v]) => (
+                    {[["Venue", venueName(p.venue)], ["Date", p.date], ["Room for", `${p.capacity.toLocaleString("en-GB")} people`], ["Needs to go ahead", `${p.minSales.toLocaleString("en-GB")} bookings`]].map(([k, v]) => (
                       <div key={k}>
                         <p className="label text-fg-3">{k}</p>
                         <p className="num mt-1 text-[14px]">{v}</p>
