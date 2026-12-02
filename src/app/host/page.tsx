@@ -4,8 +4,11 @@ import { useEffect, useState } from "react";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
 import { PHOTOS } from "@/lib/data";
+import { encodeInvite } from "@/lib/invite-link";
+import { SAMPLE_PARTY } from "@/lib/sample-party";
+import { PlaceMap } from "@/components/place-map";
 import { Chip, Photo, Pill } from "@/components/ui";
-import { ICheck } from "@/components/icons";
+import { ICheck, IPin } from "@/components/icons";
 import { Invitation, THEME_BG, type PartyDraft } from "@/components/invitation";
 
 const TYPES = ["Birthday", "House party", "Anniversary", "Engagement", "Student night", "Family", "Something else"];
@@ -26,31 +29,38 @@ export default function HostParty() {
   // The link uses whatever address the site is opened on, so changing domain needs no code change
   const [host, setHost] = useState("brittix.vercel.app");
   useEffect(() => { setHost(window.location.host); }, []);
-  const inviteUrl = `${host}${INVITE_PATH}`;
-  const [d, setD] = useState<PartyDraft>({
-    type: "Birthday",
-    title: "Maya turns 25",
-    message: "Drinks, cake and a little too much dancing. Come as you are ✨",
-    date: "2026-12-19",
-    time: "20:00",
-    area: "Hackney, London",
-    theme: "flame",
-    cover: PHOTOS.birthday,
-    dress: "Something sparkly",
-    capacity: 40,
-    plusOnes: true,
-    approval: false,
-    deadline: "2026-12-15",
-  });
+  const [d, setD] = useState<PartyDraft>(SAMPLE_PARTY);
+  const [copied, setCopied] = useState(false);
+  const [locating, setLocating] = useState<"" | "busy" | "failed">("");
+  const hash = `#${encodeInvite(d)}`;
+  const inviteUrl = `${host}${INVITE_PATH}${hash}`;
+  const fullUrl = () => `${window.location.origin}${INVITE_PATH}${hash}`;
+  const shareText = `You're invited to ${d.title || "my party"}!\n${d.date} at ${d.time} · ${d.area}\nhttps://${inviteUrl}`;
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(fullUrl());
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {}
+  };
+  const useMyLocation = () => {
+    if (!navigator.geolocation) return setLocating("failed");
+    setLocating("busy");
+    navigator.geolocation.getCurrentPosition(
+      (p) => { set("place", `${p.coords.latitude.toFixed(5)},${p.coords.longitude.toFixed(5)}`); setLocating(""); },
+      () => setLocating("failed"),
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
+  };
   const set = <K extends keyof PartyDraft>(k: K, v: PartyDraft[K]) => setD((p) => ({ ...p, [k]: v }));
 
   return (
-    <div className="mx-auto max-w-[1240px] px-4 pt-10 md:px-8">
+    <div data-clarity-mask="true" className="mx-auto max-w-[1240px] px-4 pt-10 md:px-8">
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_440px]">
         <div>
-          <p className="label mb-3">Host a party · Free</p>
-          <h1 className="font-display text-[33px] leading-[1.06] md:text-[53px]">Throw it. We&apos;ll handle the <span className="accent text-[1.1em]">invites.</span></h1>
-          <p className="mt-5 max-w-lg text-[16px] text-fg-2">Private parties are free. Guests RSVP from a link — no app, no account. Your exact address is only shown to guests you&apos;ve approved.</p>
+          <p className="label mb-3">Free for private parties</p>
+          <h1 className="font-display text-[33px] leading-[1.06] md:text-[53px]">Create your party <span className="accent text-[1.1em]">invite.</span></h1>
+          <p className="mt-5 max-w-lg text-[16px] text-fg-2">Add the details, choose a look and send the card to your guests. They see where it is, when it starts and how long is left, then reply from the link.</p>
 
           {!done ? (
             <>
@@ -88,10 +98,17 @@ export default function HostParty() {
                         <Field label="Date"><Input type="date" value={d.date} onChange={(v) => set("date", v)} /></Field>
                         <Field label="Start time"><Input type="time" value={d.time} onChange={(v) => set("time", v)} /></Field>
                       </div>
-                      <Field label="Area shown on invite" hint="Your full address is only revealed to approved guests.">
+                      <Field label="Area shown on the card" hint="A short name, such as Hackney, London.">
                         <Input value={d.area} onChange={(v) => set("area", v)} />
                       </Field>
-                      <Field label="Full address (private)"><Input value="" placeholder="e.g. Flat 3, 12 Example Road, E8" onChange={() => {}} /></Field>
+                      <Field label="Location on Google Maps" hint={d.approval ? "You approve guests, so the exact spot is left out of the link." : "Type a venue or address, or paste a Google Maps link."}>
+                        <Input value={d.place} placeholder="e.g. London Fields, E8" onChange={(v) => set("place", v)} />
+                        <button type="button" onClick={useMyLocation} className="mt-3 inline-flex items-center gap-2 rounded-full bg-tint px-4 py-2.5 text-[13.5px] font-medium hover:bg-tint-2">
+                          <IPin size={16} /> {locating === "busy" ? "Finding you…" : "Use my current location"}
+                        </button>
+                        {locating === "failed" && <p role="alert" className="mt-2 text-[12.5px] text-fg-2">We couldn&apos;t get your location. Type the address instead.</p>}
+                        <PlaceMap place={d.place} className="mt-3" />
+                      </Field>
                     </>
                   )}
                   {step === 2 && (
@@ -128,7 +145,7 @@ export default function HostParty() {
                       </Field>
                       <Field label="RSVP by"><Input type="date" value={d.deadline} onChange={(v) => set("deadline", v)} /></Field>
                       <Toggle label="Allow plus-ones" checked={d.plusOnes} onChange={(v) => set("plusOnes", v)} />
-                      <Toggle label="I approve each guest before they see the address" checked={d.approval} onChange={(v) => set("approval", v)} />
+                      <Toggle label="I approve each guest before they see the exact location" checked={d.approval} onChange={(v) => set("approval", v)} />
                     </>
                   )}
                 </motion.div>
@@ -146,12 +163,14 @@ export default function HostParty() {
           ) : (
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mt-10 rounded-[22px] border border-hair p-7">
               <p className="label">Ready to send</p>
-              <p className="mt-2 text-[22px] font-semibold tracking-[-0.02em]">Your invite is live 🎉</p>
-              <p className="mt-2 text-fg-2">Share the link. It&apos;s private, unguessable and never appears in search.</p>
+              <p className="mt-2 text-[22px] font-semibold tracking-[-0.02em]">Your invite is ready 🎉</p>
+              <p className="mt-2 text-fg-2">Send the link. It opens your card with the {d.approval ? "area" : "map"}, date, time and countdown. Anyone who has the link can see it.</p>
               <div className="num mt-5 truncate rounded-[22px] bg-tint px-4 py-3.5 text-[13px] text-fg-2">{inviteUrl}</div>
               <div className="mt-5 flex flex-wrap gap-3">
-                <Pill href={`https://wa.me/?text=${encodeURIComponent(`You're invited to ${d.title}! https://${inviteUrl}`)}`} variant="flame">Share on WhatsApp</Pill>
-                <Pill href={INVITE_PATH} variant="ghost">Open guest view</Pill>
+                <Pill href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} variant="flame">Share on WhatsApp</Pill>
+                <Pill variant="ghost" onClick={copy}>{copied ? "Copied ✓" : "Copy link"}</Pill>
+                <Pill href={`${INVITE_PATH}${hash}`} variant="ghost">Open guest view</Pill>
+                <Pill variant="ghost" onClick={() => setDone(false)}>Edit details</Pill>
               </div>
               <div className="mt-8 grid grid-cols-4 gap-2 text-center">
                 {[["Going", 0], ["Maybe", 0], ["Can't", 0], ["Pending", 0]].map(([l, n]) => (
@@ -168,6 +187,8 @@ export default function HostParty() {
         <div className="lg:sticky lg:top-24 lg:self-start">
           <p className="label mb-3 text-center">Live preview</p>
           <Invitation d={d} />
+          {/* the "When & where" step already shows the map next to its field */}
+          {(done || step !== 1) && !d.approval && <PlaceMap place={d.place} className="mx-auto mt-3 max-w-[400px]" />}
         </div>
       </div>
     </div>

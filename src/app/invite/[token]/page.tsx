@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
-import { PHOTOS } from "@/lib/data";
+import { decodeInvite } from "@/lib/invite-link";
+import { SAMPLE_PARTY } from "@/lib/sample-party";
+import { PlaceMap } from "@/components/place-map";
 import { Invitation } from "@/components/invitation";
 import { Pill } from "@/components/ui";
 import { Logo } from "@/components/nav";
@@ -15,13 +17,25 @@ export default function InvitePage() {
   const [name, setName] = useState("");
   const [plus, setPlus] = useState(0);
   const [sent, setSent] = useState(false);
+  const [d, setD] = useState(SAMPLE_PARTY);
+  useEffect(() => {
+    const read = () => setD(decodeInvite(window.location.hash, SAMPLE_PARTY));
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, []);
+  const by = new Date(`${d.deadline}T12:00:00`);
+  const byLabel = isNaN(by.getTime()) ? "the party" : new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(by);
 
   return (
-    <div className="mx-auto max-w-[480px] px-5 pb-16 pt-6">
+    <div data-clarity-mask="true" className="mx-auto max-w-[480px] px-5 pb-16 pt-6">
       <div className="mb-6 flex justify-center"><Logo /></div>
-      <Invitation
-        d={{ type: "Birthday", title: "Maya turns 25", message: "Drinks, cake and a little too much dancing. Come as you are ✨", date: "2026-12-19", time: "20:00", area: "Hackney, London", theme: "flame", cover: PHOTOS.birthday, dress: "Something sparkly", capacity: 40, plusOnes: true, approval: false, deadline: "2026-12-15" }}
-      />
+      <Invitation d={d} />
+      {d.approval || !d.place ? (
+        <p className="mt-3 rounded-[22px] bg-tint px-5 py-4 text-center text-[13.5px] text-fg-2">{d.approval ? "The host shares the exact location once you're approved." : `Location: ${d.area || "to be confirmed"}`}</p>
+      ) : (
+        <PlaceMap place={d.place} className="mx-auto mt-3 max-w-[400px]" />
+      )}
 
       <AnimatePresence mode="wait">
         {!sent ? (
@@ -39,7 +53,7 @@ export default function InvitePage() {
               <span className="sr-only">Your name</span>
               <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" className="h-14 w-full rounded-[22px] border border-hair bg-tint px-5 outline-none placeholder:text-fg-3 focus:border-hair" />
             </label>
-            {answer === "yes" && (
+            {answer === "yes" && d.plusOnes && (
               <div className="flex items-center justify-between rounded-[22px] bg-tint p-4">
                 <span>Plus-ones</span>
                 <div className="flex items-center gap-3">
@@ -56,7 +70,7 @@ export default function InvitePage() {
           <motion.div key="done" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="mt-8 rounded-[22px] border border-hair p-7 text-center">
             <motion.p initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", delay: 0.1 }} className="text-[48px]" aria-hidden>{answer === "yes" ? "🥳" : answer === "maybe" ? "🤞" : "💌"}</motion.p>
             <p className="mt-2 text-[20px] font-semibold">{answer === "yes" ? "See you there!" : answer === "maybe" ? "We'll keep a spot warm." : "Thanks for letting them know."}</p>
-            <p className="mt-2 text-fg-2">{answer === "yes" ? "The full address will appear here once the host approves you." : "You can change your answer any time before 15 Dec."}</p>
+            <p className="mt-2 text-fg-2">{answer === "yes" ? d.approval ? "The host will share the exact location once you're approved." : "The map and the time are on this page whenever you need them." : `You can change your answer any time before ${byLabel}.`}</p>
             <button onClick={() => setSent(false)} className="mt-4 text-[14px] underline">Change RSVP</button>
           </motion.div>
         )}

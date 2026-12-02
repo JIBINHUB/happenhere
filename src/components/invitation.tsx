@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ICalendar, IPin, IUser } from "./icons";
 import { Photo } from "./ui";
 
 export type PartyDraft = {
@@ -10,6 +11,8 @@ export type PartyDraft = {
   date: string;
   time: string;
   area: string;
+  /** Google Maps search text or link for the exact spot; left out of the link when the host approves guests */
+  place: string;
   theme: "flame" | "teal" | "blue" | "violet" | "amber";
   cover: string;
   dress: string;
@@ -46,30 +49,36 @@ export function useCountdown(iso: string) {
 
 export function Invitation({ d }: { d: PartyDraft }) {
   const when = new Date(`${d.date}T${d.time}:00`);
-  const cd = useCountdown(when.toISOString());
-  const dateLabel = isNaN(when.getTime())
-    ? ""
-    : new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" }).format(when);
+  const valid = !isNaN(when.getTime());
+  const cd = useCountdown(valid ? when.toISOString() : "1970-01-01T00:00:00Z");
+  const dateLabel = valid ? new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "long" }).format(when) : "Date to be confirmed";
+  const by = new Date(`${d.deadline}T12:00:00`);
+  const byLabel = isNaN(by.getTime()) ? "" : new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(by);
 
   return (
     <div className="on-photo relative isolate mx-auto aspect-[9/16] w-full max-w-[400px] overflow-hidden rounded-[22px]" style={{ background: THEME_BG[d.theme] }}>
       {/* Photo on top, solid ticket block below — no blending */}
-      <div className="absolute inset-x-0 top-0 h-[44%] border-b border-dashed border-white/70">
+      <div className="absolute inset-x-0 top-0 h-[38%] border-b border-dashed border-white/70">
         <Photo id={d.cover} alt="" w={800} className="h-full w-full" />
       </div>
       <p className="label absolute left-4 top-4 rounded-[12px] bg-black/40 backdrop-blur-md px-2.5 py-1.5 !text-white">You&apos;re invited</p>
 
-      <div className="h-[44%]" aria-hidden />
-      <div className="relative px-7 pt-6 text-center">
+      <div className="h-[38%]" aria-hidden />
+      <div className="relative px-6 pt-4 text-center">
         <p className="label text-white/70">{d.type}</p>
-        <h3 className="mt-2 text-[34px] font-semibold leading-[1] tracking-[-0.04em]">{d.title || "Your party"}</h3>
-        <p className="mt-3 text-[14px] leading-relaxed text-white/75">{d.message}</p>
-        <p className="num mt-4 text-[13px] text-white/85">{dateLabel} · {d.time}</p>
-        <p className="mt-1 text-[13px] text-white/60">{d.area} · Dress: {d.dress}</p>
+        <h3 className="mt-1.5 line-clamp-2 text-[30px] font-semibold leading-[1] tracking-[-0.04em]">{d.title || "Your party"}</h3>
+        <p className="mt-2 line-clamp-2 text-[13px] leading-snug text-white/75">{d.message}</p>
 
-        <div className="mt-5 grid grid-cols-4 gap-2" aria-label="Countdown">
+        <ul className="mt-3 space-y-1.5 rounded-[18px] bg-black/25 px-3.5 py-3 text-left text-[13px]">
+          <li className="flex items-center gap-2.5"><ICalendar size={16} /><span className="num truncate">{dateLabel} · {d.time || "TBC"}</span></li>
+          <li className="flex items-center gap-2.5"><IPin size={16} /><span className="truncate">{d.area || "Location to be confirmed"}</span></li>
+          <li className="flex items-center gap-2.5"><IUser size={16} /><span className="num truncate">{d.capacity} spots{byLabel && ` · RSVP by ${byLabel}`}</span></li>
+        </ul>
+        {d.dress && <p className="mt-2 truncate text-[12px] text-white/65">Dress: {d.dress}</p>}
+
+        <div className="mt-2.5 grid grid-cols-4 gap-2" aria-label="Countdown">
           {["Days", "Hrs", "Min", "Sec"].map((l, i) => (
-            <div key={l} className="rounded-[22px] bg-black/35 py-2 ">
+            <div key={l} className="rounded-[16px] bg-black/35 py-1.5">
               <p className="num text-[20px] leading-none">{cd[i]}</p>
               <p className="label mt-1 text-[9px]">{l}</p>
             </div>

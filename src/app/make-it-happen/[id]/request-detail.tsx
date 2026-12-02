@@ -5,93 +5,120 @@ import Link from "next/link";
 import clsx from "clsx";
 import { motion } from "motion/react";
 import { EventRequest, gbp } from "@/lib/data";
-import { Bars, Funnel, GlowLine } from "@/components/charts";
 import { DemoBadge, MonoPill, Photo, Pill } from "@/components/ui";
-import { IArrowLeft, ICheck, IShield } from "@/components/icons";
+import { IArrowLeft, ICheck, IShare, IShield } from "@/components/icons";
+import { PeopleMeter, Poll, StageTrack, leader, thisWeek, useImIn } from "@/components/happen";
+
+/** Does a ticket price fall inside a poll answer such as "£25–40" or "£60+"? */
+function inBudget(pence: number, label: string) {
+  const [low, high] = (label.match(/\d+/g) ?? []).map(Number);
+  const pounds = pence / 100;
+  return label.endsWith("+") ? pounds >= low : pounds >= low && pounds <= high;
+}
 
 export function RequestDetail({ r }: { r: EventRequest }) {
-  const [interested, setInterested] = useState(false);
+  const [imIn, toggle] = useImIn(r.id);
   const [dateVote, setDateVote] = useState<string | null>(null);
   const [budgetVote, setBudgetVote] = useState<string | null>(null);
   const [proposalVote, setProposalVote] = useState<string | null>(null);
+  const [shared, setShared] = useState(false);
 
-  const bump = (arr: { label: string; votes: number }[], pick: string | null) => arr.map((d) => (d.label === pick ? { ...d, votes: d.votes + 1 } : d));
+  const withMine = (data: { label: string; votes: number }[], pick: string | null) => data.map((d) => (d.label === pick ? { ...d, votes: d.votes + 1 } : d));
+  const month = leader(withMine(r.dateVotes, dateVote)).label;
+  const price = leader(withMine(r.budgetVotes, budgetVote)).label;
   const totalPV = r.proposals.reduce((s, p) => s + p.votes, 0) + (proposalVote ? 1 : 0);
+  const count = r.interested + (imIn ? 1 : 0);
+  const most = Math.max(...r.weekly);
+
+  const share = async () => {
+    try {
+      if (navigator.share) return await navigator.share({ title: r.title, url: window.location.href });
+      await navigator.clipboard.writeText(window.location.href);
+      setShared(true);
+      setTimeout(() => setShared(false), 2000);
+    } catch {}
+  };
 
   return (
     <div className="mx-auto max-w-[1240px] px-4 pt-6 md:px-8">
       <Link href="/make-it-happen" className="inline-flex items-center gap-2 text-[14px] text-fg-2 hover:text-fg"><IArrowLeft size={18} /> All requests</Link>
 
-      <header className="on-photo relative isolate mt-5 overflow-hidden rounded-[22px] p-7 md:p-12">
+      <header className="on-photo relative isolate mt-5 overflow-hidden rounded-[22px] p-6 md:p-12">
         <Photo id={r.cover} alt="" w={1800} className="absolute inset-0 -z-10 h-full w-full" />
-        <div className="absolute inset-0 -z-10 bg-black/50" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(0_0_0/.85),rgb(0_0_0/.35))]" />
         <div className="flex items-center gap-2">
-          <MonoPill tone="track">{r.status === "proposals" ? "Proposals open" : "Gathering"}</MonoPill>
+          <span className="label rounded-full bg-black/55 px-3 py-1.5 !text-white">{r.city}</span>
           <DemoBadge className="bg-black/40 text-white/70" />
         </div>
-        <h1 className="font-display mt-24 max-w-[18ch] text-[30px] leading-[1.06] md:text-[50px]">{r.title}</h1>
-        <p className="mt-4 max-w-xl text-[15px] text-fg/75">{r.summary}</p>
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <Pill onClick={() => setInterested((v) => !v)} variant={interested ? "white" : "flame"} size="lg">
-            {interested ? <><ICheck size={18} /> You&apos;re interested</> : "I'm interested"}
-          </Pill>
-          <p className="num text-[14px] text-fg/70">{r.interested + (interested ? 1 : 0)} interested · requested by {r.createdBy}</p>
-        </div>
+        <h1 className="font-display mt-20 max-w-[18ch] text-[30px] leading-[1.06] md:text-[50px]">{r.title}</h1>
+        <p className="mt-3 max-w-xl text-[15px] text-white/80">{r.summary}</p>
+        <p className="mt-2 text-[13px] text-white/60">Requested by {r.createdBy}</p>
       </header>
 
-      {/* Momentum + funnel – Aura colour cards */}
+      {/* The count, the stage and the two actions */}
       <section className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-[1.2fr_minmax(0,1fr)]">
-        <div className="on-photo relative isolate overflow-hidden rounded-[22px] bg-flame p-7">
-          <div className="blob blob-teal -z-10" />
-          <p className="text-center text-[14px] font-medium text-fg/90">Interest · last 8 weeks</p>
-          <div className="mt-8 flex items-end justify-between gap-4">
-            <p className="max-w-[55%] text-[22px] font-medium leading-[1.12] tracking-[-0.02em]">
-              <span className="num">{r.interested}</span> people want this. Organisers can see it.
-            </p>
-            <p className="font-display text-[36px] leading-[1.05] md:text-[44px]"><span className="accent text-[1.15em] !text-fg">Demand</span></p>
+        <div className="rounded-[22px] border border-hair bg-card p-5 md:p-7">
+          <PeopleMeter count={count} week={thisWeek(r)} />
+          <div className="mt-5 flex gap-2.5">
+            <Pill onClick={toggle} variant={imIn ? "white" : "flame"} size="lg" className="flex-1">
+              {imIn ? <><ICheck size={18} /> You&apos;re in</> : "I'm in"}
+            </Pill>
+            <Pill onClick={share} variant="ghost" size="lg"><IShare size={18} /> {shared ? "Link copied" : "Share"}</Pill>
           </div>
-          <div className="mt-6"><GlowLine points={r.weekly} label={`${r.interested}`} /></div>
+          <div className="mt-6"><StageTrack status={r.status} explain /></div>
         </div>
-        <div className="rounded-[22px] border border-hair p-7">
-          <div className="mb-6 flex items-center justify-between">
-            <h2 className="text-[18px] font-semibold tracking-[-0.02em]">From interest to tickets</h2>
-            <DemoBadge />
-          </div>
-          <Funnel
-            steps={[
-              { label: "Page views", value: 1240, note: "Unique visitors to this request" },
-              { label: "Interested", value: r.interested, note: "Signed-in people who tapped “I'm interested”" },
-              { label: "Voted on a proposal", value: r.uniqueVoters, note: "One vote per verified account" },
-              { label: "Paid bookings", value: r.status === "confirmed" ? 90 : 0, note: "Only counted after an event is confirmed and tickets sold" },
-            ]}
-          />
+
+        <div className="rounded-[22px] border border-hair bg-card p-5 md:p-7">
+          <h2 className="text-[18px] font-semibold tracking-[-0.02em]">How it&apos;s growing</h2>
+          <p className="mt-1 text-[12.5px] text-fg-3">People interested, week by week</p>
+          <ul className="mt-5 flex h-36 items-end gap-1.5">
+            {r.weekly.map((n, i) => (
+              <li key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
+                <span className="num text-[11px] text-fg-2">{n}</span>
+                <motion.span className={clsx("brand-line block w-full rounded-t-[8px]", i < r.weekly.length - 1 && "opacity-40")} initial={{ height: 0 }} animate={{ height: `${(n / most) * 80}%` }} transition={{ duration: 0.6, delay: i * 0.05 }} />
+              </li>
+            ))}
+          </ul>
+          <p className="num mt-2 flex justify-between text-[11px] text-fg-3"><span>{r.weekly.length} weeks ago</span><span>This week</span></p>
         </div>
       </section>
 
-      {/* Votes */}
+      {/* The crowd's answer, updated live from the two polls below */}
+      <section className="mt-5 rounded-[22px] bg-[linear-gradient(120deg,#7b2ff7,#f012b4_60%,#ff9a5e)] p-5 text-white md:p-7" aria-live="polite">
+        <p className="label !text-white/80">What the crowd wants right now</p>
+        <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+          {[["Month", month], ["Ticket price", price], ["Have voted", String(r.uniqueVoters)]].map(([k, v]) => (
+            <div key={k} className="rounded-[16px] bg-black/25 px-1 py-3">
+              <p className="num text-[18px] md:text-[24px]">{v}</p>
+              <p className="mt-0.5 text-[11.5px] text-white/75">{k}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
-        <VoteCard title="When works best?" data={bump(r.dateVotes, dateVote)} pick={dateVote} onPick={setDateVote} caption="Preferred month" />
-        <VoteCard title="What would you pay?" data={bump(r.budgetVotes, budgetVote)} pick={budgetVote} onPick={setBudgetVote} caption="Budget per ticket" />
+        <Poll title="Which month works best?" data={r.dateVotes} pick={dateVote} onPick={setDateVote} />
+        <Poll title="What would you pay?" data={r.budgetVotes} pick={budgetVote} onPick={setBudgetVote} />
       </section>
 
       {/* Proposals */}
       <section className="mt-16" aria-labelledby="proposals">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="label mb-2">Organiser proposals</p>
-            <h2 id="proposals" className="font-display text-[25px] leading-[1.05] md:text-[36px]">Compare and vote</h2>
+            <p className="label mb-2">Organiser offers</p>
+            <h2 id="proposals" className="font-display text-[25px] leading-[1.05] md:text-[36px]">Pick your favourite offer</h2>
           </div>
           <p className="max-w-sm text-[13px] text-fg-3">Votes help choose an organiser, but the final booking is confirmed through a reviewed process — not automatically.</p>
         </div>
 
         {r.proposals.length === 0 ? (
           <div className="rounded-[22px] border border-dashed border-hair p-10 text-center">
-            <p className="text-[18px] font-medium">No proposals yet.</p>
+            <p className="text-[18px] font-medium">No offers yet.</p>
             <p className="mt-2 text-fg-2">Verified organisers are notified as interest grows. Share the request to speed it up.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            {r.proposals.map((p, i) => {
+            {r.proposals.map((p) => {
               const votes = p.votes + (proposalVote === p.id ? 1 : 0);
               const pct = Math.round((votes / totalPV) * 100);
               const mine = proposalVote === p.id;
@@ -102,12 +129,16 @@ export function RequestDetail({ r }: { r: EventRequest }) {
                       <p className="text-[20px] font-semibold tracking-[-0.03em]">{p.organiser}</p>
                       {p.verified && <p className="mt-1 flex items-center gap-1 text-[12px] text-fg-2"><IShield size={13} /> Verified organiser</p>}
                     </div>
-                    <MonoPill tone="light">{gbp(p.pricePence)}</MonoPill>
+                    <MonoPill tone="light">{gbp(p.pricePence)} a ticket</MonoPill>
                   </div>
-                  <div className="relative grid grid-cols-2 gap-x-4 gap-y-4 p-6">
-                    <div className={`blob ${i ? "blob-blue" : "blob-flame"} !inset-[30%_-10%_-40%_40%] opacity-25`} aria-hidden />
-                    {[["Venue", p.venue], ["Date", p.date], ["Capacity", p.capacity.toLocaleString("en-GB")], ["Goes ahead at", `${p.minSales} sales`]].map(([k, v]) => (
-                      <div key={k} className="relative">
+                  <div className="flex flex-wrap gap-2 px-6 pt-5">
+                    {([[p.date.includes(month), "Matches top month"], [inBudget(p.pricePence, price), "Matches top price"]] as const).filter(([ok]) => ok).map(([, text]) => (
+                      <span key={text} className="flex items-center gap-1.5 rounded-full bg-[#34c759]/15 px-3 py-1.5 text-[12px] font-medium text-[#5ee07f]"><ICheck size={13} /> {text}</span>
+                    ))}
+                  </div>
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-4 p-6">
+                    {[["Venue", p.venue.replace(/,\s*[\d,]+ cap\.$/, "")], ["Date", p.date], ["Room for", `${p.capacity.toLocaleString("en-GB")} people`], ["Needs to go ahead", `${p.minSales.toLocaleString("en-GB")} bookings`]].map(([k, v]) => (
+                      <div key={k}>
                         <p className="label text-fg-3">{k}</p>
                         <p className="num mt-1 text-[14px]">{v}</p>
                       </div>
@@ -128,7 +159,7 @@ export function RequestDetail({ r }: { r: EventRequest }) {
                       aria-pressed={mine}
                       className={clsx("mt-5 h-12 w-full rounded-full text-[15px] font-medium transition-colors", mine ? "bg-white text-black" : "border border-white/15 hover:bg-white/5")}
                     >
-                      {mine ? "Your vote ✓ (tap to undo)" : "Vote for this proposal"}
+                      {mine ? "Your vote ✓ (tap to undo)" : "Vote for this offer"}
                     </button>
                   </div>
                 </div>
@@ -137,29 +168,6 @@ export function RequestDetail({ r }: { r: EventRequest }) {
           </div>
         )}
       </section>
-    </div>
-  );
-}
-
-function VoteCard({ title, data, pick, onPick, caption }: { title: string; data: { label: string; votes: number }[]; pick: string | null; onPick: (v: string | null) => void; caption: string }) {
-  return (
-    <div className="rounded-[22px] border border-hair bg-card p-7">
-      <h2 className="text-[18px] font-semibold tracking-[-0.02em]">{title}</h2>
-      <div className="mt-6"><Bars data={data} highlight={pick ?? undefined} caption={caption} /></div>
-      <div className="mt-6 flex flex-wrap gap-2" role="radiogroup" aria-label={title}>
-        {data.map((d) => (
-          <button
-            key={d.label}
-            role="radio"
-            aria-checked={pick === d.label}
-            onClick={() => onPick(pick === d.label ? null : d.label)}
-            className={clsx("num h-10 rounded-[22px] border px-4 text-[13px] transition-colors", pick === d.label ? "border-flame bg-flame text-white" : "border-hair text-fg-2 hover:border-hair")}
-          >
-            {d.label}
-          </button>
-        ))}
-      </div>
-      <p className="mt-3 text-[12px] text-fg-3">One vote per person. You can change it until voting closes.</p>
     </div>
   );
 }
