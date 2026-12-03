@@ -14,7 +14,7 @@ export function Footer() {
         {[
           { h: "Platform", l: [["Discover events", "/discover"], ["Host a party", "/host"], ["Sell tickets", "/organise"], ["Make it happen", "/make-it-happen"]] },
           { h: "Account", l: [["My tickets", "/tickets"], ["Sign in", "/onboarding"]] },
-          { h: "Legal", l: [["Terms", "#"], ["Privacy", "#"], ["Cookies", "#"], ["Accessibility", "#"]] },
+          { h: "Legal", l: [["Privacy & cookies", "/privacy"]] },
         ].map((c) => (
           <div key={c.h}>
             <p className="label mb-4">{c.h}</p>

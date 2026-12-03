@@ -14,6 +14,15 @@ const NAV = [
   { href: "/tickets", label: "Tickets", icon: ITicket },
 ];
 
+const MENU: [string, string][] = [
+  ["/", "Home"],
+  ["/discover", "Discover"],
+  ["/host", "Host a party"],
+  ["/make-it-happen", "Make it happen"],
+  ["/organise", "Sell tickets"],
+  ["/tickets", "My tickets"],
+];
+
 const TITLES: [string, string][] = [
   ["/discover", "Discover"],
   ["/make-it-happen", "Make it happen"],
@@ -134,8 +143,22 @@ export function Nav() {
       <div className="mx-auto flex h-[84px] max-w-[1240px] items-center justify-between gap-3 px-5 md:px-8">
         <div className="flex min-w-0 items-center gap-3">
           <Logo />
-          {title !== "Home" && <p className="hidden truncate text-[20px] font-medium tracking-[-0.03em] sm:block">{title}</p>}
+          {title !== "Home" && <p className="hidden truncate text-[20px] font-medium tracking-[-0.03em] sm:block lg:hidden">{title}</p>}
         </div>
+        <nav aria-label="Main" className="hidden lg:block">
+          <ul className="soft-btn flex h-[52px] items-center gap-0.5 rounded-full px-1.5">
+            {MENU.map(([href, label]) => {
+              const on = href === "/" ? path === "/" : path.startsWith(href);
+              return (
+                <li key={href}>
+                  <Link href={href} aria-current={on ? "page" : undefined} className={clsx("block whitespace-nowrap rounded-full px-3.5 py-2.5 text-[14px] font-medium transition-colors", on ? "bg-white text-[#111]" : "text-white/75 hover:bg-white/10 hover:text-white")}>
+                    {label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
         <div className="flex items-center gap-2">
           <Link href="/tickets" aria-label="Notifications, 3 new" className="soft-btn flex h-[52px] items-center gap-2 rounded-full px-4">
             <IBell size={22} />
@@ -151,7 +174,7 @@ export function Nav() {
 }
 
 /**
- * Floating bottom nav (phones AND desktop), Iconly style: a soft raised white bar,
+ * Floating bottom nav (phones and tablets), Iconly style: a soft raised white bar,
  * outline icon over label — black for the current page, grey for the rest.
  */
 export function BottomNav() {
@@ -160,7 +183,7 @@ export function BottomNav() {
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 
   return (
-    <nav aria-label="Main" className="bx-dock fixed inset-x-0 bottom-3 z-40 flex justify-center px-2.5 md:bottom-6">
+    <nav aria-label="Main" className="bx-dock fixed inset-x-0 bottom-3 z-40 flex justify-center px-2.5 md:bottom-6 lg:hidden">
       <ul className="nav-raised flex w-full max-w-[580px] items-stretch justify-between rounded-full px-2 py-2 sm:px-5">
         {NAV.map((t) => {
           const on = active(t.href);

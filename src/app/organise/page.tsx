@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { EVENTS, PHOTOS, REQUESTS, fmtDate, gbp } from "@/lib/data";
 import { GlowLine } from "@/components/charts";
 import { DemoBadge, MonoPill, Photo, Pill } from "@/components/ui";
+import { SoonButton } from "@/components/soon-button";
 import { ISun, ISpark } from "@/components/icons";
 
 export const metadata: Metadata = { title: "Sell tickets", description: "Sell general admission and reserved-seat tickets with zero initial Brittix platform commission." };
@@ -22,7 +23,7 @@ export default function Organise() {
             Reserved seating with a visual seat map, general admission, early bird, VIP and group tickets. Payouts through Stripe once you&apos;re verified. Card processing fees still apply.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Pill variant="white" size="lg">Start selling</Pill>
+            <SoonButton variant="white" size="lg">Start selling</SoonButton>
             <Pill variant="ghost" size="lg" href="/make-it-happen">See community demand</Pill>
           </div>
         </div>
@@ -107,7 +108,7 @@ export default function Organise() {
           <div className="rounded-[22px] border border-hair p-6">
             <div className="flex items-center justify-between">
               <p className="text-[15px] font-medium">Your events</p>
-              <Pill variant="dark" className="!h-9 !px-4 text-[13px]">New event</Pill>
+              <SoonButton variant="dark" className="!h-9 !px-4 text-[13px]">New event</SoonButton>
             </div>
             <ul className="mt-4 divide-y divide-white/8">
               {EVENTS.slice(0, 4).map((e, i) => (

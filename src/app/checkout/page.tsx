@@ -60,7 +60,7 @@ export default function Checkout() {
   const pay = () => {
     setPaying(true);
     setTimeout(() => {
-      const ref = `HH-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 1e6)).padStart(6, "0")}`;
+      const ref = `BX-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 1e6)).padStart(6, "0")}`;
       addTicket({ ref, eventSlug: event.slug, performance: draft.performance, seats: draft.seats.map((s) => s.id), label: lines.map((l) => `${l.qty}× ${l.name}`).join(", "), totalPence: total, name: name.trim() });
       setDraft(null);
       withTransition(() => router.push(`/tickets/${ref}`));
