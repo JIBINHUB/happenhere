@@ -46,30 +46,26 @@
 }
 
 :root {
-  /* black into electric blue, behind every page */
-  /* stops are in screen heights, so below one screen the last colour just carries on
-     (iOS Safari shows that area behind its floating address bar) */
-  --bx-end: #8e9cf0;
-  --bx-backdrop: linear-gradient(180deg, #09090b 0, #09090b 36lvh, #11112f 50lvh, #1f2277 64lvh, #2f45cf 78lvh, #4a66ee 89lvh, var(--bx-end) 100lvh);
+  /* Painted on the page itself, not on a fixed layer, so on iPhone it scrolls under the status bar
+     and the floating address bar with no band or seam. Black, a swell of electric blue, black again,
+     and a softer glow at the foot of the page. */
+  --bx-backdrop:
+    linear-gradient(0deg, rgb(47 69 207 / 0.55) 0, rgb(31 34 119 / 0.35) 28lvh, transparent 70lvh),
+    linear-gradient(180deg, #09090b 0, #09090b 36lvh, #11112f 50lvh, #1f2277 64lvh, #2f45cf 80lvh, #4a66ee 100lvh, #2f45cf 120lvh, #1f2277 145lvh, #11112f 175lvh, #09090b 210lvh);
 }
 :root { color-scheme: dark; --aurora: linear-gradient(100deg, #7cc6f6 0%, #b8b2f0 38%, #f6b5a0 70%, #ffb347 100%); }
-html { background: var(--bx-end); } /* anything Safari paints past the backdrop matches its bottom edge */
+html { background: var(--color-ink); }
 
 /* Google Sans everywhere — headings, body and numbers */
 h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.03em; }
 
 body {
-  background: transparent; /* lets the flat .ambient layer show through */
+  min-height: 100lvh;
+  background: var(--bx-backdrop);
   color: var(--color-fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-/* Backdrop: the loading screen's violet, fixed behind every page. */
-.ambient {
-  position: fixed; top: 0; right: 0; left: 0; height: calc(100lvh + 160px); z-index: -1; pointer-events: none;
-  background: var(--bx-backdrop);
 }
 
 @layer components {

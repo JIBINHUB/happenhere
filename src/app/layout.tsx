@@ -29,7 +29,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-dvh">
         <Splash />
-        <div className="ambient" aria-hidden />
         <EdgeFades />
         <PageTransitions />
         <Analytics />
