@@ -269,7 +269,7 @@ html[data-nosplash] .bx-splash { display: none; }
 @keyframes bx-fill-in { from { opacity: 0; transform: scale(0.96); } }
 @keyframes bx-reveal { to { clip-path: inset(0 0 0 0); } }
 @keyframes bx-solid { to { color: #fff; -webkit-text-stroke-width: 0; } }
-@keyframes bx-pop { from { opacity: 0; transform: translateX(-50%) scale(0) rotate(-90deg); } to { opacity: 1; transform: translateX(-50%) scale(1) rotate(0); } }
+@keyframes bx-pop { from { opacity: 0; transform: scale(0) rotate(-90deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
 @keyframes bx-splash-out { to { opacity: 0; transform: scale(1.04); visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .bx-splash { display: none; } }
 
