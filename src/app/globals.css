@@ -229,7 +229,9 @@ body {
 ::view-transition-new(root) { animation: bx-rise 0.52s cubic-bezier(0.32, 0.72, 0, 1) both; }
 html[data-nav="back"]::view-transition-old(root) { z-index: 2; animation: bx-drop 0.44s cubic-bezier(0.32, 0.72, 0, 1) both; }
 html[data-nav="back"]::view-transition-new(root) { animation: bx-return 0.48s cubic-bezier(0.32, 0.72, 0, 1) both; }
-::view-transition-group(bx-dock) { z-index: 10; animation: none; }
+/* the snapshot of a blurred element is a rectangle: clip it to the capsule */
+::view-transition-group(bx-dock) { z-index: 10; animation: none; border-radius: 999px; overflow: clip; }
+::view-transition-image-pair(bx-dock), ::view-transition-new(bx-dock) { border-radius: 999px; overflow: clip; }
 ::view-transition-old(bx-dock) { display: none; }
 ::view-transition-new(bx-dock) { animation: none; }
 @keyframes bx-rise { from { opacity: 0; transform: translateY(9vh) scale(0.98); } }
