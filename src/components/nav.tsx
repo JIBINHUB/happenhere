@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useId } from "react";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
+import { motion } from "motion/react";
 import { IBell, IChart, IHome, IMegaphone, IParty, ISearch, ITicket } from "./icons";
 
 const NAV = [
@@ -151,8 +152,8 @@ export function Nav() {
 }
 
 /**
- * Floating bottom nav (phones AND desktop), Iconly style: a soft raised white bar,
- * outline icon over label — black for the current page, grey for the rest.
+ * Floating bottom nav (phones AND desktop) in iOS-style liquid glass: a clear, blurred capsule with
+ * a lit rim, outline icon over label, and a glass lens that slides to the current page.
  */
 export function BottomNav() {
   const path = usePathname();
@@ -161,7 +162,7 @@ export function BottomNav() {
 
   return (
     <nav aria-label="Main" className="bx-dock fixed inset-x-0 bottom-3 z-40 flex justify-center px-2.5 md:bottom-6">
-      <ul className="nav-raised flex w-full max-w-[580px] items-stretch justify-between rounded-full px-2 py-2 sm:px-5">
+      <ul className="liquid-dock flex w-full max-w-[520px] items-stretch justify-between rounded-full p-1.5">
         {NAV.map((t) => {
           const on = active(t.href);
           const Icon = t.icon;
@@ -171,12 +172,14 @@ export function BottomNav() {
                 href={t.href}
                 aria-current={on ? "page" : undefined}
                 className={clsx(
-                  "flex flex-col items-center justify-center gap-1 rounded-full py-1.5 transition-colors duration-200 active:scale-95",
-                  on ? "text-white" : "text-white/60 hover:text-white/85",
+                  "relative flex h-[58px] flex-col items-center justify-center gap-1 rounded-full transition-[color,scale] duration-200 active:scale-90",
+                  on ? "text-white" : "text-white/70 hover:text-white",
                 )}
               >
-                <span className={clsx("relative grid place-items-center", on && "drop-shadow-[0_0_10px_rgb(169_139_245/.9)]")}><Icon size={26} /></span>
-                <span className={clsx("text-[10.5px] leading-none sm:text-[12px]", on ? "font-semibold" : "font-medium")}>{t.label}</span>
+                {/* the glass lens slides to whichever tab is open */}
+                {on && <motion.span layoutId="dock-lens" aria-hidden className="liquid-lens absolute inset-0 rounded-full" transition={{ type: "spring", stiffness: 380, damping: 30, mass: 0.9 }} />}
+                <span className="relative grid place-items-center"><Icon size={25} /></span>
+                <span className={clsx("relative text-[10.5px] leading-none sm:text-[12px]", on ? "font-semibold" : "font-medium")}>{t.label}</span>
               </Link>
             </li>
           );

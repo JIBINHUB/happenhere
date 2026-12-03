@@ -105,12 +105,32 @@ body {
   }
   .card { background: rgb(32 32 118 / 0.56); }
   .nav-raised {
-    /* violet glass bar, like a frosted dock over photos */
+    /* solid frosted bar, used by the event page's booking bar */
     background: rgb(18 18 52 / 0.82);
     border: 1px solid rgb(255 255 255 / 0.12);
     box-shadow: none;
     backdrop-filter: blur(26px) saturate(180%);
     -webkit-backdrop-filter: blur(26px) saturate(180%);
+  }
+  /* Liquid glass dock: what is behind shows through, blurred and richer, inside a rim that catches light */
+  .liquid-dock {
+    position: relative;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.03) 48%, rgb(255 255 255 / 0.08)), rgb(14 14 34 / 0.38);
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.22), inset 0 -1px 1px rgb(255 255 255 / 0.1), inset 0 0 24px rgb(255 255 255 / 0.05);
+    backdrop-filter: blur(16px) saturate(190%) brightness(0.96);
+    -webkit-backdrop-filter: blur(16px) saturate(190%) brightness(0.96);
+  }
+  .liquid-lens {
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.1));
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.45), inset 0 -1px 2px rgb(255 255 255 / 0.18), inset 0 0 14px rgb(255 255 255 / 0.08);
+  }
+  .liquid-dock::before, .liquid-lens::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: linear-gradient(165deg, rgb(255 255 255 / 0.65), rgb(255 255 255 / 0.1) 30%, rgb(255 255 255 / 0.04) 68%, rgb(255 255 255 / 0.4));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
   }
   /* Aurora gradient for the brand and the main action */
   .aurora { background: var(--aurora); color: #141414; }
@@ -203,7 +223,7 @@ body {
 
 /* Page transitions: open = new page rises over the old one; back = it drops away again.
    The bottom bar stays put. data-nav is set while a transition runs. */
-.bx-dock { view-transition-name: bx-dock; }
+.bx-dock > ul { view-transition-name: bx-dock; } /* on the glass itself: on a wrapper it would stop the blur seeing the page */
 ::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; transform-origin: 50% 40%; }
 ::view-transition-old(root) { animation: bx-recede 0.44s cubic-bezier(0.32, 0.72, 0, 1) both; }
 ::view-transition-new(root) { animation: bx-rise 0.52s cubic-bezier(0.32, 0.72, 0, 1) both; }
