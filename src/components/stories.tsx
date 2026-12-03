@@ -6,6 +6,7 @@
  * Join state is per-viewer UI state for the demo (localStorage); the real flow will call the RSVP/booking API.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import clsx from "clsx";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -140,6 +141,10 @@ function StoryViewer({
   const [progress, setProgress] = useState(0);
   const [paused, setPaused] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  // Phones: a page layer at the current scroll spot that reaches past both screen edges, so iPhone
+  // Safari paints the story behind its status bar and address bar too (fixed layers stop at them).
+  const [phone] = useState(() => window.matchMedia("(pointer: coarse)").matches);
+  const [scrollY] = useState(() => window.scrollY);
   const reduce = useReducedMotion();
   const raf = useRef<number | null>(null);
   const last = useRef<number | null>(null);
@@ -199,12 +204,16 @@ function StoryViewer({
   const status = STATUS[i] ?? fmtDate(e.startsAt, { weekday: "short" });
   const from = fromPrice(e);
 
-  return (
+  return createPortal(
     <motion.div
       role="dialog"
       aria-modal="true"
       aria-label={`${e.title} story`}
-      className="fixed inset-0 z-[60] flex touch-none items-center justify-center overscroll-none bg-black/90"
+      className={clsx(
+        "z-[60] flex touch-none items-center justify-center overscroll-none",
+        phone ? "absolute inset-x-0 bg-black" : "fixed inset-0 bg-black/90",
+      )}
+      style={phone ? { top: scrollY - 200, height: "calc(100dvh + 360px)", paddingTop: 200, paddingBottom: 160 } : undefined}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -298,6 +307,7 @@ function StoryViewer({
           )}
         </AnimatePresence>
       </motion.div>
-    </motion.div>
+    </motion.div>,
+    document.body,
   );
 }
