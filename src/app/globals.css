@@ -52,7 +52,7 @@
   --bx-end: #8e9cf0;
   --bx-backdrop: linear-gradient(180deg, #09090b 0, #09090b 36lvh, #11112f 50lvh, #1f2277 64lvh, #2f45cf 78lvh, #4a66ee 89lvh, var(--bx-end) 100lvh);
 }
-:root { color-scheme: dark; --aurora: linear-gradient(100deg, #6f8cff 0%, #9db0ff 52%, #e4e8ff 100%); }
+:root { color-scheme: dark; --aurora: linear-gradient(100deg, #7cc6f6 0%, #b8b2f0 38%, #f6b5a0 70%, #ffb347 100%); }
 html { background: var(--bx-end); } /* anything Safari paints past the backdrop matches its bottom edge */
 
 /* Google Sans everywhere — headings, body and numbers */
