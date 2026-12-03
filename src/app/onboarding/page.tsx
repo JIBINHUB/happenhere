@@ -20,7 +20,7 @@ export default function Onboarding() {
   const next = () => (i < SLIDES.length - 1 ? setI(i + 1) : withTransition(() => router.push("/discover")));
 
   return (
-    <div className="relative mx-auto flex min-h-dvh max-w-[520px] flex-col overflow-hidden bg-black">
+    <div className="relative mx-auto flex min-h-dvh max-w-[520px] flex-col overflow-hidden bg-ink">
       <AnimatePresence mode="popLayout">
         <motion.div key={s.photo} className="absolute inset-x-0 top-0 h-[64%]" initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}>
           <Photo id={s.photo} alt="" w={1000} priority className="h-full w-full" />

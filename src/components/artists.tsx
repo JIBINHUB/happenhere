@@ -67,7 +67,7 @@ export function Artists() {
             <li key={a.name} className="relative w-[78%] shrink-0 snap-start pt-[52px] sm:w-[270px]">
               {/* avatar: gradient ring breaking through the card's top edge */}
               <span className={`absolute left-1/2 top-0 z-10 grid h-[104px] w-[104px] -translate-x-1/2 place-items-center rounded-full bg-gradient-to-br p-[3px] ${a.hue}`}>
-                <span className="relative grid h-full w-full place-items-center overflow-hidden rounded-full bg-[#131316]">
+                <span className="relative grid h-full w-full place-items-center overflow-hidden rounded-full bg-ink-2">
                   <span className={`bg-gradient-to-br bg-clip-text text-[34px] font-bold tracking-[-0.04em] text-transparent ${a.hue}`}>{initials(a.name)}</span>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={photo(a.file)} alt={a.name} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-[50%_20%]" />

@@ -95,10 +95,11 @@ export function LogoMark({ size = 36, className, animate = true, mono = false, o
   );
 }
 
-export function Logo({ className }: { className?: string }) {
+/** gapColor matches the backdrop where the logo sits: lighter violet in the header, deep violet in the footer. */
+export function Logo({ className, gapColor = "#2e0c40" }: { className?: string; gapColor?: string }) {
   return (
     <Link href="/" className={clsx("group inline-flex shrink-0 items-center gap-2", className)} aria-label="Brittix home">
-      <LogoMark />
+      <LogoMark gapColor={gapColor} />
       <span className="flex pt-[0.4em] text-[24px] font-bold leading-none tracking-[-0.04em]" aria-hidden>
         {["B", "r", "i", "t", "t", "ı", "x"].map((ch, i) => (
           <span key={i} className="relative">

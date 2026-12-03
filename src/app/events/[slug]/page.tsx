@@ -44,8 +44,11 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       {/* HERO PHOTO */}
       <div className="relative lg:sticky lg:top-8 lg:self-start">
         <div className="on-photo relative isolate h-[68svh] min-h-[460px] overflow-hidden lg:h-[calc(100svh-64px)] lg:rounded-[22px]">
-          <Photo id={e.cover} alt={`${e.title} atmosphere`} w={1600} priority className="absolute inset-0 -z-10 h-full w-full" />
-          <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(0_0_0/.35)_0%,rgb(0_0_0/.1)_40%,rgb(11_11_13/.92)_100%)]" />
+          {/* on phones the photo melts into the page backdrop */}
+          <div className="absolute inset-0 -z-10 [mask-image:linear-gradient(180deg,#000_76%,transparent)] lg:[mask-image:none]">
+            <Photo id={e.cover} alt={`${e.title} atmosphere`} w={1600} priority className="absolute inset-0 h-full w-full" />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/.35)_0%,rgb(0_0_0/.1)_40%,rgb(46_12_64/.9)_100%)]" />
+          </div>
 
           <div className="flex items-center justify-between p-5">
             <Link href="/discover" aria-label="Back" className="glass-btn grid h-12 w-12 place-items-center rounded-full">

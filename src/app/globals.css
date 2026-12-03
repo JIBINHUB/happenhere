@@ -2,22 +2,22 @@
 
 /* ---------------------------------------------------------------
    Brittix — "after dark" theme
-   Warm near-black, ember/orange glow, white chips, orange actions.
+   Plain party plum, shared with the loading screen, white chips, orange actions.
 ---------------------------------------------------------------- */
 @theme {
   /* Brittix — after-dark glass: near-black base, frosted panels, orange live accent, aurora gradient */
-  --color-ink: #0c0b0f;
-  --color-ink-2: #141417;
-  --color-ink-3: #1e1e22;
-  --color-card: #17171b;
+  --color-ink: #2e0c40;
+  --color-ink-2: #3a134f;
+  --color-ink-3: #481b60;
+  --color-card: rgb(26 4 34 / 0.46);
   --color-line: rgb(255 255 255 / 0.1);
   --color-line-strong: rgb(255 255 255 / 0.22);
   --color-hair: rgb(255 255 255 / 0.1);
   --color-tint: rgb(255 255 255 / 0.07);
   --color-tint-2: rgb(255 255 255 / 0.12);
   --color-fg: #ffffff;
-  --color-fg-2: rgb(255 255 255 / 0.74);
-  --color-fg-3: rgb(255 255 255 / 0.5);
+  --color-fg-2: rgb(255 255 255 / 0.84);
+  --color-fg-3: rgb(255 255 255 / 0.66);
 
   --color-flame: #ff5a24;
   --color-flame-2: #ff7444;
@@ -45,7 +45,11 @@
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-:root { color-scheme: dark; --aurora: linear-gradient(100deg, #7cc6f6 0%, #b8b2f0 38%, #f6b5a0 70%, #ffb347 100%); }
+:root {
+  /* one plain colour for the loading screen and every page */
+  --bx-backdrop: #2e0c40;
+}
+:root { color-scheme: dark; --aurora: linear-gradient(100deg, #ff8ad8 0%, #f9a8d4 38%, #ffab8a 70%, #ffc24d 100%); }
 html { background: var(--color-ink); }
 
 /* Google Sans everywhere — headings, body and numbers */
@@ -59,14 +63,10 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Backdrop (very minimal): near-black with one faint wash of the logo colours at the top edge. */
+/* Backdrop: the loading screen's violet, fixed behind every page. */
 .ambient {
   position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(60% 30% at 18% -4%, rgb(123 47 247 / 0.2), transparent 100%),
-    radial-gradient(50% 24% at 56% -6%, rgb(241 7 163 / 0.11), transparent 100%),
-    radial-gradient(45% 22% at 94% -4%, rgb(255 164 92 / 0.08), transparent 100%),
-    var(--color-ink);
+  background: var(--bx-backdrop), var(--color-ink);
 }
 
 @layer components {
@@ -86,7 +86,7 @@ body {
 
   /* Frosted glass over photos */
   .glass-btn {
-    background: rgb(20 20 24 / 0.32);
+    background: rgb(255 255 255 / 0.08);
     border: 1px solid rgb(255 255 255 / 0.16);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
     color: #fff;
@@ -95,16 +95,16 @@ body {
   }
   /* Dark frosted glass: translucent smoke, hairline edge, soft top highlight */
   .soft-btn, .card, .glass, .nav-raised {
-    background: rgb(38 38 44 / 0.55);
+    background: rgb(255 255 255 / 0.06);
     border: 1px solid rgb(255 255 255 / 0.09);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 10px 30px rgb(0 0 0 / 0.35);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 6px 16px -6px rgb(14 0 20 / 0.32);
     backdrop-filter: blur(22px) saturate(160%);
     -webkit-backdrop-filter: blur(22px) saturate(160%);
   }
-  .card { background: rgb(28 28 33 / 0.72); }
+  .card { background: rgb(255 255 255 / 0.06); }
   .nav-raised {
-    /* warm smoked glass bar, like a frosted dock over photos */
-    background: linear-gradient(180deg, rgb(70 62 58 / 0.72), rgb(40 36 36 / 0.78));
+    /* violet glass bar, like a frosted dock over photos */
+    background: rgb(66 24 88 / 0.86);
     border: 1px solid rgb(255 255 255 / 0.12);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 18px 44px rgb(0 0 0 / 0.5);
     backdrop-filter: blur(26px) saturate(180%);
@@ -216,20 +216,18 @@ html[data-nav="back"]::view-transition-new(root) { animation: bx-return 0.48s cu
 @keyframes bx-return { from { opacity: 0.2; transform: scale(0.93); } }
 
 /* Brand line: blue into the logo's violet, magenta and peach — progress bars and steppers */
-.brand-line { background-image: linear-gradient(90deg, #2f8cff 0%, #7b2ff7 36%, #f012b4 68%, #ff9a5e 100%); }
+.brand-line { background-image: linear-gradient(90deg, #7b2ff7 0%, #f012b4 55%, #ff9a5e 100%); }
 
 /* Opening splash (once per visit): the logo draws itself, fills with colour, then the screen fades out */
 .bx-splash {
   position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden;
-  background: #1b0a55;
+  background: var(--color-ink);
   animation: bx-splash-out 0.5s cubic-bezier(0.32, 0.72, 0, 1) 2.2s forwards;
 }
 html[data-nosplash] .bx-splash { display: none; }
 .bx-splash-wash {
   position: absolute; inset: 0;
-  background:
-    radial-gradient(90% 40% at 100% 104%, rgb(240 18 180 / 0.22), transparent 70%),
-    linear-gradient(180deg, #7b35e8 0%, #4e24b9 36%, #2a1380 72%, #1b0a55 100%);
+  background: var(--bx-backdrop);
   animation: bx-wash 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
 }
 .bx-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: bx-draw var(--d, 0.7s) cubic-bezier(0.65, 0, 0.35, 1) var(--delay, 0.3s) forwards; }

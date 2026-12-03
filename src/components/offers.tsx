@@ -16,7 +16,7 @@ const OFFERS = [
     lead: "20% OFF up to £15",
     note: "Valid on your first booking",
     cta: "View details",
-    tint: "from-[#34205f] via-[#2a1a4d] to-[#17131f]",
+    tint: "from-[#6a2385] via-[#4a1463] to-[#2e0b40]",
     ring: "border-[#7b2ff7]/40",
     glow: "bg-[#7b2ff7]",
   },
@@ -26,7 +26,7 @@ const OFFERS = [
     lead: "0% platform fee",
     note: "Sell tickets and keep every pound",
     cta: "Start selling",
-    tint: "from-[#5c1d46] via-[#3d1832] to-[#18121a]",
+    tint: "from-[#94206f] via-[#62145a] to-[#340c42]",
     ring: "border-[#f012b4]/35",
     glow: "bg-[#f012b4]",
   },
@@ -36,7 +36,7 @@ const OFFERS = [
     lead: "Host a party, free",
     note: "Invites, RSVPs and a countdown in 2 minutes",
     cta: "Start a party",
-    tint: "from-[#5a3220] via-[#3b2418] to-[#18141a]",
+    tint: "from-[#9a4a3c] via-[#642246] to-[#340c3e]",
     ring: "border-[#ff9a5e]/35",
     glow: "bg-[#ff9a5e]",
   },
@@ -46,7 +46,7 @@ const OFFERS = [
     lead: "Ask for an event",
     note: "Request it, rally votes, let organisers offer",
     cta: "See requests",
-    tint: "from-[#163a63] via-[#142b49] to-[#14151d]",
+    tint: "from-[#1d6a72] via-[#2c2c5e] to-[#300c40]",
     ring: "border-[#2f8cff]/40",
     glow: "bg-[#2f8cff]",
   },
@@ -57,8 +57,8 @@ function OfferArt() {
     <svg viewBox="0 0 96 80" aria-hidden className="h-[64px] w-[77px] shrink-0 md:h-[80px] md:w-[96px]">
       <defs>
         <linearGradient id="offer-art" x1="10" y1="62" x2="84" y2="14" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#3a3a44" />
-          <stop offset="1" stopColor="#14141a" />
+          <stop offset="0" stopColor="#7a2c8c" />
+          <stop offset="1" stopColor="#2a0a38" />
         </linearGradient>
       </defs>
       <g transform="rotate(-18 48 42)">
@@ -94,7 +94,7 @@ export function Offers() {
     <section aria-labelledby="offers-title" className="mt-12">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <h2 id="offers-title" className="bg-[linear-gradient(180deg,#ffffff_20%,#9a9aa6_100%)] bg-clip-text text-[30px] font-bold leading-[1.05] tracking-[-0.035em] text-transparent md:text-[42px]">
+          <h2 id="offers-title" className="bg-[linear-gradient(180deg,#ffffff_30%,#f6c9e6_100%)] bg-clip-text text-[30px] font-bold leading-[1.05] tracking-[-0.035em] text-transparent md:text-[42px]">
             Welcome offer
           </h2>
           <p className="mt-1.5 text-[17px] text-white/75 md:text-[19px]">Exclusively for you</p>
