@@ -47,15 +47,14 @@
 
 :root { /* --bx-over: how far the backdrop reaches above the screen, under the iPhone status bar */ --bx-over: 200px; }
 
-/* The backdrop stays on screen while the page scrolls: black at the top, electric blue below and a pale
-   fade along the bottom. It is sticky page content rather than a fixed layer, and reaches past both edges
+/* The backdrop stays on screen while the page scrolls: black at the top, deep blue below, fading a
+   little lighter along the bottom. It is sticky page content rather than a fixed layer, and reaches past both edges
    of the screen, so iOS Safari can draw it behind the status bar and the floating address bar. */
 .bx-sky { position: absolute; top: calc(-1 * var(--bx-over)); right: 0; bottom: 0; left: 0; z-index: -1; overflow: clip; pointer-events: none; }
 .bx-sky > div {
   position: sticky; top: calc(-1 * var(--bx-over)); height: calc(100lvh + var(--bx-over) + 160px);
   background:
-    radial-gradient(120% 26lvh at 50% calc(var(--bx-over) + 106lvh), rgb(214 218 250 / 0.62), transparent 72%),
-    linear-gradient(180deg, #09090b 0, #09090b calc(var(--bx-over) + 36lvh), #11112f calc(var(--bx-over) + 50lvh), #1f2277 calc(var(--bx-over) + 64lvh), #2f45cf calc(var(--bx-over) + 78lvh), #4a66ee calc(var(--bx-over) + 89lvh), #7f90ee calc(var(--bx-over) + 100lvh));
+    linear-gradient(180deg, #09090b 0, #09090b calc(var(--bx-over) + 36lvh), #11112f calc(var(--bx-over) + 50lvh), #181b5c calc(var(--bx-over) + 64lvh), #212f96 calc(var(--bx-over) + 78lvh), #2c40b4 calc(var(--bx-over) + 89lvh), #3d52c4 calc(var(--bx-over) + 100lvh));
 }
 :root { color-scheme: dark; --aurora: linear-gradient(100deg, #7cc6f6 0%, #b8b2f0 38%, #f6b5a0 70%, #ffb347 100%); }
 html { background: var(--color-ink); }
@@ -109,7 +108,7 @@ body {
     /* violet glass bar, like a frosted dock over photos */
     background: rgb(18 18 52 / 0.82);
     border: 1px solid rgb(255 255 255 / 0.12);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 18px 44px rgb(0 0 0 / 0.5);
+    box-shadow: none;
     backdrop-filter: blur(26px) saturate(180%);
     -webkit-backdrop-filter: blur(26px) saturate(180%);
   }
