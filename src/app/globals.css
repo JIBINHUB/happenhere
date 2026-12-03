@@ -47,10 +47,10 @@
 
 :root {
   /* Painted on the page itself, not on a fixed layer, so on iPhone it scrolls under the status bar
-     and the floating address bar with no band or seam. Black, a swell of electric blue, black again,
-     and a softer glow at the foot of the page. */
+     and the floating address bar with no band or seam. Black, a swell of electric blue, black again.
+     Every page also ends in the same black as <html>, so nothing can split below it. */
   --bx-backdrop:
-    linear-gradient(0deg, rgb(47 69 207 / 0.55) 0, rgb(31 34 119 / 0.35) 28lvh, transparent 70lvh),
+    linear-gradient(0deg, #09090b 0, #09090b 6lvh, rgb(9 9 11 / 0) 45lvh),
     linear-gradient(180deg, #09090b 0, #09090b 36lvh, #11112f 50lvh, #1f2277 64lvh, #2f45cf 80lvh, #4a66ee 100lvh, #2f45cf 120lvh, #1f2277 145lvh, #11112f 175lvh, #09090b 210lvh);
 }
 :root { color-scheme: dark; --aurora: linear-gradient(100deg, #7cc6f6 0%, #b8b2f0 38%, #f6b5a0 70%, #ffb347 100%); }
