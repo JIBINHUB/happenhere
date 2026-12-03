@@ -2,7 +2,7 @@
 
 /* ---------------------------------------------------------------
    Brittix — "after dark" theme
-   Black into electric blue, shared with the loading screen, white chips, orange actions.
+   Black into electric blue; the loading screen keeps its violet wash, white chips, orange actions.
 ---------------------------------------------------------------- */
 @theme {
   /* Brittix — after-dark glass: near-black base, frosted panels, orange live accent, aurora gradient */
@@ -46,7 +46,7 @@
 }
 
 :root {
-  /* black into electric blue, shared by the loading screen and every page */
+  /* black into electric blue, behind every page */
   /* stops are in screen heights, so below one screen the last colour just carries on
      (iOS Safari shows that area behind its floating address bar) */
   --bx-end: #8e9cf0;
@@ -224,13 +224,15 @@ html[data-nav="back"]::view-transition-new(root) { animation: bx-return 0.48s cu
 /* Opening splash (once per visit): the logo draws itself, fills with colour, then the screen fades out */
 .bx-splash {
   position: fixed; inset: 0 0 -160px; padding-bottom: 160px; z-index: 100; display: grid; place-items: center; overflow: hidden;
-  background: var(--color-ink);
+  background: #1b0a55;
   animation: bx-splash-out 0.5s cubic-bezier(0.32, 0.72, 0, 1) 2.2s forwards;
 }
 html[data-nosplash] .bx-splash { display: none; }
 .bx-splash-wash {
   position: absolute; inset: 0;
-  background: var(--bx-backdrop);
+  background:
+    radial-gradient(90% 40lvh at 100% 104lvh, rgb(240 18 180 / 0.22), transparent 70%),
+    linear-gradient(180deg, #7b35e8 0, #4e24b9 36lvh, #2a1380 72lvh, #1b0a55 100lvh);
   animation: bx-wash 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
 }
 .bx-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: bx-draw var(--d, 0.7s) cubic-bezier(0.65, 0, 0.35, 1) var(--delay, 0.3s) forwards; }
