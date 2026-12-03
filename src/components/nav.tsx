@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
-import { motion } from "motion/react";
+import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { IBell, IChart, IHome, IMegaphone, IParty, ISearch, ITicket } from "./icons";
 
 const NAV = [
@@ -159,10 +159,12 @@ export function BottomNav() {
   const path = usePathname();
   if (isImmersive(path)) return null;
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+  const at = NAV.findIndex((t) => active(t.href));
 
   return (
     <nav aria-label="Main" className="bx-dock fixed inset-x-0 bottom-3 z-40 flex justify-center px-2.5 md:bottom-6">
       <ul className="liquid-dock flex w-full max-w-[520px] items-stretch justify-between rounded-full p-1.5">
+        <LiquidLens at={at} />
         {NAV.map((t) => {
           const on = active(t.href);
           const Icon = t.icon;
@@ -176,8 +178,6 @@ export function BottomNav() {
                   on ? "text-white" : "text-white/70 hover:text-white",
                 )}
               >
-                {/* the glass lens slides to whichever tab is open */}
-                {on && <motion.span layoutId="dock-lens" aria-hidden className="liquid-lens absolute inset-0 rounded-full" transition={{ type: "spring", stiffness: 380, damping: 30, mass: 0.9 }} />}
                 <span className="relative grid place-items-center"><Icon size={25} /></span>
                 <span className={clsx("relative text-[10.5px] leading-none sm:text-[12px]", on ? "font-semibold" : "font-medium")}>{t.label}</span>
               </Link>
@@ -186,5 +186,51 @@ export function BottomNav() {
         })}
       </ul>
     </nav>
+  );
+}
+
+/**
+ * The glass lens flows to the open tab like a drop of liquid: the edge in front leaps ahead, the
+ * back edge follows, so it stretches across the gap, then pulls together and wobbles to rest.
+ * Edges are counted in tabs (0 to 5) inside the dock's 6px padding.
+ */
+function LiquidLens({ at }: { at: number }) {
+  const left = useMotionValue(Math.max(at, 0));
+  const right = useMotionValue(Math.max(at, 0) + 1);
+  const last = useRef(at);
+  const n = NAV.length;
+
+  useEffect(() => {
+    const from = last.current;
+    last.current = at;
+    if (at < 0) return;
+    if (from < 0) {
+      left.jump(at);
+      right.jump(at + 1);
+      return;
+    }
+    const lead = { type: "spring", stiffness: 560, damping: 30, mass: 0.8 } as const;
+    const tail = { type: "spring", stiffness: 210, damping: 19, mass: 0.9, delay: 0.03 } as const;
+    const goingRight = at > from;
+    const a = animate(left, at, goingRight ? tail : lead);
+    const b = animate(right, at + 1, goingRight ? lead : tail);
+    return () => {
+      a.stop();
+      b.stop();
+    };
+  }, [at, left, right]);
+
+  const css = (v: number) => `calc(6px + (100% - 12px) * ${v / n})`;
+  const x = useTransform(left, css);
+  const width = useTransform([left, right], ([l, r]: number[]) => `calc((100% - 12px) * ${(r - l) / n})`);
+  // a stretched drop is a little thinner
+  const scaleY = useTransform([left, right], ([l, r]: number[]) => 1 - Math.min(0.12, Math.max(0, r - l - 1) * 0.07));
+
+  return (
+    <motion.span
+      aria-hidden
+      className="liquid-lens pointer-events-none absolute top-1.5 bottom-1.5 rounded-full"
+      style={{ left: x, width, scaleY, opacity: at < 0 ? 0 : 1 }}
+    />
   );
 }

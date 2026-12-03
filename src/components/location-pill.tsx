@@ -83,9 +83,9 @@ export function LocationPill() {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={`Your city: ${city}. Change city`}
-        className="group flex items-center gap-2 text-left md:gap-3 transition-opacity duration-200 hover:opacity-85 active:opacity-70"
+        className="group flex items-center gap-2 text-left md:gap-2.5 transition-opacity duration-200 hover:opacity-85 active:opacity-70"
       >
-        <svg viewBox="0 0 24 24" aria-hidden className="h-6 w-6 shrink-0 text-white/65 md:h-7 md:w-7">
+        <svg viewBox="5 2 14 20" aria-hidden className="h-[34px] w-[24px] shrink-0 text-white/65 md:h-[42px] md:w-[29px]">
           <path fill="currentColor" d="M12 22s7-6.1 7-12.2A7 7 0 0 0 5 9.8C5 15.9 12 22 12 22z" />
           <circle cx="12" cy="9.8" r="2.6" fill="var(--color-ink)" />
         </svg>

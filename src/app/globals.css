@@ -57,7 +57,7 @@
     linear-gradient(180deg, #09090b 0, #09090b calc(var(--bx-over) + 36lvh), #11112f calc(var(--bx-over) + 50lvh), #181b5c calc(var(--bx-over) + 64lvh), #212f96 calc(var(--bx-over) + 78lvh), #2c40b4 calc(var(--bx-over) + 89lvh), #3d52c4 calc(var(--bx-over) + 100lvh));
 }
 :root { color-scheme: dark; --aurora: linear-gradient(100deg, #7cc6f6 0%, #b8b2f0 38%, #f6b5a0 70%, #ffb347 100%); }
-html { background: var(--color-ink); }
+html { background: var(--color-ink); overscroll-behavior-y: none; } /* no rubber-band: pulling down dragged the menu under the address bar */
 
 /* Google Sans everywhere — headings, body and numbers */
 h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.03em; }

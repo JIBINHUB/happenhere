@@ -181,6 +181,9 @@ function StoryViewer({
       if (ev.key === "ArrowLeft") prev();
     };
     window.addEventListener("keydown", onKey);
+    // Phones: no overflow lock (iPhone Safari then paints a flat strip behind its address bar);
+    // the viewer takes all touches instead. Mouse users get the usual lock.
+    if (window.matchMedia("(pointer: coarse)").matches) return () => window.removeEventListener("keydown", onKey);
     const o = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = o; };
@@ -201,7 +204,7 @@ function StoryViewer({
       role="dialog"
       aria-modal="true"
       aria-label={`${e.title} story`}
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 "
+      className="fixed inset-0 z-[60] flex touch-none items-center justify-center overscroll-none bg-black/90"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
