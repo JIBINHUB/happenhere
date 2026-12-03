@@ -5,8 +5,11 @@
  * going back slides it down to reveal the previous one. Link clicks and browser back/forward are
  * handled here; code that calls router.push wraps it in `withTransition`.
  * Browsers without the API, and reduced-motion users, just navigate normally.
+ *
+ * Touch devices don't use the API: iPhone Safari only snapshots the area above its address bar, which
+ * left a black strip under the menu bar and a box around it. There the real new page animates in.
  */
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
 type Dir = "forward" | "back";
@@ -14,10 +17,18 @@ type VTDocument = Document & { startViewTransition?: (update: () => Promise<void
 
 let done: (() => void) | null = null;
 let currentPath = "";
+let entering: Dir | null = null; // touch devices: direction of the page about to appear
+
+const isTouch = () => window.matchMedia("(pointer: coarse)").matches;
 
 export function withTransition(navigate: () => void, dir: Dir = "forward") {
   const doc = document as VTDocument;
-  if (!doc.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return navigate();
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return navigate();
+  if (isTouch()) {
+    entering = dir;
+    return navigate();
+  }
+  if (!doc.startViewTransition) return navigate();
   done?.(); // finish any transition still waiting
   const root = document.documentElement;
   root.dataset.nav = dir;
@@ -42,6 +53,27 @@ export function PageTransitions() {
   const router = useRouter();
   const path = usePathname();
 
+  // Touch devices: bring the new page in before it is first painted. `top` rather than a transform,
+  // so fixed bars inside the page stay where they are.
+  useLayoutEffect(() => {
+    const dir = entering;
+    entering = null;
+    if (!dir) return;
+    const main = document.getElementById("main");
+    if (!main) return;
+    main.style.position = "relative";
+    const anim = main.animate(
+      [{ opacity: 0, top: dir === "back" ? "-18px" : "32px" }, { opacity: 1, top: "0px" }],
+      { duration: 420, easing: "cubic-bezier(0.32, 0.72, 0, 1)" },
+    );
+    const clear = () => void (main.style.position = "");
+    anim.onfinish = clear;
+    return () => {
+      anim.cancel();
+      clear();
+    };
+  }, [path]);
+
   // The new page has rendered: let the animation run (after Next has reset the scroll)
   useEffect(() => {
     currentPath = path;
@@ -63,7 +95,7 @@ export function PageTransitions() {
     };
     // Browser / gesture back: hold the event, take the snapshot, then hand it on to Next
     const onPop = (e: PopStateEvent) => {
-      if (!e.isTrusted || location.pathname === currentPath) return; // our own replay, or same page
+      if (!e.isTrusted || location.pathname === currentPath || isTouch()) return; // our own replay, same page, or the phone's own swipe back
       e.stopImmediatePropagation();
       const state = e.state;
       withTransition(() => window.dispatchEvent(new PopStateEvent("popstate", { state })), "back");
