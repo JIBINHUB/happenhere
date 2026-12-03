@@ -6,7 +6,7 @@ export function Footer() {
     <footer className="mx-auto mt-24 max-w-[1240px] px-4 pb-32 md:px-8 md:pb-12">
       <div className="grid grid-cols-1 gap-10 border-t border-hair pt-10 md:grid-cols-[1.4fr_1fr_1fr_minmax(0,1fr)]">
         <div>
-          <Logo gapColor="#2e0c40" />
+          <Logo gapColor="#1f2277" />
           <p className="mt-4 max-w-sm text-[14px] leading-relaxed text-fg-3">
             Don&apos;t just discover events. Make them happen. Built in the UK for parties, promoters and communities.
           </p>

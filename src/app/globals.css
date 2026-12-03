@@ -2,14 +2,14 @@
 
 /* ---------------------------------------------------------------
    Brittix — "after dark" theme
-   Plain party plum, shared with the loading screen, white chips, orange actions.
+   Black into electric blue, shared with the loading screen, white chips, orange actions.
 ---------------------------------------------------------------- */
 @theme {
   /* Brittix — after-dark glass: near-black base, frosted panels, orange live accent, aurora gradient */
-  --color-ink: #2e0c40;
-  --color-ink-2: #3a134f;
-  --color-ink-3: #481b60;
-  --color-card: rgb(26 4 34 / 0.46);
+  --color-ink: #09090b;
+  --color-ink-2: #141432;
+  --color-ink-3: #1f1f52;
+  --color-card: rgb(30 30 112 / 0.5);
   --color-line: rgb(255 255 255 / 0.1);
   --color-line-strong: rgb(255 255 255 / 0.22);
   --color-hair: rgb(255 255 255 / 0.1);
@@ -46,10 +46,12 @@
 }
 
 :root {
-  /* one plain colour for the loading screen and every page */
-  --bx-backdrop: #2e0c40;
+  /* black into electric blue, shared by the loading screen and every page */
+  --bx-backdrop:
+    radial-gradient(120% 26% at 50% 106%, rgb(214 218 250 / 0.62), transparent 72%),
+    linear-gradient(180deg, #09090b 0%, #09090b 36%, #11112f 50%, #1f2277 64%, #2f45cf 78%, #4a66ee 89%, #7f90ee 100%);
 }
-:root { color-scheme: dark; --aurora: linear-gradient(100deg, #ff8ad8 0%, #f9a8d4 38%, #ffab8a 70%, #ffc24d 100%); }
+:root { color-scheme: dark; --aurora: linear-gradient(100deg, #6f8cff 0%, #9db0ff 52%, #e4e8ff 100%); }
 html { background: var(--color-ink); }
 
 /* Google Sans everywhere — headings, body and numbers */
@@ -95,16 +97,16 @@ body {
   }
   /* Dark frosted glass: translucent smoke, hairline edge, soft top highlight */
   .soft-btn, .card, .glass, .nav-raised {
-    background: rgb(255 255 255 / 0.06);
+    background: rgb(34 34 122 / 0.46);
     border: 1px solid rgb(255 255 255 / 0.09);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 6px 16px -6px rgb(14 0 20 / 0.32);
     backdrop-filter: blur(22px) saturate(160%);
     -webkit-backdrop-filter: blur(22px) saturate(160%);
   }
-  .card { background: rgb(255 255 255 / 0.06); }
+  .card { background: rgb(32 32 118 / 0.56); }
   .nav-raised {
     /* violet glass bar, like a frosted dock over photos */
-    background: rgb(66 24 88 / 0.86);
+    background: rgb(18 18 52 / 0.82);
     border: 1px solid rgb(255 255 255 / 0.12);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 18px 44px rgb(0 0 0 / 0.5);
     backdrop-filter: blur(26px) saturate(180%);
