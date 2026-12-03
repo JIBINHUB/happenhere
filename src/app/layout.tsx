@@ -28,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" />
       </head>
       <body className="min-h-dvh">
+        <div className="bx-sky" aria-hidden><div /></div>
         <Splash />
         <EdgeFades />
         <PageTransitions />

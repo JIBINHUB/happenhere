@@ -45,13 +45,17 @@
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-:root {
-  /* Painted on the page itself, not on a fixed layer, so on iPhone it scrolls under the status bar
-     and the floating address bar with no band or seam. Black, a swell of electric blue, black again.
-     Every page also ends in the same black as <html>, so nothing can split below it. */
-  --bx-backdrop:
-    linear-gradient(0deg, #09090b 0, #09090b 6lvh, rgb(9 9 11 / 0) 45lvh),
-    linear-gradient(180deg, #09090b 0, #09090b 36lvh, #11112f 50lvh, #1f2277 64lvh, #2f45cf 80lvh, #4a66ee 100lvh, #2f45cf 120lvh, #1f2277 145lvh, #11112f 175lvh, #09090b 210lvh);
+:root { /* --bx-over: how far the backdrop reaches above the screen, under the iPhone status bar */ --bx-over: 200px; }
+
+/* The backdrop stays on screen while the page scrolls: black at the top, electric blue below and a pale
+   fade along the bottom. It is sticky page content rather than a fixed layer, and reaches past both edges
+   of the screen, so iOS Safari can draw it behind the status bar and the floating address bar. */
+.bx-sky { position: absolute; top: calc(-1 * var(--bx-over)); right: 0; bottom: 0; left: 0; z-index: -1; overflow: clip; pointer-events: none; }
+.bx-sky > div {
+  position: sticky; top: calc(-1 * var(--bx-over)); height: calc(100lvh + var(--bx-over) + 160px);
+  background:
+    radial-gradient(120% 26lvh at 50% calc(var(--bx-over) + 106lvh), rgb(214 218 250 / 0.62), transparent 72%),
+    linear-gradient(180deg, #09090b 0, #09090b calc(var(--bx-over) + 36lvh), #11112f calc(var(--bx-over) + 50lvh), #1f2277 calc(var(--bx-over) + 64lvh), #2f45cf calc(var(--bx-over) + 78lvh), #4a66ee calc(var(--bx-over) + 89lvh), #7f90ee calc(var(--bx-over) + 100lvh));
 }
 :root { color-scheme: dark; --aurora: linear-gradient(100deg, #7cc6f6 0%, #b8b2f0 38%, #f6b5a0 70%, #ffb347 100%); }
 html { background: var(--color-ink); }
@@ -60,8 +64,8 @@ html { background: var(--color-ink); }
 h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.03em; }
 
 body {
+  position: relative; /* holds .bx-sky */
   min-height: 100lvh;
-  background: var(--bx-backdrop);
   color: var(--color-fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
