@@ -47,12 +47,13 @@
 
 :root {
   /* black into electric blue, shared by the loading screen and every page */
-  --bx-backdrop:
-    radial-gradient(120% 26% at 50% 106%, rgb(214 218 250 / 0.62), transparent 72%),
-    linear-gradient(180deg, #09090b 0%, #09090b 36%, #11112f 50%, #1f2277 64%, #2f45cf 78%, #4a66ee 89%, #7f90ee 100%);
+  /* stops are in screen heights, so below one screen the last colour just carries on
+     (iOS Safari shows that area behind its floating address bar) */
+  --bx-end: #8e9cf0;
+  --bx-backdrop: linear-gradient(180deg, #09090b 0, #09090b 36lvh, #11112f 50lvh, #1f2277 64lvh, #2f45cf 78lvh, #4a66ee 89lvh, var(--bx-end) 100lvh);
 }
 :root { color-scheme: dark; --aurora: linear-gradient(100deg, #6f8cff 0%, #9db0ff 52%, #e4e8ff 100%); }
-html { background: var(--color-ink); }
+html { background: var(--bx-end); } /* anything Safari paints past the backdrop matches its bottom edge */
 
 /* Google Sans everywhere — headings, body and numbers */
 h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.03em; }
@@ -67,8 +68,8 @@ body {
 
 /* Backdrop: the loading screen's violet, fixed behind every page. */
 .ambient {
-  position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: var(--bx-backdrop), var(--color-ink);
+  position: fixed; top: 0; right: 0; left: 0; height: calc(100lvh + 160px); z-index: -1; pointer-events: none;
+  background: var(--bx-backdrop);
 }
 
 @layer components {
@@ -222,7 +223,7 @@ html[data-nav="back"]::view-transition-new(root) { animation: bx-return 0.48s cu
 
 /* Opening splash (once per visit): the logo draws itself, fills with colour, then the screen fades out */
 .bx-splash {
-  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden;
+  position: fixed; inset: 0 0 -160px; padding-bottom: 160px; z-index: 100; display: grid; place-items: center; overflow: hidden;
   background: var(--color-ink);
   animation: bx-splash-out 0.5s cubic-bezier(0.32, 0.72, 0, 1) 2.2s forwards;
 }
