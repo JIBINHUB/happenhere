@@ -67,6 +67,8 @@ export type EventItem = {
   startsAt: string; // ISO UTC
   doors?: string;
   cover: string;
+  /** Width / height of the cover. When set, desktop shows the whole photo at this shape instead of cropping it to the screen height. */
+  coverAspect?: number;
   gallery: string[];
   host: { name: string; avatar: string; verified: boolean };
   description: string;
@@ -75,12 +77,65 @@ export type EventItem = {
   ageRule: string;
   accessibility: string[];
   seating: "reserved" | "general";
-  lineup?: { name: string; photo: string }[];
+  lineup?: { name: string; photo?: string }[];
   tiers: TicketTier[];
   terms: string;
+  /** Open for booking. Events without it show as "coming soon", blurred. */
+  onSale?: boolean;
+  /** Shown first in every home rail and story row. */
+  featured?: boolean;
+  /** One performance only (no demo extra dates in the seat picker). */
+  singleShow?: boolean;
+  /** Seat plan to use in the seat picker; defaults to the demo theatre. */
+  seatPlan?: "quad";
+  /** Prices go by age, not by seat: seats are picked per section and priced by the ticket counts chosen. */
+  agePricing?: boolean;
+  /** Organiser's own artwork: the full programme poster, ticket designs and the venue seating plan. */
+  poster?: string;
+  ticketArt?: { tierId: string; src: string }[];
+  seatPlanImage?: string;
+  contact?: string[];
 };
 
 export const EVENTS: EventItem[] = [
+  {
+    slug: "magic-star-night-2027",
+    title: "Magic Star Night",
+    subtitle: "Family Entertainment Show",
+    category: "Concerts",
+    city: "Plymouth",
+    venue: "Plymouth Marjon University Hall",
+    address: "Plymouth Marjon University, Plymouth PL6 8BH",
+    startsAt: "2027-01-10T16:00:00Z",
+    cover: "/events/magic-star-night/cover.jpg",
+    coverAspect: 1680 / 2000,
+    gallery: [],
+    host: { name: "Devon Star Limited", avatar: "/events/magic-star-night/samraj.jpg", verified: true },
+    description:
+      "Devon Star Limited, in association with Mallu S Wheels UK, presents a family entertainment show: the magic of Magician Samraj, playback singer Anwar Sadath and Idea Star Singer winner Soniya, with music, dance and magic on one stage.",
+    tags: ["Family", "Magic", "Live Music", "Dance", "Malayali"],
+    lineup: [
+      { name: "Magician Samraj" },
+      { name: "Anwar Sadath" },
+      { name: "Soniya" },
+    ],
+    joined: 320,
+    ageRule: "All ages · Child tickets 5 to 12",
+    accessibility: [],
+    seating: "reserved",
+    featured: true,
+    onSale: true,
+    singleShow: true,
+    seatPlan: "quad",
+    agePricing: true,
+    tiers: [
+      { id: "vip", name: "VIP", pricePence: 3000, note: "Front rows A to C", remaining: 48 },
+      { id: "adult", name: "Adults", pricePence: 2000, note: "13 years and above", remaining: 180 },
+      { id: "child", name: "Child", pricePence: 1500, note: "5 to 12 years", remaining: 180 },
+    ],
+    contact: ["07458 320740", "07770 647101"],
+    terms: "Each ticket admits one. Child tickets are for ages 5 to 12; adult tickets for 13 and above.",
+  },
   {
     slug: "winter-music-festival-2026",
     title: "Winter Music Festival",
@@ -254,7 +309,7 @@ export const CATEGORIES = [
   "Sports",
 ];
 
-export const CITIES = ["London", "Manchester", "Birmingham", "Bristol", "Leeds", "Edinburgh", "Glasgow", "Cardiff", "Belfast"];
+export const CITIES = ["London", "Plymouth", "Manchester", "Birmingham", "Bristol", "Leeds", "Edinburgh", "Glasgow", "Cardiff", "Belfast"];
 
 export function getEvent(slug: string) {
   return EVENTS.find((e) => e.slug === slug);
@@ -399,7 +454,9 @@ export function getRequest(id: string) {
 
 export type SeatState = "available" | "sold" | "blocked";
 export type Seat = { id: string; row: string; number: number; state: SeatState; accessible?: boolean } | null;
-export type SeatSection = { tierId: string; rows: { row: string; seats: Seat[] }[] };
+/** A block of seats inside a row, `cols` seats wide, so blocks line up from row to row; or a label such as "Control room". */
+export type SeatBlock = { seats: Seat[]; cols: number; align: "start" | "center" | "end" } | { label: string; cols: number };
+export type SeatSection = { tierId: string; title?: string; rows: { row: string; seats: Seat[]; blocks?: SeatBlock[] }[] };
 
 /** Deterministic pseudo-random so the demo map is stable between renders. */
 function rand(seed: number) {
@@ -425,7 +482,57 @@ function buildRow(row: string, count: number, aisleAfter: number[], soldRate: nu
   return seats;
 }
 
-export function buildLayout(): SeatSection[] {
+/** The Quad Theatre (Plymouth Marjon University), seat for seat from the venue's plan. Stage is below row A. */
+function quadLayout(): SeatSection[] {
+  const run = (row: string, from: number, to: number, tag = ""): Seat[] =>
+    Array.from({ length: to - from + 1 }, (_, i) => ({ id: `${row}${from + i}${tag}`, row, number: from + i, state: "available" as const }));
+  const centreAE = (r: string): Seat[] => [...run(r, 7, 8), null, ...run(r, 9, 12), null, ...run(r, 13, 16), null, ...run(r, 17, 18)];
+  const L = 6, C = 14;
+  const row = (r: string, left: Seat[], centre: Seat[], right: Seat[]) => ({
+    row: r,
+    seats: [...left, null, ...centre, null, ...right],
+    blocks: [
+      { seats: left, cols: L, align: "end" as const },
+      { seats: centre, cols: C, align: "center" as const },
+      { seats: right, cols: L, align: "start" as const },
+    ],
+  });
+  const rear = (r: string) => {
+    const left = run(r, 1, 7, " left"), right = run(r, 1, 7, " right");
+    return {
+      row: r,
+      seats: [...left, ...right],
+      blocks: [
+        { seats: left, cols: 7, align: "end" as const },
+        { label: r === "L" ? "Control room" : "", cols: 12 },
+        { seats: right, cols: 7, align: "start" as const },
+      ],
+    };
+  };
+  return [
+    {
+      tierId: "adult",
+      title: "Stalls",
+      rows: [
+        rear("L"),
+        rear("K"),
+        row("J", [], run("J", 1, 13), []),
+        row("H", run("H", 1, 5), run("H", 6, 18), run("H", 19, 21)),
+        row("G", run("G", 1, 3), run("G", 4, 16), run("G", 17, 21)),
+        row("F", run("F", 1, 6), run("F", 7, 19), run("F", 20, 25)),
+        ...["E", "D"].map((r) => row(r, run(r, 1, 6), centreAE(r), run(r, 19, 24))),
+      ],
+    },
+    {
+      tierId: "vip",
+      title: "VIP",
+      rows: ["C", "B", "A"].map((r) => row(r, run(r, 1, 6), centreAE(r), run(r, 19, 24))),
+    },
+  ];
+}
+
+export function buildLayout(plan?: EventItem["seatPlan"]): SeatSection[] {
+  if (plan === "quad") return quadLayout();
   return [
     {
       tierId: "balcony",

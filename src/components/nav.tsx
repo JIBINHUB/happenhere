@@ -5,6 +5,7 @@ import { useEffect, useId, useRef } from "react";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
+import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "./wordmark-paths";
 import { IBell, IChart, IHome, IMegaphone, IParty, ISearch, ITicket } from "./icons";
 
 const NAV = [
@@ -23,92 +24,21 @@ const TITLES: [string, string][] = [
   ["/host", "Host a party"],
 ];
 
-// ---- Brittix mark (matches the brand artwork): B + slanted admit-one ticket + crowd + sparkles ----
-export const B_PATH =
-  "M12 5Q12 1.8 15.5 1.8H63C80 1.8 89 10.5 89 21.5C89 30 84.5 36.5 77 40.5C88 44.5 94 54 94 67C94 86 80 99.5 63 99.5H10Q5.5 99.5 6.5 96C14 80 40 72 68 66.8L40 60L10.5 46Z";
-export const TICKET_PATH = "M3 47.5L72 27.7V41.7A5 5 0 0 0 72 51.7V65.7L3 85.5V71.5A5 5 0 0 0 3 61.5Z";
-const spark = (cx: number, cy: number, r: number) =>
-  `M${cx} ${cy - r}Q${cx} ${cy} ${cx + r} ${cy}Q${cx} ${cy} ${cx} ${cy + r}Q${cx} ${cy} ${cx - r} ${cy}Q${cx} ${cy} ${cx} ${cy - r}Z`;
-const CROWD: [number, number][] = [[35, -0.5], [41.5, 2], [48, -1.5], [54.5, 1.5], [60.5, -0.5]];
-
-/**
- * Brand mark: a bold B with an admit-one ticket sliced through it — notched both ends,
- * a perforation column and a cheering crowd — in violet → magenta → peach, with a sparkle.
- * Animation: the ticket slides in along its slant, the crowd bounces gently, the sparkle twinkles;
- * hovering the logo pushes the ticket forward.
- */
-export function LogoMark({ size = 36, className, animate = true, mono = false, outline = false, gapColor }: { size?: number; className?: string; animate?: boolean; mono?: boolean; outline?: boolean; gapColor?: string }) {
-  // On a coloured backdrop the logo keeps its colours and gets a clean white edge (the gaps turn white too)
-  const gap = gapColor ?? (outline ? "#ffffff" : "var(--color-ink)");
-  const id = useId().replace(/[^a-zA-Z0-9]/g, "");
+/** Brittix wordmark: white letters, the two t's cut like ticket stubs. */
+export function Wordmark({ className }: { className?: string }) {
   return (
-    <svg width={size * 1.04} height={size} viewBox="0 -2 108 104" aria-hidden className={clsx("overflow-visible", animate && "bx-animate", className)}>
-      <defs>
-        <linearGradient id={`bx-b${id}`} x1="8" y1="98" x2="92" y2="6" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#7b2ff7" />
-          <stop offset="0.48" stopColor="#f012b4" />
-          <stop offset="0.78" stopColor="#ff5fa2" />
-          <stop offset="1" stopColor="#ffa95e" />
-        </linearGradient>
-        <linearGradient id={`bx-t${id}`} x1="3" y1="72" x2="72" y2="40" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#c81fe0" />
-          <stop offset="0.5" stopColor="#ff2fa0" />
-          <stop offset="1" stopColor="#ffb067" />
-        </linearGradient>
-        <clipPath id={`bx-tclip${id}`}>
-          <path d={TICKET_PATH} />
-        </clipPath>
-        {/* white version: the gap around the ticket is cut out of the B so any background shows through */}
-        <mask id={`bx-m${id}`} maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160">
-          <rect x="-20" y="-20" width="160" height="160" fill="#fff" />
-          <path d={TICKET_PATH} fill="#000" stroke="#000" strokeWidth="8" strokeLinejoin="round" />
-        </mask>
-      </defs>
-      {outline && <path d={B_PATH} fill="#ffffff" stroke="#ffffff" strokeWidth="9" strokeLinejoin="round" />}
-      <path d={B_PATH} fill={mono ? "#ffffff" : `url(#bx-b${id})`} mask={mono ? `url(#bx-m${id})` : undefined} />
-      <g className="bx-ticket">
-        {/* dark gap that cuts the ticket out of the B */}
-        {!mono && <path d={TICKET_PATH} fill={gap} stroke={gap} strokeWidth="8" strokeLinejoin="round" />}
-        <path d={TICKET_PATH} fill={mono ? "#ffffff" : `url(#bx-t${id})`} stroke={mono ? "#ffffff" : `url(#bx-t${id})`} strokeWidth="3" strokeLinejoin="round" />
-        {/* perforation */}
-        {[52, 58.5, 65, 71.5].map((y) => (
-          <circle key={y} cx="17.6" cy={y} r="1.8" fill={mono ? "rgb(122 32 190 / .75)" : gap} />
-        ))}
-        {/* crowd */}
-        <g clipPath={`url(#bx-tclip${id})`}>
-          <g className="bx-crowd" fill={mono ? "rgb(122 32 190 / .75)" : "#36105a"} stroke={mono ? "rgb(122 32 190 / .75)" : "#36105a"} strokeLinecap="round">
-            {CROWD.map(([x, off]) => {
-              const base = 86.5 - (x - 3) * 0.287;
-              const h = 11 + off;
-              return (
-                <g key={x}>
-                  <circle cx={x} cy={base - h} r="2.1" stroke="none" />
-                  <path d={`M${x - 4} ${base}L${x - 2.6} ${base - h + 3.5}Q${x} ${base - h + 2} ${x + 2.6} ${base - h + 3.5}L${x + 4} ${base}Z`} stroke="none" />
-                  <path d={`M${x - 2.2} ${base - h + 4.2}L${x - 4.6} ${base - h - 2.5}M${x + 2.2} ${base - h + 4.2}L${x + 4.6} ${base - h - 2.5}`} fill="none" strokeWidth="1.5" />
-                </g>
-              );
-            })}
-          </g>
-        </g>
-      </g>
-      <path className="bx-spark" d={spark(100, 17, 7.5)} fill={mono || outline ? "#ffffff" : "#ffb36b"} />
+    <svg viewBox={WORDMARK_VIEWBOX} className={className} fill="currentColor" aria-hidden>
+      {WORDMARK_LETTERS.map((l) => (
+        <path key={l.id} d={l.d} fillRule="evenodd" />
+      ))}
     </svg>
   );
 }
 
-/** gapColor matches the backdrop where the logo sits: lighter violet in the header, deep violet in the footer. */
-export function Logo({ className, gapColor = "#09090b" }: { className?: string; gapColor?: string }) {
+export function Logo({ className }: { className?: string; gapColor?: string }) {
   return (
-    <Link href="/" className={clsx("group inline-flex shrink-0 items-center gap-2", className)} aria-label="Brittix home">
-      <LogoMark gapColor={gapColor} />
-      <span className="flex pt-[0.4em] text-[24px] font-bold leading-none tracking-[-0.04em]" aria-hidden>
-        {["B", "r", "i", "t", "t", "ı", "x"].map((ch, i) => (
-          <span key={i} className="relative">
-            {ch}
-            {ch === "ı" && <svg viewBox="0 0 12 12" className="bx-i-star absolute left-1/2 top-[-0.32em] h-[0.42em] w-[0.42em] -translate-x-1/2 overflow-visible"><path d="M6 0Q6 6 12 6Q6 6 6 12Q6 6 0 6Q6 6 6 0Z" fill="#ffb36b" /></svg>}
-          </span>
-        ))}
-      </span>
+    <Link href="/" className={clsx("inline-flex shrink-0 items-center text-white", className)} aria-label="Brittix home">
+      <Wordmark className="h-[26px] w-auto md:h-[30px]" />
     </Link>
   );
 }

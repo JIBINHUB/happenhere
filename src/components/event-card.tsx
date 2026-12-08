@@ -1,5 +1,6 @@
 import Link from "next/link";
 import clsx from "clsx";
+import { ComingSoon, isSoon } from "./coming-soon";
 import { AVATARS, EventItem, fmtDate, fmtTime, gbp } from "@/lib/data";
 import { Photo } from "./ui";
 import { IArrowRight, ICalendar, IClock } from "./icons";
@@ -94,6 +95,15 @@ export function NearCard({ e, className }: { e: EventItem; className?: string })
 }
 
 export function EventCard({ e, className }: { e: EventItem; className?: string }) {
+  if (isSoon(e))
+    return (
+      <div className={clsx("relative aspect-[4/5.2] overflow-hidden rounded-[26px]", className)}>
+        <div inert className="h-full">
+          <FeaturedCard e={e} className="h-full" />
+        </div>
+        <ComingSoon title={e.title} />
+      </div>
+    );
   return <FeaturedCard e={e} className={clsx("aspect-[4/5.2]", className)} />;
 }
 

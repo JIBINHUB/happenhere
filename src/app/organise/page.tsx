@@ -96,7 +96,7 @@ export default function Organise() {
               <span className="flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-2.5 rounded-full border-2 border-white/55 bg-white/15" /> Still to arrive</span>
             </p>
             <div className="flex items-center justify-between">
-              <span className="icon-chip grid h-12 w-12 place-items-center rounded-full"><ISun size={20} /></span>
+              <span className="icon-chip grid h-12 w-12 place-items-center rounded-[14px]"><ISun size={20} /></span>
               <div className="text-center">
                 <p className="label">Scanned</p>
                 <p className="num mt-1 text-[18px]">163 / 240</p>

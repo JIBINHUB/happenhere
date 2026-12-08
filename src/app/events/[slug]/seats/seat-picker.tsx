@@ -5,46 +5,74 @@
  * UI only: availability here is demo data. In production the seat map snapshot and
  * holds come from the server, and every selection is confirmed by an atomic hold.
  */
+import { DrawIcon } from "@/components/sky-icon";
 import { withTransition } from "@/components/page-transitions";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
-import { EventItem, Seat, buildLayout, fmtDate, fmtTime, gbp } from "@/lib/data";
+import { EventItem, Seat, SeatSection, buildLayout, fmtDate, fmtTime, gbp } from "@/lib/data";
 import { useBooking } from "@/lib/booking";
 import { IAccess, IArrowLeft, IZoomIn, IZoomOut } from "@/components/icons";
 import { Pill } from "@/components/ui";
 
-type Picked = { id: string; tierId: string; pricePence: number };
+type Picked = { id: string; tierId: string; pricePence: number; section: string };
 
-const QTY_ICONS = ["🛵", "🚗", "🚙", "🚐", "🚌"];
+// Vehicles that draw themselves (same pen animation as the home greeting), minimal side views that
+// grow with the group: scooter, car, SUV, van, bus.
+const QTY_ICONS: { id: string; strokes: string[] }[] = [
+  { id: "scooter", strokes: ["M4 17c0-3 1.9-5 4.8-5H12l1 5h3", "M18 17l-2.6-10h-2", "M7 9.5h3.5", "M6 15a2 2 0 1 1 0 4 2 2 0 1 1 0-4z", "M18 15a2 2 0 1 1 0 4 2 2 0 1 1 0-4z"] },
+  { id: "car", strokes: ["M5 17H3.5a1 1 0 0 1-1-1v-2.2a1.5 1.5 0 0 1 1.2-1.5L7 11.6l2.6-3.1a2 2 0 0 1 1.5-.7h3.6a2 2 0 0 1 1.5.7l2.9 3.4 1.7.5a1.5 1.5 0 0 1 1.1 1.4V16a1 1 0 0 1-1 1H19", "M9 17h6", "M7 11.6h12", "M7 15a2 2 0 1 1 0 4 2 2 0 1 1 0-4z", "M17 15a2 2 0 1 1 0 4 2 2 0 1 1 0-4z"] },
+  { id: "suv", strokes: ["M5 17H3.5a1 1 0 0 1-1-1v-3.5a1.5 1.5 0 0 1 1.2-1.5l1.8-.4 2-3.6a1 1 0 0 1 .9-.5h8.3a1 1 0 0 1 .8.4l2.8 3.7 1 .3a1.5 1.5 0 0 1 1.2 1.5V16a1 1 0 0 1-1 1H19", "M9 17h6", "M5.5 10.6h14.3", "M7 15a2 2 0 1 1 0 4 2 2 0 1 1 0-4z", "M17 15a2 2 0 1 1 0 4 2 2 0 1 1 0-4z"] },
+  { id: "van", strokes: ["M5 17H3.5a1 1 0 0 1-1-1V7.5a1.5 1.5 0 0 1 1.5-1.5h11.2a1 1 0 0 1 .8.4l3.8 4.8 1.4.5a1.5 1.5 0 0 1 1 1.4V16a1 1 0 0 1-1 1H19", "M9 17h6", "M2.5 10.7h17.3", "M7 15a2 2 0 1 1 0 4 2 2 0 1 1 0-4z", "M17 15a2 2 0 1 1 0 4 2 2 0 1 1 0-4z"] },
+  { id: "bus", strokes: ["M5 17H3.5a1 1 0 0 1-1-1V6.5A1.5 1.5 0 0 1 4 5h15.3a1.5 1.5 0 0 1 1.4 1l1.2 4.2c.1.3.1.5.1.8V16a1 1 0 0 1-1 1H19", "M9 17h6", "M2.5 10.5h19.2", "M7.5 5v5.5", "M12.5 5v5.5", "M17.5 5v5.5", "M7 15a2 2 0 1 1 0 4 2 2 0 1 1 0-4z", "M17 15a2 2 0 1 1 0 4 2 2 0 1 1 0-4z"] },
+];
+const qtyIcon = (n: number) => QTY_ICONS[Math.max(0, Math.min(QTY_ICONS.length - 1, Math.floor((n - 1) / 2)))];
 
 export function SeatPicker({ event }: { event: EventItem }) {
   const router = useRouter();
   const { setDraft } = useBooking();
-  const layout = useMemo(() => buildLayout(), []);
+  const layout = useMemo(() => buildLayout(event.seatPlan), [event.seatPlan]);
+  const ages = !!event.agePricing;
   const tierById = Object.fromEntries(event.tiers.map((t) => [t.id, t]));
 
   // Demo performances: the event night plus two more
   const performances = useMemo(() => {
+    if (event.singleShow) return [event.startsAt];
     const base = new Date(event.startsAt).getTime();
     return [0, 1, 2].flatMap((d) => [0, 3].map((h) => new Date(base + d * 864e5 + h * 36e5).toISOString())).slice(0, 5);
-  }, [event.startsAt]);
+  }, [event.startsAt, event.singleShow]);
   const days = Array.from(new Set(performances.map((p) => p.slice(0, 10))));
 
   const [perf, setPerf] = useState(performances[0]);
-  const [qty, setQty] = useState(2);
+  const [qtyPlain, setQty] = useState(2);
+  // Age-priced events: how many of each ticket type; VIP seats come from the VIP rows, the rest from the stalls
+  const [counts, setCounts] = useState<Record<string, number>>({ vip: 0, adult: 2, child: 0 });
+  const qty = ages ? Object.values(counts).reduce((a, b) => a + b, 0) : qtyPlain;
+  const quotaFor = (section: SeatSection) => (!ages ? qty : section.tierId === "vip" ? counts.vip ?? 0 : (counts.adult ?? 0) + (counts.child ?? 0));
   const [askQty, setAskQty] = useState(true);
   const [zoom, setZoom] = useState(1);
   const [picked, setPicked] = useState<Picked[]>([]);
   const [announce, setAnnounce] = useState("");
 
   const pickedIds = new Set(picked.map((p) => p.id));
-  const total = picked.reduce((s, p) => s + p.pricePence, 0);
+  // Stalls seats are priced by the ticket counts: adults first, then children
+  const priced: Picked[] = (() => {
+    if (!ages) return picked;
+    let adults = counts.adult ?? 0;
+    return picked.map((p) => {
+      if (p.tierId === "vip") return p;
+      const tierId = adults-- > 0 ? "adult" : "child";
+      return { ...p, tierId, pricePence: tierById[tierId].pricePence };
+    });
+  })();
+  const total = priced.reduce((s, p) => s + p.pricePence, 0);
 
-  const onSeat = (tierId: string, rowSeats: Seat[], index: number) => {
+  const onSeat = (section: SeatSection, rowSeats: Seat[], index: number) => {
+    const tierId = section.tierId;
     const price = tierById[tierId].pricePence;
+    const quota = quotaFor(section);
     const seat = rowSeats[index];
     if (!seat || seat.state !== "available") return;
 
@@ -55,21 +83,28 @@ export function SeatPicker({ event }: { event: EventItem }) {
       return;
     }
 
-    const start = picked.length >= qty ? [] : picked;
-    const need = qty - start.length;
+    if (quota === 0) {
+      setAnnounce(`Add ${tierById[tierId].name} tickets to choose these seats`);
+      setAskQty(true);
+      return;
+    }
+    const mine = ages ? picked.filter((p) => p.section === tierId) : picked;
+    const others = ages ? picked.filter((p) => p.section !== tierId) : [];
+    const start = mine.length >= quota ? [] : mine;
+    const need = quota - start.length;
     const block: Picked[] = [];
     for (let i = index; i < rowSeats.length && block.length < need; i++) {
       const s = rowSeats[i];
       if (!s || s.state !== "available" || pickedIds.has(s.id)) break;
-      block.push({ id: s.id, tierId, pricePence: price });
+      block.push({ id: s.id, tierId, pricePence: price, section: tierId });
     }
-    const next = [...start, ...block];
+    const next = [...others, ...start, ...block];
     setPicked(next);
     setAnnounce(`${block.map((b) => b.id).join(", ")} selected. ${next.length} of ${qty} seats chosen.`);
   };
 
   const proceed = () => {
-    setDraft({ eventSlug: event.slug, performance: perf, seats: picked });
+    setDraft({ eventSlug: event.slug, performance: perf, seats: priced.map(({ id, tierId, pricePence }) => ({ id, tierId, pricePence })) });
     withTransition(() => router.push("/checkout"));
   };
 
@@ -115,7 +150,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
               key={p}
               onClick={() => { setPerf(p); setPicked([]); }}
               aria-pressed={p === perf}
-              className={clsx("num shrink-0 self-center rounded-[22px] border px-4 py-2.5 text-[13px] transition-colors", p === perf ? "border-flame bg-flame/15 text-white" : "border-hair text-fg-2 hover:border-hair")}
+              className={clsx("num shrink-0 self-center rounded-[22px] border px-4 py-2.5 text-[13px] transition-colors", p === perf ? "border-white/60 bg-white/[0.06] text-white" : "border-hair text-fg-2 hover:border-hair")}
             >
               {fmtTime(p)}
             </button>
@@ -134,18 +169,44 @@ export function SeatPicker({ event }: { event: EventItem }) {
           <div className="mx-auto w-max origin-top transition-transform duration-300 ease-[var(--ease-out-soft)]" style={{ transform: `scale(${zoom})` }}>
             {layout.map((section) => {
               const tier = tierById[section.tierId];
+              const heading = ages && section.tierId !== "vip"
+                ? `${gbp(tierById.adult.pricePence)} adult · ${gbp(tierById.child.pricePence)} child · ${section.title ?? tier.name}`
+                : `${gbp(tier.pricePence)} · ${section.title ?? tier.name}`;
               return (
-                <section key={section.tierId} className="mb-8" aria-label={`${tier.name}, ${gbp(tier.pricePence)}`}>
+                <section key={section.tierId} className="mb-8" aria-label={heading}>
                   <div className="mb-3 flex items-center gap-3 pl-7">
-                    <p className="num text-[12px] uppercase tracking-[0.12em] text-fg-2">
-                      {gbp(tier.pricePence)} <span className="text-fg-3">·</span> {tier.name}
-                    </p>
+                    <p className="num text-[12px] uppercase tracking-[0.12em] text-fg-2">{heading}</p>
                     <span className="h-px flex-1 bg-tint-2" />
                   </div>
                   <div className="space-y-2">
-                    {section.rows.map(({ row, seats }) => (
+                    {section.rows.map(({ row, seats, blocks }) => (
                       <div key={row} className="flex items-center gap-2" role="group" aria-label={`Row ${row}`}>
                         <span className="num w-5 text-center text-[11px] text-fg-3" aria-hidden>{row}</span>
+                        {blocks ? (
+                          <div className="flex gap-6 [--pitch:32px] md:[--pitch:36px]">
+                            {blocks.map((b, bi) =>
+                              "label" in b ? (
+                                <span key={bi} className="grid place-items-center text-[11px] uppercase tracking-[0.12em] text-fg-3" style={{ width: `calc(${b.cols} * var(--pitch))` }}>{b.label}</span>
+                              ) : (
+                                <div key={bi} className={clsx("flex gap-[6px]", b.align === "end" ? "justify-end" : b.align === "center" ? "justify-center" : "justify-start")} style={{ width: `calc(${b.cols} * var(--pitch))` }}>
+                                  {b.seats.map((s, i) =>
+                                    s === null ? (
+                                      <span key={`gap-${i}`} className="w-2" aria-hidden />
+                                    ) : (
+                                      <SeatButton
+                                        key={s.id}
+                                        seat={s}
+                                        selected={pickedIds.has(s.id)}
+                                        label={`Row ${s.row}, seat ${s.id.slice(s.row.length)}, ${section.title ?? tier.name}${s.state === "sold" ? ", sold" : ""}`}
+                                        onClick={() => onSeat(section, b.seats, i)}
+                                      />
+                                    ),
+                                  )}
+                                </div>
+                              ),
+                            )}
+                          </div>
+                        ) : (
                         <div className="flex gap-[6px]">
                           {seats.map((s, i) =>
                             s === null ? (
@@ -156,11 +217,12 @@ export function SeatPicker({ event }: { event: EventItem }) {
                                 seat={s}
                                 selected={pickedIds.has(s.id)}
                                 label={`Row ${s.row}, seat ${s.number}, ${tier.name}, ${gbp(tier.pricePence)}${s.accessible ? ", wheelchair accessible" : ""}${s.state === "sold" ? ", sold" : ""}`}
-                                onClick={() => onSeat(section.tierId, seats, i)}
+                                onClick={() => onSeat(section, seats, i)}
                               />
                             ),
                           )}
                         </div>
+                        )}
                         <span className="num w-5 text-center text-[11px] text-fg-3" aria-hidden>{row}</span>
                       </div>
                     ))}
@@ -169,19 +231,10 @@ export function SeatPicker({ event }: { event: EventItem }) {
               );
             })}
 
-            {/* Stage – District puts the screen at the bottom */}
-            <div className="mt-10 flex flex-col items-center">
-              <svg viewBox="0 0 400 40" className="w-[min(560px,90%)]" aria-hidden>
-                <defs>
-                  <linearGradient id="stageGlow" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stopColor="#ff5a24" stopOpacity=".9" />
-                    <stop offset="1" stopColor="#ff5a24" stopOpacity=".9" />
-                  </linearGradient>
-                </defs>
-                <path d="M10 30 Q200 0 390 30 L370 40 Q200 14 30 40 Z" fill="url(#stageGlow)" />
-                <path d="M10 30 Q200 0 390 30" stroke="#fff" strokeOpacity=".7" strokeWidth="2" fill="none" />
-              </svg>
-              <p className="label mt-2">Stage this way</p>
+            {/* Stage: one quiet band as wide as the seating, lit along its front edge */}
+            <div className="mx-7 mt-12 overflow-hidden rounded-b-[18px] rounded-t-[6px] bg-white/[0.06]" role="img" aria-label="Stage">
+              <div className="brand-line h-[3px]" />
+              <p className="py-3 text-center text-[11px] font-semibold uppercase tracking-[0.5em] text-fg-2">Stage</p>
             </div>
           </div>
         </div>
@@ -234,9 +287,31 @@ export function SeatPicker({ event }: { event: EventItem }) {
               <div className="blob blob-flame -z-0 opacity-30" aria-hidden />
               <div className="relative">
                 <h2 id="qty-title" className="text-[20px] font-semibold tracking-[-0.02em]">How many tickets?</h2>
-                <motion.p key={qty} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="my-6 text-[64px] leading-none" aria-hidden>
-                  {QTY_ICONS[Math.min(QTY_ICONS.length - 1, Math.floor((qty - 1) / 2))]}
-                </motion.p>
+                <motion.div
+                  key={qtyIcon(qty).id}
+                  initial={{ scale: 0.7, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ type: "spring", damping: 18, stiffness: 260 }}
+                  className="mx-auto my-5 grid w-fit place-items-center text-white"
+                  aria-hidden
+                >
+                  <DrawIcon id={qtyIcon(qty).id} strokes={qtyIcon(qty).strokes} size={84} weight={1.3} />
+                </motion.div>
+                {ages ? (
+                  <ul className="mx-auto max-w-[340px] space-y-2 text-left">
+                    {event.tiers.map((t) => (
+                      <li key={t.id} className="flex items-center gap-3 rounded-[18px] border border-hair px-4 py-3">
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[15px] font-semibold">{t.name} <span className="num font-normal text-fg-2">· {gbp(t.pricePence)}</span></p>
+                          {t.note && <p className="text-[12px] text-fg-3">{t.note}</p>}
+                        </div>
+                        <button type="button" aria-label={`One less ${t.name}`} disabled={!counts[t.id]} onClick={() => setCounts({ ...counts, [t.id]: Math.max(0, (counts[t.id] ?? 0) - 1) })} className="grid h-9 w-9 place-items-center rounded-full border border-hair text-[18px] disabled:opacity-30">−</button>
+                        <span className="num w-5 text-center text-[16px]" aria-live="polite">{counts[t.id] ?? 0}</span>
+                        <button type="button" aria-label={`One more ${t.name}`} disabled={qty >= 10} onClick={() => setCounts({ ...counts, [t.id]: (counts[t.id] ?? 0) + 1 })} className="grid h-9 w-9 place-items-center rounded-full border border-hair text-[18px] disabled:opacity-30">+</button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
                 <div className="mx-auto grid max-w-[300px] grid-cols-5 justify-items-center gap-2">
                   {Array.from({ length: 10 }, (_, k) => k + 1).map((n) => (
                     <button
@@ -249,7 +324,8 @@ export function SeatPicker({ event }: { event: EventItem }) {
                     </button>
                   ))}
                 </div>
-                <div className="mt-6 grid grid-cols-3 gap-2 border-t border-hair pt-5">
+                )}
+                {!ages && <div className="mt-6 grid grid-cols-3 gap-2 border-t border-hair pt-5">
                   {event.tiers.map((t) => (
                     <div key={t.id}>
                       <p className="label text-[10px]">{t.name}</p>
@@ -257,8 +333,8 @@ export function SeatPicker({ event }: { event: EventItem }) {
                       <p className={clsx("mt-0.5 text-[11px]", t.remaining < 30 ? "text-flame-2" : "text-track-fg")}>{t.remaining < 30 ? "Filling fast" : "Available"}</p>
                     </div>
                   ))}
-                </div>
-                <Pill onClick={() => { setAskQty(false); setPicked((p) => p.slice(0, qty)); }} variant="flame" size="lg" className="mt-6 w-full">
+                </div>}
+                <Pill onClick={() => { setAskQty(false); setPicked((p) => (ages ? [] : p.slice(0, qty))); }} disabled={qty === 0} variant="flame" size="lg" className="mt-6 w-full">
                   Select seats
                 </Pill>
               </div>

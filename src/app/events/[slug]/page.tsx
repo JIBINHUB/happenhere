@@ -4,7 +4,7 @@ import Link from "next/link";
 import { EVENTS, fmtDate, fmtTime, gbp, getEvent } from "@/lib/data";
 import { BookingCard } from "@/components/booking-card";
 import { AvatarStack, Chip, Photo } from "@/components/ui";
-import { IAccess, IChevronLeft, IPin, IShield, IVerified } from "@/components/icons";
+import { IAccess, IChevronLeft, IPhone, IPin, IShield, IVerified } from "@/components/icons";
 import { EventActions, TicketCta } from "./event-client";
 
 export function generateStaticParams() {
@@ -43,7 +43,10 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
 
       {/* HERO PHOTO */}
       <div className="relative lg:sticky lg:top-8 lg:self-start">
-        <div className="on-photo relative isolate h-[68svh] min-h-[460px] overflow-hidden lg:h-[calc(100svh-64px)] lg:rounded-[22px]">
+        <div
+          className={`on-photo relative isolate h-[68svh] min-h-[460px] overflow-hidden lg:rounded-[22px] ${e.coverAspect ? "lg:h-auto lg:max-h-none lg:[aspect-ratio:var(--cover-ar)]" : "lg:h-[calc(100svh-64px)]"}`}
+          style={e.coverAspect ? ({ "--cover-ar": e.coverAspect } as React.CSSProperties) : undefined}
+        >
           {/* on phones the photo melts into the page backdrop */}
           <div className="absolute inset-0 -z-10 [mask-image:linear-gradient(180deg,#000_76%,transparent)] lg:[mask-image:none]">
             <Photo id={e.cover} alt={`${e.title} atmosphere`} w={1600} priority className="absolute inset-0 h-full w-full" />
@@ -57,8 +60,8 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             <EventActions title={e.title} />
           </div>
 
-          <span className="glass-btn absolute left-5 top-24 flex items-center gap-2 rounded-[22px] px-3 py-1.5 text-[12.5px]">
-            <span className="h-1.5 w-1.5 rounded-full bg-track-fg" /> {e.ageRule}
+          <span className="brand-line absolute left-5 top-24 flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold text-white shadow-[0_6px_20px_-6px_rgb(240_18_180/.7)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-white" /> {e.ageRule}
           </span>
           {e.doors && (
             <div className="absolute right-6 top-[42%] flex items-center gap-2">
@@ -71,7 +74,11 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           )}
 
           <div className="absolute inset-x-0 bottom-0 p-5 text-center lg:p-8">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-sun">{e.category} · {e.city}</p>
+            <p className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/35 p-1 pr-3 text-[11.5px] font-semibold uppercase tracking-[0.14em] backdrop-blur-md">
+              <span className="brand-line rounded-full px-2.5 py-1 text-white shadow-[0_4px_14px_-4px_rgb(240_18_180/.8)]">{e.category}</span>
+              <IPin size={14} className="ml-1.5 text-[#ffb36b]" />
+              <span className="text-white/90">{e.city}</span>
+            </p>
             <h1 className="mx-auto mt-2 max-w-[560px] text-[38px] font-semibold leading-[1.02] tracking-[-0.035em] md:text-[50px]">
               {e.title}
               {e.subtitle && <span className="block text-fg/70">{e.subtitle}</span>}
@@ -88,14 +95,15 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
 
       {/* DETAILS */}
       <div className="px-5 pt-5 lg:px-0 lg:pt-0">
-        <dl className="card grid grid-cols-3 rounded-[22px] p-4">
+        <dl className="card relative grid grid-cols-3 overflow-hidden rounded-[24px] p-4 pt-[18px]">
+          <span className="brand-line absolute inset-x-0 top-0 h-[3px]" aria-hidden />
           {[
             ["Date", fmtDate(e.startsAt, { weekday: "short", day: "numeric", month: "short" })],
             ["Starts", fmtTime(e.startsAt)],
             ["Entry", e.ageRule.split(" ")[0]],
           ].map(([k, v], i) => (
-            <div key={k} className={i ? "border-l border-line pl-4" : ""}>
-              <dt className="text-[11.5px] text-fg-3">{k}</dt>
+            <div key={k} className={i ? "border-l border-white/[0.07] pl-4" : ""}>
+              <dt className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-fg-3">{k}</dt>
               <dd className="num mt-0.5 text-[17px] font-medium tracking-[-0.02em]">{v}</dd>
             </div>
           ))}
@@ -108,8 +116,8 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           </div>
           <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:px-0">
             {lineup.map((l) => (
-              <span key={l.name} className="card flex h-12 shrink-0 items-center gap-2.5 rounded-[22px] py-1 pl-1 pr-4 text-[14px]">
-                <Photo id={l.photo} alt="" w={90} h={90} className="h-10 w-10 rounded-full" /> {l.name}
+              <span key={l.name} className={`card flex h-12 shrink-0 items-center gap-2.5 rounded-[22px] py-1 pr-4 text-[14px] ${l.photo ? "pl-1" : "pl-4"}`}>
+                {l.photo && <Photo id={l.photo} alt="" w={90} h={90} className="h-10 w-10 rounded-full" />} {l.name}
               </span>
             ))}
           </div>
@@ -122,24 +130,96 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           <div className="mt-5"><AvatarStack count={e.joined} /></div>
         </section>
 
-        <section className="mt-7" aria-labelledby="gallery">
+        {e.poster && (
+          <section className="mt-7" aria-labelledby="programme">
+            <h2 id="programme" className="text-[18px] font-semibold tracking-[-0.02em]">Programme</h2>
+            <Photo id={e.poster} alt={`${e.title} programme poster with performers, date, venue and ticket prices`} w={1024} className="mt-3 w-full rounded-[22px]" />
+          </section>
+        )}
+
+        {e.ticketArt && (
+          <section className="mt-7" aria-labelledby="ticket-types">
+            <h2 id="ticket-types" className="text-[18px] font-semibold tracking-[-0.02em]">Tickets</h2>
+            <ul className="mt-3 space-y-3">
+              {e.ticketArt.map((a) => {
+                const t = e.tiers.find((x) => x.id === a.tierId);
+                if (!t) return null;
+                return (
+                  <li key={a.tierId} className="card overflow-hidden rounded-[22px]">
+                    <Photo id={a.src} alt={`${t.name} ticket design`} w={1128} className="aspect-[1127/557] w-full" />
+                    <div className="flex items-center justify-between gap-3 px-4 py-3">
+                      <div>
+                        <p className="text-[15px] font-semibold">{t.name}</p>
+                        {t.note && <p className="text-[12.5px] text-fg-3">{t.note}</p>}
+                      </div>
+                      <p className="num text-[17px] font-semibold">{gbp(t.pricePence)}</p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
+        {e.gallery.length > 0 && <section className="mt-7" aria-labelledby="gallery">
           <h2 id="gallery" className="text-[18px] font-semibold tracking-[-0.02em]">Gallery</h2>
           <div className="no-scrollbar -mx-5 mt-3 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 lg:mx-0 lg:scroll-px-0 lg:px-0">
             {e.gallery.map((g) => (
               <Photo key={g} id={g} alt={`${e.title} gallery photo`} w={600} h={460} className="aspect-[4/3] w-[64%] shrink-0 snap-start rounded-[22px] sm:w-[44%]" />
             ))}
           </div>
-        </section>
+        </section>}
 
-        <section className="mt-7 space-y-2.5" aria-label="Venue and access">
-          <Row icon={<IPin size={19} />} label="Venue" value={`${e.venue}, ${e.address}`} />
-          <Row icon={<IAccess size={19} />} label="Accessibility" value={e.accessibility.join(" · ")} />
-          <Row icon={<IShield size={19} />} label="Refunds" value={e.terms} />
+        <section className="card relative mt-7 overflow-hidden rounded-[24px]" aria-label="Venue and access">
+          <span className="brand-line absolute inset-x-0 top-0 h-[3px]" aria-hidden />
+          <InfoRow icon={<IPin size={20} />} label="Venue">
+            <div className="flex items-center gap-3">
+              <div className="min-w-0 flex-1">
+                <p className="text-[15.5px] font-semibold leading-snug">{e.venue}</p>
+                <p className="mt-0.5 text-[13px] text-fg-3">{e.address}</p>
+              </div>
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${e.venue}, ${e.address}`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="shrink-0 rounded-full border border-white/20 px-3.5 py-2 text-[12.5px] font-medium transition-colors hover:bg-white/10"
+              >
+                Directions
+              </a>
+            </div>
+          </InfoRow>
+          {e.contact && (
+            <InfoRow icon={<IPhone size={20} />} label="For more information">
+              <div className="flex flex-wrap gap-2">
+                {e.contact.map((n) => (
+                  <a key={n} href={`tel:${n.replace(/\s/g, "")}`} className="num flex items-center gap-2 rounded-full bg-white/[0.08] px-3.5 py-2 text-[14px] font-medium transition-colors hover:bg-white/15">
+                    <IPhone size={14} className="text-[#ffb36b]" /> {n}
+                  </a>
+                ))}
+              </div>
+            </InfoRow>
+          )}
+          {e.accessibility.length > 0 && (
+            <InfoRow icon={<IAccess size={20} />} label="Accessibility">
+              <p className="text-[14.5px]">{e.accessibility.join(" · ")}</p>
+            </InfoRow>
+          )}
+          <InfoRow icon={<IShield size={20} />} label="Refunds & entry">
+            <p className="text-[14.5px] leading-relaxed text-fg-2">{e.terms}</p>
+          </InfoRow>
         </section>
 
         <div className="mt-7">
           <BookingCard e={e} />
         </div>
+
+        {e.seatPlanImage && (
+          <section className="mt-7" aria-labelledby="seating">
+            <h2 id="seating" className="text-[18px] font-semibold tracking-[-0.02em]">Seating plan</h2>
+            <p className="mt-1 text-[13.5px] text-fg-3">{e.venue}. The stage is in front of row A.</p>
+            <Photo id={e.seatPlanImage} alt={`${e.venue} seating plan, rows A to L`} w={1284} className="mt-3 w-full rounded-[22px] bg-white" />
+          </section>
+        )}
         <div className="h-8" />
       </div>
 
@@ -148,13 +228,14 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   );
 }
 
-function Row({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+/** One line of the venue card: a gradient icon tile, a small label, then the content. */
+function InfoRow({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
   return (
-    <div className="card flex items-center gap-3.5 rounded-[22px] p-3.5">
-      <span className="icon-chip grid h-11 w-11 shrink-0 place-items-center rounded-full">{icon}</span>
-      <div className="min-w-0">
-        <p className="text-[11.5px] text-fg-3">{label}</p>
-        <p className="text-[14.5px]">{value}</p>
+    <div className="flex gap-3.5 border-b border-white/[0.07] p-4 last:border-b-0">
+      <span className="brand-line grid h-11 w-11 shrink-0 place-items-center rounded-[14px] text-white shadow-[0_6px_18px_-6px_rgb(240_18_180/.7)]">{icon}</span>
+      <div className="min-w-0 flex-1 pt-0.5">
+        <p className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-fg-3">{label}</p>
+        {children}
       </div>
     </div>
   );

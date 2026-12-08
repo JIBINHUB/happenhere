@@ -11,6 +11,7 @@ import Link from "next/link";
 import clsx from "clsx";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { AVATARS, EVENTS, EventItem, fmtDate, fmtTime, gbp } from "@/lib/data";
+import { ComingSoon, isSoon } from "./coming-soon";
 import { Photo } from "./ui";
 import { ICheck, IClock, IPin, IPlus, IVerified, IX } from "./icons";
 import { fromPrice } from "./event-card";
@@ -19,7 +20,7 @@ type Choice = "joined" | "skipped";
 const STORY_MS = 6000;
 
 // Demo status labels — real data will come from event start/end times
-export const STATUS = ["Live now", "Live now", "Live now", "Tonight", "Tomorrow", "This week"];
+export const STATUS = ["10 Jan", "Live now", "Live now", "Live now", "Tonight", "Tomorrow", "This week"];
 
 export function StoriesRow() {
   const stories = EVENTS;
@@ -78,7 +79,8 @@ export function StoriesRow() {
           return (
             <li key={e.slug} className="shrink-0">
               <button
-                onClick={() => setOpenAt(i)}
+                onClick={() => !isSoon(e) && setOpenAt(i)}
+                aria-disabled={isSoon(e) || undefined}
                 aria-label={`${e.title} story, ${STATUS[i] ?? ""}${choice === "joined" ? ", joined" : ""}`}
                 className={clsx(
                   "group relative block h-[132px] w-[96px] overflow-hidden rounded-[22px] text-left transition-transform duration-300 hover:-translate-y-0.5 active:scale-95 sm:h-[150px] sm:w-[108px]",
@@ -100,6 +102,7 @@ export function StoriesRow() {
                   </span>
                 )}
                 <span className="absolute inset-x-2 bottom-2 line-clamp-2 text-[11.5px] font-semibold leading-tight text-white">{e.title}</span>
+                {isSoon(e) && <ComingSoon size="sm" title={e.title} />}
               </button>
             </li>
           );

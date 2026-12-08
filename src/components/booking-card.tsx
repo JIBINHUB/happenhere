@@ -67,32 +67,52 @@ export function BookingCard({ e }: { e: EventItem }) {
           </button>
         </div>
 
-        <ul className="mt-3 flex flex-wrap gap-2" aria-label="Ticket types">
-          {e.tiers.map((t) => {
+        {/* one mini ticket stub per ticket type: name and status on top, the price, a perforated tear line, time and who it's for */}
+        <ul className="mt-3.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3" aria-label="Ticket types">
+          {e.tiers.map((t, i) => {
             const sold = t.remaining === 0;
             const low = !sold && t.remaining <= 30;
+            const top = i === 0 && e.tiers.length > 2;
             return (
-              <li key={t.id} className="relative">
-                <span
-                  className={clsx(
-                    "num flex h-10 items-center overflow-hidden rounded-[10px] bg-[#111] pr-3 text-[13px] text-white",
-                    sold && "opacity-35 line-through",
-                  )}
-                >
-                  <span className={clsx("mr-2.5 h-full w-[5px]", sold ? "bg-white/30" : low ? "bg-[#f2c230]" : "bg-[#34c759]")} />
-                  {fmtTime(e.startsAt)} · {t.name} · {t.pricePence ? gbp(t.pricePence) : "Free"}
-                </span>
-                {low && <span aria-hidden className="absolute -right-1.5 -top-1.5 h-4 w-4 rounded-full border-2 border-white bg-flame" />}
+              <li
+                key={t.id}
+                className={clsx(
+                  "relative overflow-hidden rounded-[16px] text-white",
+                  top ? "brand-line" : "bg-[#111]",
+                  sold && "opacity-40",
+                )}
+              >
+                <div className="px-3.5 pb-2.5 pt-3">
+                  <p className="flex items-center justify-between gap-2 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-white/80">
+                    {t.name}
+                    <span className={clsx("h-2 w-2 shrink-0 rounded-full", sold ? "bg-white/40" : low ? "bg-[#f2c230]" : top ? "bg-white" : "bg-[#34c759]")} aria-hidden />
+                  </p>
+                  <p className={clsx("num mt-1 text-[26px] font-semibold leading-none tracking-[-0.03em]", sold && "line-through")}>
+                    {t.pricePence ? gbp(t.pricePence) : "Free"}
+                  </p>
+                </div>
+                {/* tear line with notches cut from the card's white */}
+                <div className="relative mx-3.5 border-t border-dashed border-white/35" aria-hidden>
+                  <span className="absolute -left-[22px] -top-[7px] h-3.5 w-3.5 rounded-full bg-white" />
+                  <span className="absolute -right-[22px] -top-[7px] h-3.5 w-3.5 rounded-full bg-white" />
+                </div>
+                <p className="num px-3.5 pb-3 pt-2 text-[11.5px] leading-snug text-white/70">
+                  {fmtTime(e.startsAt)}
+                  {t.note && <span className="block text-white/85">{t.note}</span>}
+                </p>
                 <span className="sr-only">{sold ? "Sold out" : low ? `Selling fast, ${t.remaining} left` : "Available"}</span>
               </li>
             );
           })}
         </ul>
-        <p className="mt-2.5 flex items-center gap-3 text-[11px] text-black/45">
-          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#34c759]" /> Available</span>
-          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#f2c230]" /> Selling fast</span>
-          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-black/20" /> Sold out</span>
-        </p>
+        <ul className="mt-3 flex items-center justify-center gap-5 text-[11px] font-medium text-black/50" aria-label="Availability key">
+          {[["#34c759", "Available"], ["#f2c230", "Selling fast"], ["rgb(0 0 0 / .2)", "Sold out"]].map(([c, l]) => (
+            <li key={l} className="flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full" style={{ background: c }} />
+              {l}
+            </li>
+          ))}
+        </ul>
       </div>
 
       <p className="mt-3 border-t border-black/8 pt-3 text-[12.5px] leading-relaxed text-black/55">

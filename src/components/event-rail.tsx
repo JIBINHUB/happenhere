@@ -17,6 +17,7 @@ import { FollowButton } from "./follow-button";
 import { Photo } from "./ui";
 import { IChevronLeft } from "./icons";
 import { STATUS } from "./stories";
+import { ComingSoon, isSoon } from "./coming-soon";
 
 const k = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n));
 const isLive = (e: EventItem) => !!STATUS[EVENTS.indexOf(e)]?.startsWith("Live");
@@ -49,7 +50,8 @@ export function EventRail({ match }: { match: (e: EventItem) => boolean }) {
 
   const events = useMemo(() => {
     const pool = EVENTS.filter(match).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
-    return [...pool.filter((e) => e.city === city), ...pool.filter((e) => e.city !== city)];
+    const rest = pool.filter((e) => !e.featured);
+    return [...pool.filter((e) => e.featured), ...rest.filter((e) => e.city === city), ...rest.filter((e) => e.city !== city)];
   }, [match, city]);
 
   const measure = () => {
@@ -90,7 +92,8 @@ export function EventRail({ match }: { match: (e: EventItem) => boolean }) {
           <li key={e.slug} className="relative aspect-[3/4.2] w-[272px] shrink-0 snap-start overflow-hidden rounded-[30px] bg-ink-2 md:w-[296px]">
             <Photo id={e.cover} alt="" w={640} h={900} className="absolute inset-0 h-full w-full transition-transform duration-700 hover:scale-[1.03]" />
             <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/.25)_0%,transparent_28%,transparent_52%,rgb(0_0_0/.6)_74%,rgb(0_0_0/.92)_100%)]" />
-            <Link href={`/events/${e.slug}`} className="absolute inset-0" aria-label={`${e.title}${e.subtitle ? ` ${e.subtitle}` : ""}, ${fmtDate(e.startsAt, { day: "numeric", month: "long" })}`} />
+            {isSoon(e) && <ComingSoon title={e.title} />}
+            {!isSoon(e) && <Link href={`/events/${e.slug}`} className="absolute inset-0" aria-label={`${e.title}${e.subtitle ? ` ${e.subtitle}` : ""}, ${fmtDate(e.startsAt, { day: "numeric", month: "long" })}`} />}
 
             {/* host */}
             <div className="liquid-glass absolute inset-x-3 top-3 flex items-center gap-2.5 rounded-full p-1.5">
@@ -99,7 +102,7 @@ export function EventRail({ match }: { match: (e: EventItem) => boolean }) {
                 <p className="truncate text-[14px] font-medium text-white">{e.host.name}</p>
                 <p className="num truncate text-[9.5px] uppercase tracking-[0.06em] text-white/65">{k(e.joined)} going</p>
               </div>
-              <FollowButton name={e.host.name} on={!!on} onToggle={() => toggle(e.host.name)} />
+              {!isSoon(e) && <FollowButton name={e.host.name} on={!!on} onToggle={() => toggle(e.host.name)} />}
             </div>
 
             {/* centred caption on the photo: title, when, and the price as a little ticket */}
@@ -141,7 +144,7 @@ export function EventRail({ match }: { match: (e: EventItem) => boolean }) {
 }
 
 export function PopularRow() {
-  const events = useMemo(() => [...EVENTS].sort((a, b) => b.joined - a.joined), []);
+  const events = useMemo(() => [...EVENTS].sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || b.joined - a.joined), []);
   const sc = useRef<HTMLUListElement>(null);
   const [active, setActive] = useState(0);
   const [saved, setSaved] = useState<Record<string, boolean>>({});
@@ -214,12 +217,13 @@ export function PopularRow() {
             const label = `${x.title}${x.subtitle ? ` ${x.subtitle}` : ""}`;
             return (
               <li key={x.slug} className="w-[244px] shrink-0 snap-center md:w-[300px]">
-                <div className="relative will-change-transform" style={{ transform: "scale(calc(1 - var(--t, 0) * 0.17))", opacity: "calc(1 - var(--t, 0) * 0.4)" }}>
+                <div className="relative overflow-hidden rounded-[28px] will-change-transform" style={{ transform: "scale(calc(1 - var(--t, 0) * 0.17))", opacity: "calc(1 - var(--t, 0) * 0.4)" }}>
+                  {isSoon(x) && <ComingSoon size="lg" title={x.title} className="pointer-events-none" />}
                   <Link
                     href={`/events/${x.slug}`}
                     data-no-transition={!on}
                     onClick={(ev) => {
-                      if (!on) {
+                      if (!on || isSoon(x)) {
                         ev.preventDefault();
                         go(i);
                       }
@@ -230,7 +234,7 @@ export function PopularRow() {
                     <Photo id={x.cover} alt="" w={680} h={900} className="h-full w-full" />
                   </Link>
                   {/* save: little frosted square, top right */}
-                  <button
+                  {!isSoon(x) && <button
                     type="button"
                     onClick={() => toggle(x.slug)}
                     aria-pressed={!!saved[x.slug]}
@@ -241,7 +245,7 @@ export function PopularRow() {
                     <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden fill={saved[x.slug] ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M6.5 3.8h11a1 1 0 0 1 1 1V20L12 16l-6.5 4V4.8a1 1 0 0 1 1-1z" />
                     </svg>
-                  </button>
+                  </button>}
                 </div>
               </li>
             );
@@ -264,10 +268,14 @@ export function PopularRow() {
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
           >
-        <Link href={`/events/${e.slug}`} className="block">
-          <h3 className="line-clamp-2 min-h-[2.4em] text-[22px] font-semibold leading-[1.2] tracking-[-0.02em] md:min-h-0 md:text-[26px]">{title}</h3>
-        </Link>
-        <p className="mt-2 text-[14px] text-white/60 md:text-[15px]">
+        {isSoon(e) ? (
+          <h3 className="line-clamp-2 min-h-[2.4em] text-[22px] font-semibold leading-[1.2] tracking-[-0.02em] text-white/80 md:min-h-0 md:text-[26px]">{title}</h3>
+        ) : (
+          <Link href={`/events/${e.slug}`} className="block">
+            <h3 className="line-clamp-2 min-h-[2.4em] text-[22px] font-semibold leading-[1.2] tracking-[-0.02em] md:min-h-0 md:text-[26px]">{title}</h3>
+          </Link>
+        )}
+        <p className={`mt-2 text-[14px] text-white/60 md:text-[15px] ${isSoon(e) ? "invisible" : ""}`}>
           {fmtDate(e.startsAt, { weekday: "short", day: "numeric", month: "short" })}, {fmtTime(e.startsAt)} <span className="mx-0.5">•</span> {e.venue}, {e.city}
         </p>
           </motion.div>

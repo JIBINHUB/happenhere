@@ -24,21 +24,35 @@ const STROKES: Record<Sky, string[]> = {
 };
 
 export function SkyIcon({ sky, size = 28 }: { sky: Sky; size?: number }) {
-  const strokes = STROKES[sky];
+  return <DrawIcon id={sky} strokes={STROKES[sky]} size={size} />;
+}
+
+/** Any set of pen strokes, drawn with the same looping pen animation. `gradient` strokes it in the brand gradient. */
+export function DrawIcon({ id, strokes, size = 28, gradient, weight, className = "" }: { id: string; strokes: string[]; size?: number; gradient?: boolean; weight?: number; className?: string }) {
+  const gid = `draw-grad-${id}`;
   return (
     <svg
-      key={sky}
+      key={id}
       width={size}
       height={size}
       viewBox="0 0 24 24"
       fill="none"
-      stroke="currentColor"
-      strokeWidth="1.9"
+      stroke={gradient ? `url(#${gid})` : "currentColor"}
+      strokeWidth={weight ?? (gradient ? 1.5 : 1.9)}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden
-      className="sky-draw shrink-0"
+      className={`sky-draw shrink-0 overflow-visible ${className}`}
     >
+      {gradient && (
+        <defs>
+          <linearGradient id={gid} x1="2" y1="3" x2="22" y2="21" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#7b2ff7" />
+            <stop offset=".55" stopColor="#f012b4" />
+            <stop offset="1" stopColor="#ff9a5e" />
+          </linearGradient>
+        </defs>
+      )}
       {strokes.map((d, i) => (
         <path key={d} d={d} pathLength={1} style={{ animationDelay: `${i * 0.14}s` }} />
       ))}
