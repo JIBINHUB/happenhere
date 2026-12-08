@@ -7,7 +7,7 @@
  */
 import { DrawIcon } from "@/components/sky-icon";
 import { withTransition } from "@/components/page-transitions";
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
@@ -53,6 +53,45 @@ export function SeatPicker({ event }: { event: EventItem }) {
   const quotaFor = (section: SeatSection) => (!ages ? qty : section.tierId === "vip" ? counts.vip ?? 0 : (counts.adult ?? 0) + (counts.child ?? 0));
   const [askQty, setAskQty] = useState(true);
   const [zoom, setZoom] = useState(1);
+  // The map opens fitted to the screen width; zoom multiplies that fit. The sizer takes the scaled size,
+  // so the scroll area always matches what's drawn and every seat stays reachable.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState<{ w: number; h: number; fit: number } | null>(null);
+  const [ready, setReady] = useState(false); // no zoom animation for the opening size
+  useLayoutEffect(() => {
+    const scroller = scrollRef.current, map = mapRef.current;
+    if (!scroller || !map) return;
+    const measure = () => {
+      const w = map.offsetWidth, h = map.offsetHeight;
+      const room = scroller.clientWidth - 32;
+      setBox({ w, h, fit: Math.min(1, room / w) });
+    };
+    measure();
+    // Open at a size that's easy to tap (never smaller than 0.62), centred on the middle seats
+    const w = map.offsetWidth, room = scroller.clientWidth - 32;
+    const fit = Math.min(1, room / w);
+    if (fit < 0.62) {
+      setZoom(+(0.62 / fit).toFixed(2));
+      requestAnimationFrame(() => { scroller.scrollLeft = (scroller.scrollWidth - scroller.clientWidth) / 2; });
+    }
+    requestAnimationFrame(() => requestAnimationFrame(() => setReady(true)));
+    const ro = new ResizeObserver(measure);
+    ro.observe(scroller);
+    ro.observe(map);
+    return () => ro.disconnect();
+  }, []);
+  const scale = (box?.fit ?? 1) * zoom;
+  // Keep the middle of the view in place when zooming
+  const prevScale = useRef(scale);
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
+    const ratio = scale / prevScale.current;
+    prevScale.current = scale;
+    if (!el || ratio === 1) return;
+    el.scrollLeft = (el.scrollLeft + el.clientWidth / 2) * ratio - el.clientWidth / 2;
+    el.scrollTop = (el.scrollTop + el.clientHeight / 2) * ratio - el.clientHeight / 2;
+  }, [scale]);
   const [picked, setPicked] = useState<Picked[]>([]);
   const [announce, setAnnounce] = useState("");
 
@@ -161,12 +200,13 @@ export function SeatPicker({ event }: { event: EventItem }) {
       {/* Seat map */}
       <div className="relative flex-1">
         <div className="absolute right-4 top-4 z-20 flex flex-col overflow-hidden rounded-full border border-hair bg-ink-2/90 ">
-          <button aria-label="Zoom in" onClick={() => setZoom((z) => Math.min(1.8, +(z + 0.2).toFixed(1)))} className="grid h-10 w-10 place-items-center hover:bg-tint-2"><IZoomIn size={18} /></button>
-          <button aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(0.6, +(z - 0.2).toFixed(1)))} className="grid h-10 w-10 place-items-center border-t border-hair hover:bg-tint-2"><IZoomOut size={18} /></button>
+          <button aria-label="Zoom in" onClick={() => setZoom((z) => Math.min(box ? Math.max(2.4, 1.3 / box.fit) : 2.4, +(z + (z >= 1.6 ? 0.4 : 0.2)).toFixed(1)))} className="grid h-10 w-10 place-items-center hover:bg-tint-2"><IZoomIn size={18} /></button>
+          <button aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(box && box.fit < 1 ? 1 : 0.6, +(z - (z > 1.6 ? 0.4 : 0.2)).toFixed(1)))} className="grid h-10 w-10 place-items-center border-t border-hair hover:bg-tint-2"><IZoomOut size={18} /></button>
         </div>
 
-        <div className="no-scrollbar overflow-auto px-4 pb-44 pt-8" style={{ touchAction: "pan-x pan-y" }}>
-          <div className="mx-auto w-max origin-top transition-transform duration-300 ease-[var(--ease-out-soft)]" style={{ transform: `scale(${zoom})` }}>
+        <div ref={scrollRef} className="no-scrollbar overflow-auto overscroll-contain px-4 pb-44 pt-8" style={{ touchAction: "pan-x pan-y" }}>
+          <div className={clsx("mx-auto", !box && "invisible")} style={box ? { width: box.w * scale, height: box.h * scale } : undefined}>
+          <div ref={mapRef} className={clsx("w-max origin-top-left", ready && "transition-transform duration-300 ease-[var(--ease-out-soft)]")} style={{ transform: `scale(${scale})` }}>
             {layout.map((section) => {
               const tier = tierById[section.tierId];
               const heading = ages && section.tierId !== "vip"
@@ -236,6 +276,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
               <div className="brand-line h-[3px]" />
               <p className="py-3 text-center text-[11px] font-semibold uppercase tracking-[0.5em] text-fg-2">Stage</p>
             </div>
+          </div>
           </div>
         </div>
       </div>
