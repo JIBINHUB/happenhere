@@ -10,6 +10,7 @@ import { DotQR } from "@/components/qr";
 import { IChevronLeft, IMore, ISend, IWallet } from "@/components/icons";
 import { Photo } from "@/components/ui";
 import { Barcode } from "@/components/barcode";
+import { Wordmark } from "@/components/nav";
 
 function useStartsIn(iso: string) {
   const [now, setNow] = useState<number | null>(null);
@@ -76,7 +77,10 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
           style={{ ["--notch-y" as string]: "67.5%" }}
         >
           <div className="flex items-center justify-between px-1.5 pb-2.5 pt-1">
-            <span className="text-[10px] font-semibold uppercase leading-tight tracking-[0.08em]">Brittix<br />Admit one</span>
+            <span className="flex flex-col gap-1.5">
+              <Wordmark className="h-[17px] w-auto text-black" />
+              <span className="text-[9.5px] font-semibold uppercase leading-none tracking-[0.14em] text-black/60">Admit one</span>
+            </span>
             <Barcode value={t.ref} className="h-9 w-[150px]" />
           </div>
           <div className="relative isolate h-[132px] overflow-hidden rounded-[22px]">
