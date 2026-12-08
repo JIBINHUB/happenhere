@@ -199,8 +199,14 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             <InfoRow icon={<IPhone size={20} />} label="For more information">
               <div className="flex flex-wrap gap-2">
                 {e.contact.map((n) => (
-                  <a key={n} href={`tel:${n.replace(/\s/g, "")}`} className="num flex items-center gap-2 rounded-full bg-white/[0.08] px-3.5 py-2 text-[14px] font-medium transition-colors hover:bg-white/15">
-                    <IPhone size={14} className="text-[#ffb36b]" /> {n}
+                  <a key={n} href={`tel:${n.replace(/\s/g, "")}`} className="num flex items-center gap-2.5 rounded-full bg-white/[0.08] py-1.5 pl-1.5 pr-4 text-[14px] font-medium transition-colors hover:bg-white/15">
+                    {/* small solid handset in a white dot */}
+                    <span className="grid h-6 w-6 place-items-center rounded-full bg-white text-[#14112b]" aria-hidden>
+                      <svg width="12" height="12" viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" />
+                      </svg>
+                    </span>
+                    {n}
                   </a>
                 ))}
               </div>
