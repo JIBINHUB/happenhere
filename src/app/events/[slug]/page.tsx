@@ -89,7 +89,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             </p>
             <h1 className="mx-auto mt-2 max-w-[560px] text-[38px] font-semibold leading-[1.02] tracking-[-0.035em] md:text-[50px]">
               {e.title}
-              {e.subtitle && <span className="block text-fg/70">{e.subtitle}</span>}
+              {e.subtitle && <span className="mt-1 block whitespace-nowrap text-[clamp(18px,6vw,30px)] leading-tight tracking-[-0.025em] text-fg/70">{e.subtitle}</span>}
             </h1>
             <p className="mt-2 text-[14.5px] leading-snug text-fg/65">{fmtDate(e.startsAt, { day: "numeric", month: "long" })}, {fmtTime(e.startsAt)}<br />{e.venue}, {e.city}</p>
             <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/30 py-1 pl-1 pr-3.5 text-[13.5px] text-fg/85 backdrop-blur-md">
