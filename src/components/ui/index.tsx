@@ -1,6 +1,6 @@
 import Link from "next/link";
 import clsx from "clsx";
-import { AVATARS, img } from "@/lib/data";
+import { img } from "@/lib/data";
 import { IArrowRight } from "../icons";
 
 type PillProps = {
@@ -99,14 +99,23 @@ export function Photo({ id, alt, w = 1200, h, className, priority }: { id: strin
   return <img src={img(id, w, h)} alt={alt} loading={priority ? "eager" : "lazy"} decoding="async" className={clsx("object-cover", className)} />;
 }
 
+// Letter avatars in Google-style colours (blue, red, yellow, green) instead of photos.
+const GOING = [["A", "#4285F4"], ["S", "#EA4335"], ["R", "#FBBC05"], ["M", "#34A853"]] as const;
+
 /** Overlapping avatar stack + "2.4k going" */
 export function AvatarStack({ count, label = "going", size = 28 }: { count: number; label?: string; size?: number }) {
   return (
     <div className="flex items-center gap-2.5">
       <div className="flex -space-x-2.5">
-        {AVATARS.slice(0, 4).map((a) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img key={a} src={img(a, 80, 80)} alt="" style={{ width: size, height: size }} className="rounded-full border-2 border-ink object-cover" />
+        {GOING.map(([l, c]) => (
+          <span
+            key={l}
+            aria-hidden
+            style={{ width: size, height: size, background: c, fontSize: size * 0.44 }}
+            className="grid place-items-center rounded-full border-2 border-ink font-semibold leading-none text-white"
+          >
+            {l}
+          </span>
         ))}
       </div>
       <p className="text-[13px] text-fg-2">

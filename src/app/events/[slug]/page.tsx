@@ -60,9 +60,6 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             <EventActions title={e.title} />
           </div>
 
-          <span className="brand-line absolute left-5 top-24 flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold text-white shadow-[0_6px_20px_-6px_rgb(240_18_180/.7)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-white" /> {e.ageRule}
-          </span>
           {e.doors && (
             <div className="absolute right-6 top-[42%] flex items-center gap-2">
               <span className="h-px w-10 bg-tint-2" />
@@ -74,10 +71,21 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           )}
 
           <div className="absolute inset-x-0 bottom-0 p-5 text-center lg:p-8">
-            <p className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/35 p-1 pr-3 text-[11.5px] font-semibold uppercase tracking-[0.14em] backdrop-blur-md">
-              <span className="brand-line rounded-full px-2.5 py-1 text-white shadow-[0_4px_14px_-4px_rgb(240_18_180/.8)]">{e.category}</span>
-              <IPin size={14} className="ml-1.5 text-[#ffb36b]" />
-              <span className="text-white/90">{e.city}</span>
+            {/* white ticket stub: notched sides, category in brand gradient, dashed tear, then the city */}
+            <p
+              className="inline-flex items-stretch bg-white text-[11px] font-bold uppercase tracking-[0.2em] text-[#14112b] shadow-[0_10px_30px_-10px_rgb(0_0_0/.6)]"
+              style={{
+                borderRadius: 6,
+                WebkitMask: "radial-gradient(circle at 0 50%, transparent 5px, #000 5.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 5px, #000 5.5px) right / 51% 100% no-repeat",
+                mask: "radial-gradient(circle at 0 50%, transparent 5px, #000 5.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 5px, #000 5.5px) right / 51% 100% no-repeat",
+              }}
+            >
+              <span className="bg-[linear-gradient(100deg,#7b2ff7,#f012b4_55%,#ff7a3d)] bg-clip-text py-2 pl-4 pr-3 text-transparent">{e.category}</span>
+              <span className="my-1.5 border-l border-dashed border-[#14112b]/25" aria-hidden />
+              <span className="flex items-center gap-1 py-2 pl-3 pr-4">
+                <IPin size={12} className="text-[#f012b4]" />
+                {e.city}
+              </span>
             </p>
             <h1 className="mx-auto mt-2 max-w-[560px] text-[38px] font-semibold leading-[1.02] tracking-[-0.035em] md:text-[50px]">
               {e.title}
@@ -96,15 +104,15 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       {/* DETAILS */}
       <div className="px-5 pt-5 lg:px-0 lg:pt-0">
         <dl className="card relative grid grid-cols-3 overflow-hidden rounded-[24px] p-4 pt-[18px]">
-          <span className="brand-line absolute inset-x-0 top-0 h-[3px]" aria-hidden />
           {[
             ["Date", fmtDate(e.startsAt, { weekday: "short", day: "numeric", month: "short" })],
             ["Starts", fmtTime(e.startsAt)],
-            ["Entry", e.ageRule.split(" ")[0]],
-          ].map(([k, v], i) => (
+            ["Entry", e.ageRule.split(" · ")[0], e.ageRule.split(" · ")[1]],
+          ].map(([k, v, note], i) => (
             <div key={k} className={i ? "border-l border-white/[0.07] pl-4" : ""}>
               <dt className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-fg-3">{k}</dt>
               <dd className="num mt-0.5 text-[17px] font-medium tracking-[-0.02em]">{v}</dd>
+              {note && <dd className="mt-0.5 text-[11.5px] leading-tight text-fg-3">{note}</dd>}
             </div>
           ))}
         </dl>
@@ -171,7 +179,6 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         </section>}
 
         <section className="card relative mt-7 overflow-hidden rounded-[24px]" aria-label="Venue and access">
-          <span className="brand-line absolute inset-x-0 top-0 h-[3px]" aria-hidden />
           <InfoRow icon={<IPin size={20} />} label="Venue">
             <div className="flex items-center gap-3">
               <div className="min-w-0 flex-1">

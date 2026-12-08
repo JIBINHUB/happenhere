@@ -9,13 +9,6 @@ import clsx from "clsx";
 import { EventItem, fmtDate, fmtTime, gbp } from "@/lib/data";
 import { IHeart } from "./icons";
 
-const initials = (venue: string) =>
-  venue
-    .split(/\s+/)
-    .filter((w) => /^[A-Z]/.test(w))
-    .slice(0, 3)
-    .map((w) => w[0])
-    .join("") || venue.slice(0, 2).toUpperCase();
 
 export function BookingCard({ e }: { e: EventItem }) {
   const [fav, setFav] = useState(false);
@@ -47,7 +40,13 @@ export function BookingCard({ e }: { e: EventItem }) {
 
       <div className="mt-3.5 rounded-[20px] border border-black/8 p-3.5 shadow-[0_6px_20px_rgb(0_0_0/.06)]">
         <div className="flex items-start gap-3">
-          <span className="w-11 shrink-0 pt-0.5 text-[20px] font-extrabold italic leading-none tracking-[-0.06em] text-[#f2a33a]">{initials(e.venue)}</span>
+          {/* solid white map pin on the brand gradient, with a soft glow */}
+          <span className="brand-line relative grid h-10 w-10 shrink-0 place-items-center rounded-[13px] shadow-[0_6px_16px_-6px_rgb(240_18_180/.6)]" aria-hidden>
+            <svg width="20" height="20" viewBox="0 0 24 24">
+              <ellipse cx="12" cy="21.2" rx="3.6" ry="1" fill="#fff" opacity=".45" />
+              <path fill="#fff" fillRule="evenodd" d="M12 2.5a7 7 0 0 0-7 7c0 4.9 5.3 10.3 6.3 11.2a1 1 0 0 0 1.4 0c1-.9 6.3-6.3 6.3-11.2a7 7 0 0 0-7-7zm0 4.4a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2z" />
+            </svg>
+          </span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[16px] font-medium">
               {e.venue}, {e.city}
