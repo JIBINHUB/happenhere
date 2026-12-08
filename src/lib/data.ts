@@ -566,3 +566,6 @@ export const fmtTime = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "numeric", minute: "2-digit", hour12: true })
     .format(new Date(iso))
     .toUpperCase();
+
+/** City shown first: where the first open (on-sale) event is happening. */
+export const DEFAULT_CITY = EVENTS.find((e) => e.onSale)?.city ?? "London";

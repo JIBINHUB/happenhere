@@ -11,7 +11,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { EVENTS, EventItem, fmtDate, fmtTime, gbp } from "@/lib/data";
+import { EVENTS, EventItem, fmtDate, fmtTime, gbp, DEFAULT_CITY } from "@/lib/data";
 import { fromPrice } from "./event-card";
 import { FollowButton } from "./follow-button";
 import { Photo } from "./ui";
@@ -22,8 +22,9 @@ import { ComingSoon, isSoon } from "./coming-soon";
 const k = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n));
 const isLive = (e: EventItem) => !!STATUS[EVENTS.indexOf(e)]?.startsWith("Live");
 
+/** The chosen city (defaults to where the open event is); updates when the city picker changes. */
 function useCity() {
-  const [city, setCity] = useState("London");
+  const [city, setCity] = useState(DEFAULT_CITY);
   useEffect(() => {
     try {
       const c = localStorage.getItem("hh.city");
@@ -50,8 +51,10 @@ export function EventRail({ match }: { match: (e: EventItem) => boolean }) {
 
   const events = useMemo(() => {
     const pool = EVENTS.filter(match).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
-    const rest = pool.filter((e) => !e.featured);
-    return [...pool.filter((e) => e.featured), ...rest.filter((e) => e.city === city), ...rest.filter((e) => e.city !== city)];
+    // every event, the chosen city's first (featured leading), then the rest
+    const here = pool.filter((e) => e.city === city);
+    const rest = pool.filter((e) => e.city !== city);
+    return [...here.filter((e) => e.featured), ...here.filter((e) => !e.featured), ...rest.filter((e) => e.featured), ...rest.filter((e) => !e.featured)];
   }, [match, city]);
 
   const measure = () => {
@@ -144,7 +147,11 @@ export function EventRail({ match }: { match: (e: EventItem) => boolean }) {
 }
 
 export function PopularRow() {
-  const events = useMemo(() => [...EVENTS].sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || b.joined - a.joined), []);
+  const city = useCity();
+  const events = useMemo(
+    () => [...EVENTS].sort((a, b) => Number(b.city === city) - Number(a.city === city) || Number(!!b.featured) - Number(!!a.featured) || b.joined - a.joined),
+    [city],
+  );
   const sc = useRef<HTMLUListElement>(null);
   const [active, setActive] = useState(0);
   const [saved, setSaved] = useState<Record<string, boolean>>({});
@@ -199,7 +206,15 @@ export function PopularRow() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const e = events[active];
+  useEffect(() => {
+    setActive(0);
+    sc.current?.scrollTo({ left: 0 });
+    requestAnimationFrame(sync);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [events]);
+
+  if (!events.length) return <p className="py-14 text-center text-[14px] text-fg-3">No popular events in {city} yet.</p>;
+  const e = events[Math.min(active, events.length - 1)];
   const title = `${e.title}${e.subtitle ? ` ${e.subtitle}` : ""}`;
   const arrow = "liquid-glass mouse-only absolute top-1/2 h-11 w-11 -translate-y-1/2 place-items-center rounded-full disabled:opacity-30";
 

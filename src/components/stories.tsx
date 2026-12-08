@@ -112,8 +112,8 @@ export function StoriesRow() {
       <AnimatePresence>
         {openAt !== null && (
           <StoryViewer
-            stories={stories}
-            start={openAt}
+            stories={stories.filter((x) => !isSoon(x))}
+            start={Math.max(0, stories.filter((x) => !isSoon(x)).indexOf(stories[openAt]))}
             choices={choices}
             onChoose={choose}
             onSeen={markSeen}

@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
-import { CITIES, EVENTS } from "@/lib/data";
+import { CITIES, DEFAULT_CITY, EVENTS } from "@/lib/data";
 
 const CODES: Record<string, string> = {
   London: "LDN",
@@ -25,7 +25,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const countFor = (c: string) => EVENTS.filter((e) => e.city === c).length;
 
 export function LocationPill() {
-  const [city, setCity] = useState("London");
+  const [city, setCity] = useState(DEFAULT_CITY);
   const [open, setOpen] = useState(false);
   const [cursor, setCursor] = useState(0);
   const root = useRef<HTMLDivElement>(null);
