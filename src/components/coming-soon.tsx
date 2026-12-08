@@ -10,6 +10,18 @@ import { Wordmark } from "./nav";
 /** Only events marked on sale open; everything else shows as coming soon. */
 export const isSoon = (e: EventItem) => !e.onSale;
 
+/** "Coming" in small spaced capitals above a large thin "soon" ending in a pink full stop. */
+function SoonMark({ sm }: { sm: boolean }) {
+  return (
+    <p className="leading-none">
+      <span className={clsx("block font-medium uppercase text-white/55", sm ? "text-[6.5px] tracking-[0.35em]" : "text-[10px] tracking-[0.5em]")}>Coming</span>
+      <span className={clsx("block font-light tracking-[-0.04em] text-white", sm ? "text-[20px]" : "mt-1 text-[46px]")}>
+        soon<span className="text-[#ff5ac0]">.</span>
+      </span>
+    </p>
+  );
+}
+
 export function ComingSoon({ size = "md", title, className }: { size?: "sm" | "md" | "lg"; title?: string; className?: string }) {
   const sm = size === "sm";
   return (
@@ -28,15 +40,15 @@ export function ComingSoon({ size = "md", title, className }: { size?: "sm" | "m
           <p
             className={clsx(
               "line-clamp-3 font-semibold leading-tight tracking-[-0.01em] text-white",
-              sm ? "mb-1 px-1.5 text-[10.5px]" : size === "lg" ? "mb-3 max-w-[260px] px-4 text-[22px]" : "mb-2.5 max-w-[220px] px-4 text-[17px]",
+              sm ? "px-1.5 text-[10.5px]" : size === "lg" ? "max-w-[260px] px-4 text-[22px]" : "max-w-[220px] px-4 text-[17px]",
             )}
           >
             {title}
           </p>
         )}
-        <p className={clsx("font-medium uppercase text-white/85", sm ? "text-[7.5px] tracking-[0.3em]" : "text-[10.5px] tracking-[0.45em]")}>
-          Coming soon
-        </p>
+      </div>
+      <div className={clsx("absolute inset-x-0", sm ? "bottom-2.5" : size === "lg" ? "bottom-10" : "bottom-7")}>
+        <SoonMark sm={sm} />
       </div>
     </div>
   );

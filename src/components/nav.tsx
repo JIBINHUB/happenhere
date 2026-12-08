@@ -68,9 +68,12 @@ export function Nav() {
           {title !== "Home" && <p className="hidden truncate text-[20px] font-medium tracking-[-0.03em] sm:block">{title}</p>}
         </div>
         <div className="flex items-center gap-2">
-          <Link href="/tickets" aria-label="Notifications, 3 new" className="soft-btn flex h-[52px] items-center gap-2 rounded-full px-4">
+          {/* round bell like the search button, with a small badge on its corner */}
+          <Link href="/tickets" aria-label="Notifications, 3 new" className="soft-btn relative grid h-[52px] w-[52px] place-items-center rounded-full">
             <IBell size={22} />
-            <span className="num text-[17px] font-semibold">3</span>
+            <span className="num brand-line absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px] font-semibold leading-none text-white ring-2 ring-[#0c0b16]">
+              3
+            </span>
           </Link>
           <Link href="/discover" aria-label="Search events" className="soft-btn grid h-[52px] w-[52px] place-items-center rounded-full">
             <ISearch size={22} />

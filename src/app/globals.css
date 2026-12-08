@@ -288,3 +288,4 @@ html[data-nosplash] .bx-splash { display: none; }
 }
 @keyframes bx-shimmer { 0% { background-position: 100% 0; } 60%, 100% { background-position: 0% 0; } }
 @media (prefers-reduced-motion: reduce) { .bx-shimmer { animation: none; background-position: 50% 0; } }
+
