@@ -30,12 +30,6 @@ const QTY_ICONS: { id: string; strokes: string[] }[] = [
 ];
 const qtyIcon = (n: number) => QTY_ICONS[Math.max(0, Math.min(QTY_ICONS.length - 1, Math.floor((n - 1) / 2)))];
 
-const TIER_COLOURS: Record<string, { badge: string; price: string; on: string }> = {
-  vip: { badge: "bg-[linear-gradient(135deg,#ffcf5c,#f59e0b)]", price: "text-[#ffcf5c]", on: "border-[#f5b041]/60 bg-[#f5b041]/10" },
-  adult: { badge: "bg-[linear-gradient(135deg,#a78bfa,#7c3aed)]", price: "text-[#c4b5fd]", on: "border-[#8b5cf6]/60 bg-[#8b5cf6]/12" },
-  child: { badge: "bg-[linear-gradient(135deg,#f472b6,#db2777)]", price: "text-[#f9a8d4]", on: "border-[#ec4899]/60 bg-[#ec4899]/10" },
-};
-
 export function SeatPicker({ event }: { event: EventItem }) {
   const router = useRouter();
   const { setDraft } = useBooking();
@@ -325,42 +319,37 @@ export function SeatPicker({ event }: { event: EventItem }) {
               role="dialog"
               aria-modal="true"
               aria-labelledby="qty-title"
-              className="relative w-full max-w-[460px] overflow-hidden rounded-t-[26px] border border-white/10 bg-[linear-gradient(160deg,#2a1f5c_0%,#1a1640_45%,#141232_100%)] p-7 text-center shadow-[0_30px_80px_-20px_rgb(124_58_237/.45)] md:rounded-[26px]"
+              className="relative w-full max-w-[460px] overflow-hidden rounded-t-[22px] border border-white/10 bg-[linear-gradient(180deg,#09090b_0%,#11112f_28%,#181b5c_50%,#212f96_74%,#2c40b4_100%)] bg-origin-border p-7 text-center md:rounded-[22px]"
               initial={{ y: 80 }}
               animate={{ y: 0 }}
               exit={{ y: 80 }}
               transition={{ type: "spring", damping: 26, stiffness: 280 }}
             >
-              <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#ff5a2c]/25 blur-3xl" aria-hidden />
-              <div className="pointer-events-none absolute -bottom-24 -left-16 h-60 w-60 rounded-full bg-[#7c3aed]/35 blur-3xl" aria-hidden />
-              <div className="relative">
+                            <div className="relative">
                 <h2 id="qty-title" className="text-[20px] font-semibold tracking-[-0.02em]">How many tickets?</h2>
                 <motion.div
                   key={qtyIcon(qty).id}
                   initial={{ scale: 0.7, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ type: "spring", damping: 18, stiffness: 260 }}
-                  className="mx-auto my-5 grid h-[104px] w-[104px] place-items-center rounded-full bg-[radial-gradient(circle_at_30%_25%,#ff8a5c,#ff5a2c_45%,#c026d3)] text-white shadow-[0_12px_36px_-8px_rgb(255_90_44/.6)]"
+                  className="mx-auto my-5 grid w-fit place-items-center text-white"
                   aria-hidden
                 >
-                  <DrawIcon id={qtyIcon(qty).id} strokes={qtyIcon(qty).strokes} size={64} weight={1.5} />
+                  <DrawIcon id={qtyIcon(qty).id} strokes={qtyIcon(qty).strokes} size={84} weight={1.3} />
                 </motion.div>
                 {ages ? (
                   <ul className="mx-auto max-w-[340px] space-y-2 text-left">
                     {event.tiers.map((t) => {
                       const n = counts[t.id] ?? 0;
-                      const c = TIER_COLOURS[t.id] ?? TIER_COLOURS.adult;
                       return (
-                      <li key={t.id} className={clsx("flex items-center gap-3 rounded-[20px] border px-3.5 py-3 transition-colors", n ? c.on : "border-white/10 bg-white/[0.04]")}>
-                        <span className={clsx("grid h-10 w-10 shrink-0 place-items-center rounded-[14px] text-[13px] font-bold text-white", c.badge)} aria-hidden>{t.name.slice(0, 1)}</span>
+                      <li key={t.id} className="flex items-center gap-3 rounded-[18px] border border-hair px-4 py-3">
                         <div className="min-w-0 flex-1">
-                          <p className="text-[15px] font-semibold">{t.name} <span className={clsx("num font-semibold", c.price)}>{gbp(t.pricePence)}</span></p>
-                          {t.note && <p className="text-[12px] text-white/60">{t.note}</p>}
-                          {t.id === "vip" && t.remaining <= 10 && <p className="mt-0.5 text-[11px] font-medium text-[#ffb547]">Only {t.remaining} left</p>}
+                          <p className="text-[15px] font-semibold">{t.name} <span className="num font-normal text-fg-2">· {gbp(t.pricePence)}</span></p>
+                          {t.note && <p className="text-[12px] text-fg-3">{t.note}</p>}
                         </div>
-                        <button type="button" aria-label={`One less ${t.name}`} disabled={!n} onClick={() => setCounts({ ...counts, [t.id]: Math.max(0, n - 1) })} className="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-[18px] transition-colors hover:bg-white/20 disabled:opacity-30">−</button>
-                        <span className="num w-5 text-center text-[17px] font-semibold" aria-live="polite">{n}</span>
-                        <button type="button" aria-label={`One more ${t.name}`} disabled={qty >= 10 || n >= t.remaining} onClick={() => setCounts({ ...counts, [t.id]: n + 1 })} className={clsx("grid h-9 w-9 place-items-center rounded-full text-[18px] text-white transition-transform active:scale-90 disabled:opacity-30", c.badge)}>+</button>
+                        <button type="button" aria-label={`One less ${t.name}`} disabled={!n} onClick={() => setCounts({ ...counts, [t.id]: Math.max(0, n - 1) })} className="grid h-9 w-9 place-items-center rounded-full border border-hair text-[18px] disabled:opacity-30">−</button>
+                        <span className="num w-5 text-center text-[16px]" aria-live="polite">{n}</span>
+                        <button type="button" aria-label={`One more ${t.name}`} disabled={qty >= 10 || n >= t.remaining} onClick={() => setCounts({ ...counts, [t.id]: n + 1 })} className="grid h-9 w-9 place-items-center rounded-full border border-hair text-[18px] disabled:opacity-30">+</button>
                       </li>
                       );
                     })}
