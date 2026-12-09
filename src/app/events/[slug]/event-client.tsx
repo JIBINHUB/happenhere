@@ -233,7 +233,7 @@ export function LineupCarousel({ artists }: { artists: Artist[] }) {
     <div>
       <ul
         ref={ref}
-        className="no-scrollbar -mx-5 mt-3.5 flex snap-x snap-mandatory overflow-x-auto px-[calc(50vw-31vw)] py-1 lg:mx-0 lg:px-[calc(50%-130px)]"
+        className="no-scrollbar -mx-5 mt-3.5 flex snap-x snap-mandatory overflow-x-auto px-[calc(50vw-31vw)] py-1 [mask-image:linear-gradient(90deg,transparent,#000_16%,#000_84%,transparent)] lg:mx-0 lg:px-[calc(50%-130px)] lg:[mask-image:linear-gradient(90deg,transparent,#000_22%,#000_78%,transparent)]"
         aria-label="Artists"
       >
         {artists.map((a, i) => (
