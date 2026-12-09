@@ -56,12 +56,20 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
 
       {/* POSTER: the whole cover, with the actions floating on top */}
       <div className="relative lg:sticky lg:top-8 lg:self-start">
-        <div className="relative isolate overflow-hidden lg:mx-auto lg:max-h-[calc(100svh-64px)] lg:max-w-full lg:rounded-[24px]" style={{ aspectRatio: e.coverAspect ?? 4 / 5 }}>
-          <div className="absolute inset-0 -z-10 [mask-image:linear-gradient(180deg,#000_80%,transparent)] lg:[mask-image:none]">
-            <Photo id={e.cover} alt={`${e.title} poster`} w={1600} priority className="absolute inset-0 h-full w-full" />
-            <div className="absolute inset-x-0 top-0 h-28 bg-[linear-gradient(180deg,rgb(0_0_0/.45),transparent)]" />
+        {/* On phones the buttons get their own bar above the poster, so they never cover its text */}
+        <div className="relative isolate pt-[calc(max(16px,env(safe-area-inset-top))+60px)] lg:pt-[60px]">
+          {/* Phones: the poster, softly blurred, runs up behind the button bar so the two read as one */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 -z-20 h-[calc(max(16px,env(safe-area-inset-top))+160px)] overflow-hidden lg:hidden" aria-hidden>
+            <Photo id={e.cover} alt="" w={400} className="absolute inset-x-0 top-0 h-full w-full scale-125 object-top opacity-80 blur-2xl" />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/.25),transparent_70%)]" />
           </div>
-          <div className="on-photo flex items-center justify-between p-4 pt-[max(16px,env(safe-area-inset-top))]">
+        <div className="relative isolate overflow-hidden lg:mx-auto lg:max-h-[calc(100svh-124px)] lg:max-w-full lg:rounded-[24px]" style={{ aspectRatio: e.coverAspect ?? 4 / 5 }}>
+          <div className="absolute inset-0 -z-10 [mask-image:linear-gradient(180deg,transparent,#000_5%)] lg:[mask-image:none]">
+            <Photo id={e.cover} alt={`${e.title} poster`} w={1600} priority className="absolute inset-0 h-full w-full" />
+            <div className="absolute inset-x-0 top-0 hidden h-28 bg-[linear-gradient(180deg,rgb(0_0_0/.45),transparent)] lg:block" />
+          </div>
+        </div>
+          <div className="on-photo absolute inset-x-0 top-0 flex items-center justify-between p-4 pt-[max(16px,env(safe-area-inset-top))] lg:p-0">
             <BackButton className="glass-btn grid h-11 w-11 place-items-center rounded-full">
               <IChevronLeft />
             </BackButton>
@@ -71,7 +79,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         <div id="event-hero-end" aria-hidden />
       </div>
 
-      <div className="relative -mt-6 px-5 lg:mt-0 lg:px-0">
+      <div className="relative mt-4 px-5 lg:mt-0 lg:px-0">
         {/* TITLE */}
         <header>
           <div className="flex flex-wrap gap-1.5">
