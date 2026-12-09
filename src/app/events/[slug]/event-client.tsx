@@ -20,12 +20,12 @@ export function EventActions({ title }: { title: string }) {
   };
   return (
     <div className="flex items-center gap-2">
-      <button onClick={() => setLiked((v) => !v)} aria-pressed={liked} aria-label={liked ? "Remove from favourites" : "Add to favourites"} className="glass-btn grid h-12 w-12 place-items-center rounded-full">
+      <button onClick={() => setLiked((v) => !v)} aria-pressed={liked} aria-label={liked ? "Remove from favourites" : "Add to favourites"} className="glass-btn grid h-10 w-10 place-items-center rounded-full">
         <motion.span animate={{ scale: liked ? [1, 1.35, 1] : 1 }} transition={{ duration: 0.35 }} className={liked ? "text-flame" : ""}>
           <IHeart filled={liked} />
         </motion.span>
       </button>
-      <button onClick={share} aria-label="Share event" className="glass-btn grid h-12 w-12 place-items-center rounded-full">
+      <button onClick={share} aria-label="Share event" className="glass-btn grid h-10 w-10 place-items-center rounded-full">
         <IShare />
       </button>
     </div>

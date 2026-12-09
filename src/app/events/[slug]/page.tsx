@@ -57,9 +57,9 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       {/* POSTER: the whole cover, with the actions floating on top */}
       <div className="relative lg:sticky lg:top-8 lg:self-start">
         {/* On phones the buttons get their own bar above the poster, so they never cover its text */}
-        <div className="relative isolate pt-[calc(max(16px,env(safe-area-inset-top))+60px)] lg:pt-[60px]">
+        <div className="relative isolate pt-[calc(max(10px,env(safe-area-inset-top))+46px)] lg:pt-[56px]">
           {/* Phones: the poster, softly blurred, runs up behind the button bar so the two read as one */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 -z-20 h-[calc(max(16px,env(safe-area-inset-top))+160px)] overflow-hidden lg:hidden" aria-hidden>
+          <div className="pointer-events-none absolute inset-x-0 top-0 -z-20 h-[calc(max(10px,env(safe-area-inset-top))+130px)] overflow-hidden lg:hidden" aria-hidden>
             <Photo id={e.cover} alt="" w={400} className="absolute inset-x-0 top-0 h-full w-full scale-125 object-top opacity-80 blur-2xl" />
             <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(9_9_11/.55),rgb(9_9_11/.2)_60%,transparent)]" />
           </div>
@@ -74,8 +74,8 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             <div className="absolute inset-x-0 top-0 hidden h-28 bg-[linear-gradient(180deg,rgb(0_0_0/.45),transparent)] lg:block" />
           </div>
         </div>
-          <div className="on-photo absolute inset-x-0 top-0 flex items-center justify-between p-4 pt-[max(16px,env(safe-area-inset-top))] lg:p-0">
-            <BackButton className="glass-btn grid h-11 w-11 place-items-center rounded-full">
+          <div className="on-photo absolute inset-x-0 top-0 flex items-center justify-between px-4 pt-[max(10px,env(safe-area-inset-top))] lg:p-0">
+            <BackButton className="glass-btn grid h-10 w-10 place-items-center rounded-full">
               <IChevronLeft />
             </BackButton>
             <EventActions title={e.title} />
