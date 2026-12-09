@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "./nav";
+import { STARS, filePage } from "@/lib/artists";
 
 export function Footer() {
   return (
@@ -28,13 +29,29 @@ export function Footer() {
           </div>
         ))}
       </div>
-      <div className="mt-12 flex flex-col justify-between gap-3 text-[12px] text-fg-3 md:flex-row">
-        <p className="num">© 2026 Brittix · Prices in GBP · Times shown in UK time · Visits measured with Microsoft Clarity (no cookies)</p>
-        <p>
-          Created and designed by Leaf Creationism · Most photos are AI-generated and the people shown are not real · After Dark and Street Food Social photos by{" "}
-          <a href="https://commons.wikimedia.org/wiki/User:PattayaPatrol" target="_blank" rel="noopener noreferrer" data-no-transition="true" className="underline decoration-white/25 underline-offset-2">PattayaPatrol</a>{" "}
-          (CC BY-SA 4.0, Wikimedia Commons)
-        </p>
+      <div className="mt-12 border-t border-hair pt-6 text-[12px] text-fg-3">
+        <div className="flex flex-col justify-between gap-2 md:flex-row md:items-center">
+          <p className="num">© 2026 Brittix. All rights reserved. · Prices in GBP · Times in UK time</p>
+          <p>
+            Designed and built by <span className="font-semibold text-fg-2">Leaf Creationism</span>
+          </p>
+        </div>
+        <details className="group mt-4">
+          <summary className="w-fit cursor-pointer list-none text-fg-3 underline decoration-white/25 underline-offset-2 hover:text-fg-2 [&::-webkit-details-marker]:hidden">
+            Image credits and notices
+          </summary>
+          <p className="mt-2 max-w-3xl text-[11px] leading-relaxed">
+            Most photos are AI-generated and the people shown are not real. After Dark and Street Food Social photos by{" "}
+            <a href="https://commons.wikimedia.org/wiki/User:PattayaPatrol" target="_blank" rel="noopener noreferrer" data-no-transition="true" className="underline decoration-white/25 underline-offset-2">PattayaPatrol</a> (CC BY-SA 4.0). Artist photos from Wikimedia Commons:{" "}
+            {STARS.map((a, i) => (
+              <span key={a.name}>
+                {i > 0 && ", "}
+                <a href={filePage(a.file!)} target="_blank" rel="noopener noreferrer" data-no-transition="true" className="underline decoration-white/25 underline-offset-2">{a.name}</a> by {a.by} ({a.licence})
+              </span>
+            ))}
+            . Visits measured with Microsoft Clarity, no cookies.
+          </p>
+        </details>
       </div>
     </footer>
   );

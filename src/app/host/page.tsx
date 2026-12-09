@@ -156,7 +156,16 @@ export default function HostParty() {
                 {step < STEPS.length - 1 ? (
                   <Pill onClick={() => setStep(step + 1)}>Continue</Pill>
                 ) : (
-                  <Pill variant="flame" onClick={() => setDone(true)}>Create invitation</Pill>
+                  <Pill
+                    variant="flame"
+                    onClick={() => {
+                      setDone(true);
+                      // remembered on this device so the home page "Happening now" row shows it first
+                      try { localStorage.setItem("bx.myParty", JSON.stringify({ title: d.title || "My party", cover: d.cover, date: d.date, time: d.time, href: `${INVITE_PATH}${hash}` })); } catch {}
+                    }}
+                  >
+                    Create invitation
+                  </Pill>
                 )}
               </div>
             </>

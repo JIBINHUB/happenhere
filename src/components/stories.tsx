@@ -10,10 +10,10 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import clsx from "clsx";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { AVATARS, EVENTS, EventItem, fmtDate, fmtTime, gbp } from "@/lib/data";
+import { EVENTS, EventItem, fmtDate, fmtTime, gbp } from "@/lib/data";
 import { ComingSoon, isSoon } from "./coming-soon";
 import { Photo } from "./ui";
-import { ICheck, IClock, IPin, IPlus, IVerified, IX } from "./icons";
+import { ICheck, IClock, IPin, IVerified, IX } from "./icons";
 import { fromPrice } from "./event-card";
 
 type Choice = "joined" | "skipped";
@@ -27,11 +27,14 @@ export function StoriesRow() {
   const [choices, setChoices] = useState<Record<string, Choice>>({});
   const [seen, setSeen] = useState<Record<string, boolean>>({});
   const [openAt, setOpenAt] = useState<number | null>(null);
+  const [myParty, setMyParty] = useState<{ title: string; cover: string; href: string } | null>(null);
 
   useEffect(() => {
     try {
       setChoices(JSON.parse(localStorage.getItem("hh.story.choices") ?? "{}"));
       setSeen(JSON.parse(localStorage.getItem("hh.story.seen") ?? "{}"));
+      const p = JSON.parse(localStorage.getItem("bx.myParty") ?? "null");
+      if (p?.href?.startsWith("/invite/") && typeof p.cover === "string") setMyParty(p);
     } catch {}
   }, []);
 
@@ -55,22 +58,21 @@ export function StoriesRow() {
     <section aria-label="Happening now" className="relative">
       <h2 className="mb-3 text-[16px] font-medium tracking-[-0.02em]">Happening <span className="font-normal text-fg-3">now</span></h2>
       <ul className="edge-fade no-scrollbar -mx-5 flex gap-2.5 overflow-x-auto px-5 pb-2 md:mx-0 md:px-0">
-        {/* Your story → host a party */}
-        <li className="shrink-0">
-          <Link
-            href="/host"
-            aria-label="Add your party"
-            className="card group flex h-[132px] w-[96px] flex-col items-center justify-center gap-2 rounded-[22px] transition-transform hover:-translate-y-0.5 sm:h-[150px] sm:w-[108px]"
-          >
-            <span className="relative">
-              <Photo id={AVATARS[5]} alt="" w={140} h={140} className="h-14 w-14 rounded-full" />
-              <span className="absolute -bottom-1 left-1/2 grid h-6 w-6 -translate-x-1/2 place-items-center rounded-full bg-[linear-gradient(135deg,#7b2ff7_0%,#f012b4_60%,#ff9a5e_100%)] text-white ring-2 ring-ink">
-                <IPlus size={14} />
-              </span>
-            </span>
-            <span className="text-[12.5px] text-fg-2">Your party</span>
-          </Link>
-        </li>
+        {/* the party you made on this device leads the row; nothing shows until you make one */}
+        {myParty && (
+          <li className="shrink-0">
+            <Link
+              href={myParty.href}
+              aria-label={`Your party: ${myParty.title}`}
+              className="group relative block h-[132px] w-[96px] overflow-hidden rounded-[22px] text-left transition-transform duration-300 hover:-translate-y-0.5 active:scale-95 sm:h-[150px] sm:w-[108px]"
+            >
+              <Photo id={myParty.cover} alt="" w={260} h={360} className="absolute inset-0 h-full w-full transition-transform duration-700 group-hover:scale-105" />
+              <span aria-hidden className="absolute inset-0 rounded-[22px] bg-gradient-to-b from-black/10 via-transparent to-black/75 ring-2 ring-inset ring-[#f012b4]" />
+              <span className="absolute left-2 top-2 rounded-full bg-[linear-gradient(135deg,#7b2ff7_0%,#f012b4_60%,#ff9a5e_100%)] px-2 py-0.5 text-[10px] font-semibold text-white">Your party</span>
+              <span className="absolute inset-x-2 bottom-2 line-clamp-2 text-[12.5px] font-semibold leading-tight text-white">{myParty.title}</span>
+            </Link>
+          </li>
+        )}
 
         {stories.map((e, i) => {
           const isSeen = seen[e.slug];

@@ -5,47 +5,7 @@ import Link from "next/link";
 import { EVENTS, fmtDate, fmtTime } from "@/lib/data";
 import { ICalendar, ITicket } from "./icons";
 
-/** Commons photo, resized by Wikimedia (hot-linking is allowed; credits are shown under the row). */
-const photo = (file: string, w = 480) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=${w}`;
-const filePage = (file: string) => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file)}`;
-
-/**
- * "Artists on tour in the UK": real announced UK shows, biggest names first, then the acts on
- * Brittix events. Dates, venues and tour names come from the official announcements linked on
- * each card; times are only shown where the listing gives one. Photos are openly licensed
- * Wikimedia Commons images, credited under the row; Brittix acts use their event poster.
- */
-type Artist = {
-  name: string;
-  genre: string;
-  tour: string;
-  /** ISO date; `time` says whether the listing gives a start time. */
-  show: string;
-  time?: boolean;
-  venue: string;
-  city: string;
-  hue: string;
-  /** Commons file and its credit. */
-  file?: string;
-  by?: string;
-  licence?: string;
-  /** Local photo for acts on Brittix events. */
-  img?: string;
-  /** Where the date comes from (external), or the Brittix event page. */
-  source?: string;
-  href?: string;
-  pos?: string;
-};
-
-// Ordered by fan base, biggest first.
-const STARS: Artist[] = [
-  { name: "Harry Styles", genre: "Pop", tour: "Together, Together Tour", show: "2027-08-25T12:00:00Z", venue: "Wembley Stadium", city: "London", file: "HarryStylesWembley170623_(65_of_93)_(52982678051)_(cropped_2).jpg", by: "Raph_PH", licence: "CC BY 2.0", source: "https://discover.ticketmaster.co.uk/news/harry-styles-announces-2027-uk-tour-dates-80131/", hue: "from-[#7b2ff7] to-[#f012b4]" },
-  { name: "Shreya Ghoshal", genre: "Bollywood · Playback", tour: "The Unstoppable Tour", show: "2027-06-04T17:30:00Z", time: true, venue: "The O2", city: "London", file: "Shreya_Ghoshal_Behindwoods_Gold_Icons_Awards_2023_(cropped).jpg", by: "Behindwoods", licence: "CC BY-SA 3.0", source: "https://www.theo2.co.uk/events/detail/shreya-ghoshal", hue: "from-[#f012b4] to-[#ff9a5e]" },
-  { name: "Foo Fighters", genre: "Rock", tour: "2027 Stadium Tour", show: "2027-09-09T12:00:00Z", venue: "Wembley Stadium", city: "London", file: "FoosDublin210819-6_(48620330261)_(cropped).jpg", by: "Raph_PH", licence: "CC BY 2.0", source: "https://www.popscoop.org/2026/11/16/foo-fighters-announce-major-2027-uk-and-european-tour-including-two-wembley-stadium-shows/", hue: "from-[#2f8cff] to-[#7b2ff7]" },
-  { name: "Udit Narayan", genre: "Bollywood · Playback", tour: "Live in London", show: "2026-12-20T12:00:00Z", venue: "OVO Arena Wembley", city: "London", file: "Udit-Narayan-2019.jpg", by: "Bollywood Hungama", licence: "CC BY-SA 3.0", source: "https://www.bandsintown.com/a/67484-udit-narayan", hue: "from-[#ff9a5e] to-[#f012b4]", pos: "object-[50%_30%]" },
-  { name: "Jubin Nautiyal", genre: "Bollywood · Pop", tour: "Live in London", show: "2026-12-13T12:00:00Z", venue: "OVO Arena Wembley", city: "London", file: "Jubin_Nauityal_at_the_Good_Homes_Awards_2015.jpg", by: "Bollywood Hungama", licence: "CC BY 3.0", source: "https://www.ovoarena.co.uk/events/detail/jubin-nautiyal-1", hue: "from-[#14b8a6] to-[#2f8cff]" },
-  { name: "Sam Fender", genre: "Indie rock", tour: "Proper Massive Stadium Tour", show: "2027-06-18T12:00:00Z", venue: "Wembley Stadium", city: "London", file: "Boardmaster21_(67)_(51386236113)_(cropped)_2.jpg", by: "Raph_PH", licence: "CC BY 2.0", source: "https://www.musicweek.com/live/read/sam-fender-to-play-2027-stadium-tour-including-wembley-dates-with-album-pre-orders-now-open/095303", hue: "from-[#7b2ff7] to-[#2f8cff]" },
-];
+import { STARS, type Artist } from "@/lib/artists";
 
 // Acts on Brittix events, after the big names. The headliner leads.
 const HUES = ["from-[#f012b4] to-[#7b2ff7]", "from-[#ff9a5e] to-[#f012b4]", "from-[#2f8cff] to-[#14b8a6]"];
@@ -61,7 +21,7 @@ const OURS: Artist[] = EVENTS.filter((e) => e.onSale && e.lineup?.some((l) => l.
         time: true,
         venue: e.venue,
         city: e.city,
-        img: l.photo,
+        img: l.photo?.replace(/^\/events\/[^/]+\/lineup-(.+)\.jpg$/, "/artists/$1.webp"),
         href: `/events/${e.slug}`,
         hue: HUES[i % HUES.length],
       })),
@@ -104,7 +64,7 @@ export function Artists() {
       </div>
 
       <ul className="edge-fade no-scrollbar -mx-5 mt-14 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-3 md:mx-0 md:scroll-px-0 md:px-0">
-        {ARTISTS.map((a) => {
+        {ARTISTS.map((a, i) => {
           const on = !!saved[a.name];
           return (
             <li key={a.name} className="relative w-[78%] shrink-0 snap-start pt-[52px] sm:w-[270px]">
@@ -113,7 +73,7 @@ export function Artists() {
                 <span className="relative grid h-full w-full place-items-center overflow-hidden rounded-full bg-ink-2">
                   <span className={`bg-gradient-to-br bg-clip-text text-[34px] font-bold tracking-[-0.04em] text-transparent ${a.hue}`}>{initials(a.name)}</span>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={a.img ?? photo(a.file!)} alt={a.name} loading="lazy" decoding="async" className={`absolute inset-0 h-full w-full object-cover ${a.pos ?? "object-[50%_20%]"}`} />
+                  <img src={a.img} alt={a.name} width={320} height={320} loading={i < 3 ? "eager" : "lazy"} fetchPriority={i < 2 ? "high" : "auto"} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
                 </span>
               </span>
               <button
@@ -159,19 +119,6 @@ export function Artists() {
         })}
       </ul>
 
-      <p className="mt-4 text-[11px] leading-relaxed text-fg-3">
-        Dates from each official announcement; check with the seller before you buy. Photos from Wikimedia Commons:{" "}
-        {STARS.map((a, i) => (
-          <span key={a.name}>
-            {i > 0 && " · "}
-            <a href={filePage(a.file!)} target="_blank" rel="noopener noreferrer" data-no-transition="true" className="underline decoration-white/25 underline-offset-2 hover:text-fg-2">
-              {a.name}
-            </a>{" "}
-            by {a.by} ({a.licence})
-          </span>
-        ))}
-        . {OURS.length > 0 && "Brittix acts: photos from their event poster."}
-      </p>
     </section>
   );
 }
