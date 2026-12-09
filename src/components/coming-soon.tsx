@@ -27,13 +27,15 @@ export function ComingSoon({ size = "md", title, className }: { size?: "sm" | "m
   return (
     <div
       className={clsx(
-        "absolute inset-0 z-20 grid place-items-center bg-[rgb(8_6_24/.55)] text-center text-white backdrop-blur-[18px]",
+        "absolute inset-0 z-20 grid place-items-center overflow-hidden rounded-[inherit] text-center text-white",
         className,
       )}
       role="note"
       aria-label="Coming soon"
     >
-      <div className="flex flex-col items-center">
+      {/* the blur layer reaches past the card so its edges and corners blur fully, then gets clipped */}
+      <span aria-hidden className={clsx("absolute bg-[rgb(8_6_24/.55)]", sm ? "-inset-5 backdrop-blur-[14px]" : "-inset-10 backdrop-blur-[22px]")} />
+      <div className="relative flex flex-col items-center">
         <Wordmark className={clsx("w-auto text-white", sm ? "h-[11px]" : size === "lg" ? "h-[22px]" : "h-[18px]")} />
         <span className={clsx("block h-px bg-white/30", sm ? "my-1.5 w-5" : "my-3 w-8")} aria-hidden />
         {title && (

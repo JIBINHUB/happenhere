@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { EVENTS, fmtDate, fmtTime } from "@/lib/data";
-import { ICalendar, ITicket } from "./icons";
+import { ITicket } from "./icons";
 
 import { STARS, type Artist } from "@/lib/artists";
 
@@ -63,62 +63,60 @@ export function Artists() {
         </div>
       </div>
 
-      <ul className="edge-fade no-scrollbar -mx-5 mt-14 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-3 md:mx-0 md:scroll-px-0 md:px-0">
+      <ul className="edge-fade no-scrollbar -mx-5 mt-8 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-3 md:mx-0 md:scroll-px-0 md:px-0">
         {ARTISTS.map((a, i) => {
           const on = !!saved[a.name];
           return (
-            <li key={a.name} className="relative w-[78%] shrink-0 snap-start pt-[52px] sm:w-[270px]">
-              {/* avatar: gradient ring breaking through the card's top edge */}
-              <span className={`absolute left-1/2 top-0 z-10 grid h-[104px] w-[104px] -translate-x-1/2 place-items-center rounded-full bg-gradient-to-br p-[3px] ${a.hue}`}>
+            <li key={a.name} className="relative w-[54%] shrink-0 snap-start pt-[64px] sm:w-[240px]">
+              {/* big round photo breaking through the card's top edge, set in a dark ring */}
+              <span className={`absolute left-1/2 top-0 z-10 grid h-[128px] w-[128px] -translate-x-1/2 place-items-center rounded-full bg-gradient-to-br p-[3px] shadow-[0_0_0_5px_rgb(20_18_44)] ${a.hue}`}>
                 <span className="relative grid h-full w-full place-items-center overflow-hidden rounded-full bg-ink-2">
-                  <span className={`bg-gradient-to-br bg-clip-text text-[34px] font-bold tracking-[-0.04em] text-transparent ${a.hue}`}>{initials(a.name)}</span>
+                  <span className={`bg-gradient-to-br bg-clip-text text-[38px] font-bold tracking-[-0.04em] text-transparent ${a.hue}`}>{initials(a.name)}</span>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={a.img} alt={a.name} width={320} height={320} loading={i < 3 ? "eager" : "lazy"} fetchPriority={i < 2 ? "high" : "auto"} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+                  <img src={a.img} alt={a.name} width={480} height={480} loading={i < 3 ? "eager" : "lazy"} fetchPriority={i < 2 ? "high" : "auto"} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
                 </span>
               </span>
+              {/* save button sits on the photo's top-right edge */}
               <button
                 type="button"
                 onClick={() => toggle(a.name)}
                 aria-pressed={on}
                 aria-label={on ? `Stop following ${a.name}` : `Follow ${a.name}`}
-                className={`liquid-glass absolute right-3 top-[40px] z-10 grid h-10 w-10 place-items-center rounded-full ${on ? "text-white" : "text-white/85"}`}
+                className={`absolute left-[calc(50%+30px)] top-0 z-20 grid h-10 w-10 place-items-center rounded-full bg-[#2a2840] shadow-[0_4px_12px_rgb(0_0_0/.4)] ${on ? "text-white" : "text-white/90"}`}
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M6.5 3.8h11a1 1 0 0 1 1 1V20L12 16l-6.5 4V4.8a1 1 0 0 1 1-1z" />
                 </svg>
               </button>
 
-              <div className="glass-frame rounded-[26px] px-5 pb-5 pt-[64px] text-center">
-                <h3 className="text-[21px] font-semibold tracking-[-0.025em]">{a.name}</h3>
-                <p className="mt-0.5 text-[13.5px] text-fg-3">{a.genre}</p>
-                <p className="mx-auto mt-3 flex w-fit max-w-full items-center gap-1.5 rounded-full bg-white/8 px-3 py-1 text-[12px] text-fg-2">
-                  <ITicket size={13} className="shrink-0" /> <span className="truncate">{a.tour}</span>
+              <CardLink a={a}>
+                <h3 className="truncate text-[19px] font-semibold leading-tight tracking-[-0.025em]">{a.name}</h3>
+                <p className="mt-0.5 truncate text-[13.5px] text-fg-3">{a.genre}</p>
+                <p className="mt-2 flex items-center justify-center gap-1 truncate text-[12px] text-fg-2">
+                  <ITicket size={13} className="shrink-0 text-[#bda4ff]" /> <span className="truncate">{a.tour}</span>
                 </p>
-                <div className="my-4 border-t border-dashed border-white/15" />
-                <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-fg-3">{a.href ? "On Brittix" : "Next UK show"}</p>
-                <p className="num mt-1.5 flex items-center justify-center gap-1.5 text-[15px] font-medium">
-                  <ICalendar size={15} className="text-[#bda4ff]" />
-                  {fmtDate(a.show, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}
+                <div className="my-3 border-t border-white/10" />
+                <p className="num truncate text-[14.5px] font-semibold">
+                  {fmtDate(a.show, { weekday: "short", day: "2-digit", month: "short" })}
                   {a.time && <>, {fmtTime(a.show)}</>}
                 </p>
-                <p className="mt-1 truncate text-[13px] text-fg-2">
-                  {a.venue}, {a.city}
-                </p>
-                {a.href ? (
-                  <Link href={a.href} className="mt-3.5 inline-block rounded-full bg-white px-4 py-1.5 text-[13px] font-semibold text-ink">
-                    Get tickets
-                  </Link>
-                ) : (
-                  <a href={a.source} target="_blank" rel="noopener noreferrer" data-no-transition="true" className="mt-3.5 inline-block border-b border-dashed border-white/50 pb-0.5 text-[12.5px] font-medium text-fg-2 hover:text-white">
-                    Official announcement
-                  </a>
-                )}
-              </div>
+                <p className="mt-0.5 truncate text-[12px] text-fg-3">{a.venue}</p>
+              </CardLink>
             </li>
           );
         })}
       </ul>
 
     </section>
+  );
+}
+
+/** The card body: Brittix acts open their event; big names open the official announcement. */
+function CardLink({ a, children }: { a: Artist; children: React.ReactNode }) {
+  const cls = "block rounded-[24px] border border-white/10 bg-[#1b1a2e]/85 px-3 pb-4 pt-[74px] text-center transition-colors hover:border-white/25";
+  return a.href ? (
+    <Link href={a.href} aria-label={`${a.name}: get tickets`} className={cls}>{children}</Link>
+  ) : (
+    <a href={a.source} target="_blank" rel="noopener noreferrer" data-no-transition="true" aria-label={`${a.name}: official announcement`} className={cls}>{children}</a>
   );
 }
