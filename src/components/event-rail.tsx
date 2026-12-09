@@ -93,7 +93,7 @@ export function EventRail({ match }: { match: (e: EventItem) => boolean }) {
         const on = following[e.host.name];
         return (
           <li key={e.slug} className="relative aspect-[3/4.2] w-[272px] shrink-0 snap-start overflow-hidden rounded-[30px] bg-ink-2 md:w-[296px]">
-            <Photo id={e.cover} alt="" w={640} h={900} className="absolute inset-0 h-full w-full transition-transform duration-700 hover:scale-[1.03]" />
+            <Photo id={e.thumb ?? e.cover} alt="" w={640} h={900} className="absolute inset-0 h-full w-full transition-transform duration-700 hover:scale-[1.03]" />
             <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/.25)_0%,transparent_28%,transparent_52%,rgb(0_0_0/.6)_74%,rgb(0_0_0/.92)_100%)]" />
             {isSoon(e) && <ComingSoon title={e.title} />}
             {!isSoon(e) && <Link href={`/events/${e.slug}`} className="absolute inset-0" aria-label={`${e.title}${e.subtitle ? ` ${e.subtitle}` : ""}, ${fmtDate(e.startsAt, { day: "numeric", month: "long" })}`} />}
@@ -244,7 +244,7 @@ export function PopularRow() {
                       }
                     }}
                     aria-label={`${label}, ${fmtDate(x.startsAt, { day: "numeric", month: "long" })}`}
-                    className="block aspect-[3/4] overflow-hidden rounded-[28px] bg-ink-2"
+                    className="block aspect-[4/5] overflow-hidden rounded-[28px] bg-ink-2"
                   >
                     <Photo id={x.cover} alt="" w={680} h={900} className="h-full w-full" />
                   </Link>

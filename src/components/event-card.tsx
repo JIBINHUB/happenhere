@@ -14,7 +14,7 @@ const fromPrice = (e: EventItem) => {
 export function HeroCard({ e, className }: { e: EventItem; className?: string }) {
   return (
     <div className={clsx("on-photo relative isolate overflow-hidden rounded-[22px]", className)}>
-      <Photo id={e.cover} alt={`${e.title} crowd`} w={1400} priority className="absolute inset-0 -z-10 h-full w-full" />
+      <Photo id={e.thumb ?? e.cover} alt={`${e.title} crowd`} w={1400} priority className="absolute inset-0 -z-10 h-full w-full" />
       <div className="absolute inset-0 -z-10 bg-black/30" />
       <div className="flex h-full flex-col p-4 text-white">
         <div className="flex items-start justify-between">
@@ -52,7 +52,7 @@ export function FeaturedCard({ e, className }: { e: EventItem; className?: strin
   const from = fromPrice(e);
   return (
     <Link href={`/events/${e.slug}`} className={clsx("on-photo group relative isolate block overflow-hidden rounded-[26px] text-white ring-1 ring-white/10", className)}>
-      <Photo id={e.cover} alt="" w={1000} className="absolute inset-0 -z-10 h-full w-full transition-transform duration-[1000ms] ease-[var(--ease-out-soft)] group-hover:scale-[1.05]" />
+      <Photo id={e.thumb ?? e.cover} alt="" w={1000} className="absolute inset-0 -z-10 h-full w-full transition-transform duration-[1000ms] ease-[var(--ease-out-soft)] group-hover:scale-[1.05]" />
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(0_0_0/.25)_0%,transparent_35%,rgb(0_0_0/.75)_100%)]" />
       <div className="flex h-full flex-col p-3.5">
         <div className="flex items-center gap-2.5 rounded-full border border-white/15 bg-black/30 py-1.5 pl-1.5 pr-1.5 backdrop-blur-xl">
@@ -81,7 +81,7 @@ export function NearCard({ e, className }: { e: EventItem; className?: string })
   const from = fromPrice(e);
   return (
     <Link href={`/events/${e.slug}`} className={clsx("card group flex items-center gap-3 rounded-[22px] p-2 pr-3.5 sm:gap-3.5 sm:rounded-[22px] sm:p-2.5 sm:pr-4 transition-transform hover:-translate-y-0.5", className)}>
-      <Photo id={e.cover} alt="" w={220} h={220} className="h-12 w-12 shrink-0 rounded-full sm:h-[64px] sm:w-[64px]" />
+      <Photo id={e.thumb ?? e.cover} alt="" w={220} h={220} className="h-12 w-12 shrink-0 rounded-full sm:h-[64px] sm:w-[64px]" />
       <div className="min-w-0 flex-1">
         <p className="line-clamp-2 text-[14.5px] font-bold leading-snug tracking-[-0.02em] sm:text-[15.5px]">{e.title} {e.subtitle}</p>
         <p className="truncate text-[12.5px] text-fg-3">{e.category} · {e.venue}, {e.city}</p>

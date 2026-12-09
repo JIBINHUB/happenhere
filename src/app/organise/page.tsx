@@ -113,7 +113,7 @@ export default function Organise() {
             <ul className="mt-4 divide-y divide-white/8">
               {EVENTS.slice(0, 4).map((e, i) => (
                 <li key={e.slug} className="flex items-center gap-4 py-3">
-                  <Photo id={e.cover} alt="" w={120} h={120} className="h-12 w-12 rounded-[22px]" />
+                  <Photo id={e.thumb ?? e.cover} alt="" w={120} h={120} className="h-12 w-12 rounded-[22px]" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[15px]">{e.title} {e.subtitle}</p>
                     <p className="num text-[12px] text-fg-3">{fmtDate(e.startsAt)} · {e.city}</p>

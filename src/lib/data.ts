@@ -67,6 +67,8 @@ export type EventItem = {
   startsAt: string; // ISO UTC
   doors?: string;
   cover: string;
+  /** Picture for cards, rails, stories and tickets when the cover is a full poster with its own text. */
+  thumb?: string;
   /** Width / height of the cover. When set, desktop shows the whole photo at this shape instead of cropping it to the screen height. */
   coverAspect?: number;
   gallery: string[];
@@ -112,6 +114,7 @@ export const EVENTS: EventItem[] = [
     address: "Plymouth Marjon University, Plymouth PL6 8BH",
     startsAt: "2027-01-10T16:00:00Z",
     cover: "/events/magic-star-night/poster-cover.jpg",
+    thumb: "/events/magic-star-night/cover.jpg",
     coverAspect: 1600 / 2000,
     gallery: [],
     host: { name: "Devon Star Limited", avatar: "/events/magic-star-night/samraj.jpg", verified: true },

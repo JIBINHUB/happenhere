@@ -92,7 +92,7 @@ export default function Checkout() {
       {/* Order */}
       <div className="mt-3 overflow-hidden rounded-[22px] card text-fg">
         <div className="flex items-center gap-4 border-b border-hair p-5">
-          <Photo id={event.cover} alt="" w={200} h={200} className="h-16 w-16 rounded-[22px]" />
+          <Photo id={event.thumb ?? event.cover} alt="" w={200} h={200} className="h-16 w-16 rounded-[22px]" />
           <div className="min-w-0">
             <p className="truncate text-[18px] font-semibold tracking-[-0.02em]">{event.title} {event.subtitle}</p>
             <p className="num text-[12.5px] text-fg-2">{fmtDate(draft.performance, { weekday: "short", day: "numeric", month: "short" })} · {fmtTime(draft.performance)} · {event.venue}</p>

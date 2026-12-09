@@ -27,7 +27,7 @@ export default function MyTickets() {
             return (
               <li key={t.ref}>
                 <Link href={`/tickets/${t.ref}`} className="flex items-center gap-4 rounded-[22px] bg-tint p-4 transition-colors hover:bg-tint">
-                  <Photo id={e.cover} alt="" w={200} h={200} className="h-20 w-20 rounded-[22px]" />
+                  <Photo id={e.thumb ?? e.cover} alt="" w={200} h={200} className="h-20 w-20 rounded-[22px]" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[17px] font-semibold tracking-[-0.02em]">{e.title} {e.subtitle}</p>
                     <p className="num mt-1 text-[12.5px] text-fg-2">{fmtDate(t.performance)} · {fmtTime(t.performance)}</p>

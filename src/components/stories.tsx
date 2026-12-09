@@ -89,7 +89,7 @@ export function StoriesRow() {
                   isSeen ? "opacity-80" : "",
                 )}
               >
-                <Photo id={e.cover} alt="" w={260} h={360} className="absolute inset-0 h-full w-full transition-transform duration-700 group-hover:scale-105" />
+                <Photo id={e.thumb ?? e.cover} alt="" w={260} h={360} className="absolute inset-0 h-full w-full transition-transform duration-700 group-hover:scale-105" />
                 <span className="absolute inset-0 bg-black/30" />
                 {/* host avatar with ring */}
                 <span className={clsx("absolute left-2 top-2 rounded-full p-[2px]", isSeen ? "bg-white/40" : "bg-[image:var(--aurora)]")}>
@@ -236,7 +236,7 @@ function StoryViewer({
       >
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.div key={e.slug} className="absolute inset-0" initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
-            <Photo id={e.cover} alt={`${e.title}`} w={1080} className="h-full w-full" priority />
+            <Photo id={e.thumb ?? e.cover} alt={`${e.title}`} w={1080} className="h-full w-full" priority />
             <div className="absolute inset-0 bg-black/40" />
           </motion.div>
         </AnimatePresence>

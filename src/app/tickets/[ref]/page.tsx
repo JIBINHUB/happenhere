@@ -84,7 +84,7 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
             <Barcode value={t.ref} className="h-9 w-[150px]" />
           </div>
           <div className="relative isolate h-[132px] overflow-hidden rounded-[22px]">
-            <Photo id={e.cover} alt="" w={900} h={300} className="absolute inset-0 -z-10 h-full w-full" />
+            <Photo id={e.thumb ?? e.cover} alt="" w={900} h={300} className="absolute inset-0 -z-10 h-full w-full" />
             <div className="absolute inset-0 -z-10 bg-black/40" />
             <div className="flex items-start justify-between p-3">
               <span className="rounded-[22px] bg-flame px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-white">{tierName}</span>
