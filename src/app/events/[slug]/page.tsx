@@ -61,10 +61,15 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           {/* Phones: the poster, softly blurred, runs up behind the button bar so the two read as one */}
           <div className="pointer-events-none absolute inset-x-0 top-0 -z-20 h-[calc(max(16px,env(safe-area-inset-top))+160px)] overflow-hidden lg:hidden" aria-hidden>
             <Photo id={e.cover} alt="" w={400} className="absolute inset-x-0 top-0 h-full w-full scale-125 object-top opacity-80 blur-2xl" />
-            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/.25),transparent_70%)]" />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(9_9_11/.55),rgb(9_9_11/.2)_60%,transparent)]" />
+          </div>
+          {/* Phones: the poster's dark foot melts into the page below it */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-20 h-[180px] translate-y-[100px] overflow-hidden [mask-image:linear-gradient(180deg,#000_30%,transparent)] lg:hidden" aria-hidden>
+            <Photo id={e.cover} alt="" w={400} className="absolute inset-0 h-full w-full scale-125 object-bottom opacity-70 blur-2xl" />
+            <div className="absolute inset-0 bg-[rgb(9_9_11/.35)]" />
           </div>
         <div className="relative isolate overflow-hidden lg:mx-auto lg:max-h-[calc(100svh-124px)] lg:max-w-full lg:rounded-[24px]" style={{ aspectRatio: e.coverAspect ?? 4 / 5 }}>
-          <div className="absolute inset-0 -z-10 [mask-image:linear-gradient(180deg,transparent,#000_5%)] lg:[mask-image:none]">
+          <div className="absolute inset-0 -z-10 [mask-image:linear-gradient(180deg,transparent,#000_6%,#000_96%,transparent)] lg:[mask-image:none]">
             <Photo id={e.cover} alt={`${e.title} poster`} w={1600} priority className="absolute inset-0 h-full w-full" />
             <div className="absolute inset-x-0 top-0 hidden h-28 bg-[linear-gradient(180deg,rgb(0_0_0/.45),transparent)] lg:block" />
           </div>
