@@ -47,9 +47,12 @@ export function ComingSoon({ size = "md", title, className }: { size?: "sm" | "m
           </p>
         )}
       </div>
-      <div className={clsx("absolute inset-x-0", sm ? "bottom-2.5" : size === "lg" ? "bottom-10" : "bottom-7")}>
-        <SoonMark sm={sm} />
-      </div>
+      {/* story bubbles are too small for it: just the logo and name there */}
+      {!sm && (
+        <div className={clsx("absolute inset-x-0", size === "lg" ? "bottom-10" : "bottom-7")}>
+          <SoonMark sm={sm} />
+        </div>
+      )}
     </div>
   );
 }
