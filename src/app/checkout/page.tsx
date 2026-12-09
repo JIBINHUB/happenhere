@@ -69,7 +69,7 @@ export default function Checkout() {
 
   return (
     <div className="mx-auto max-w-[560px] px-5 pt-8">
-      <button onClick={() => router.back()} aria-label="Back" className="grid h-10 w-10 place-items-center rounded-full hover:bg-tint-2"><IArrowLeft /></button>
+      <button onClick={() => withTransition(() => router.back(), "back")} aria-label="Back" className="grid h-10 w-10 place-items-center rounded-full hover:bg-tint-2"><IArrowLeft /></button>
       <h1 className="font-display mt-4 text-[30px] leading-[1.05]">Checkout</h1>
 
       {/* Hold timer – Aura "Day 14/30" card */}

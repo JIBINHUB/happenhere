@@ -152,7 +152,12 @@ export function SeatPicker({ event }: { event: EventItem }) {
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-hair bg-ink/85 ">
         <div className="flex items-center gap-3 px-4 py-3">
-          <Link href={`/events/${event.slug}`} aria-label="Back to event" className="grid h-10 w-10 place-items-center rounded-full hover:bg-tint-2">
+          <Link
+            href={`/events/${event.slug}`}
+            data-back="true"
+            aria-label="Back to event"
+            className="grid h-10 w-10 place-items-center rounded-full hover:bg-tint-2"
+          >
             <IArrowLeft />
           </Link>
           <div className="min-w-0 flex-1">

@@ -34,7 +34,7 @@ export function RequestDetail({ r }: { r: EventRequest }) {
 
   return (
     <div className="mx-auto max-w-[1240px] px-4 pt-6 md:px-8">
-      <Link href="/make-it-happen" className="inline-flex items-center gap-2 text-[14px] text-fg-2 hover:text-fg"><IArrowLeft size={18} /> All requests</Link>
+      <Link data-back="true" href="/make-it-happen" className="inline-flex items-center gap-2 text-[14px] text-fg-2 hover:text-fg"><IArrowLeft size={18} /> All requests</Link>
 
       <header className="on-photo relative isolate mt-5 overflow-hidden rounded-[22px] p-6 md:p-12">
         <Photo id={r.cover} alt="" w={1800} className="absolute inset-0 -z-10 h-full w-full" />

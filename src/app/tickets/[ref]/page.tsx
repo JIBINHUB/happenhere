@@ -48,7 +48,7 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
       <div className="mx-auto max-w-[460px] px-5 pb-10 pt-5">
         <div className="on-photo">
         <div className="flex items-center justify-between">
-          <Link href="/tickets" aria-label="Back to my tickets" className="grid h-12 w-12 place-items-center rounded-full bg-white/18 "><IChevronLeft /></Link>
+          <Link data-back="true" href="/tickets" aria-label="Back to my tickets" className="grid h-12 w-12 place-items-center rounded-full bg-white/18 "><IChevronLeft /></Link>
           <h1 className="text-[17px] font-semibold tracking-[-0.02em]">My pass</h1>
           <button aria-label="More options" className="grid h-12 w-12 place-items-center rounded-full bg-white/18 "><IMore /></button>
         </div>

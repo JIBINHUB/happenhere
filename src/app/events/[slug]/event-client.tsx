@@ -185,7 +185,7 @@ export function BackButton({ className, tabIndex, children }: { className?: stri
       aria-label="Back"
       tabIndex={tabIndex}
       className={className}
-      onClick={() => (canGoBack() ? router.back() : withTransition(() => router.push("/")))}
+      onClick={() => withTransition(() => (canGoBack() ? router.back() : router.replace("/")), "back")}
     >
       {children}
     </button>

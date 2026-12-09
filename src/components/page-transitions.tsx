@@ -101,6 +101,13 @@ export function PageTransitions() {
       if (url.origin !== location.origin || url.pathname === location.pathname) return;
       e.preventDefault(); // Next's <Link> sees this and leaves the navigation to us
       const to = url.pathname + url.search + url.hash;
+      // Like an app: a link to the page you just came from steps back instead of stacking a copy,
+      // so the phone's back button never lands on the page you left (seat picker, ticket, request...)
+      if (trail.length > 1 && trail[trail.length - 2] === url.pathname && !url.search && !url.hash) {
+        return withTransition(() => router.back(), "back");
+      }
+      // A back arrow on a page opened directly swaps this page out rather than adding to the history
+      if (a.dataset.back === "true") return withTransition(() => router.replace(to), "back");
       withTransition(() => router.push(to), url.pathname === "/" ? "back" : "forward");
     };
     // Browser / gesture back: hold the event, take the snapshot, then hand it on to Next
