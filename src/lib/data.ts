@@ -72,6 +72,8 @@ export type EventItem = {
   gallery: string[];
   host: { name: string; avatar: string; verified: boolean };
   description: string;
+  /** Longer "About the event" copy: headings, paragraphs and lists. Falls back to description. */
+  about?: { h?: string; p?: string; li?: string[] }[];
   tags: string[];
   joined: number;
   ageRule: string;
@@ -115,6 +117,13 @@ export const EVENTS: EventItem[] = [
     host: { name: "Devon Star Limited", avatar: "/events/magic-star-night/samraj.jpg", verified: true },
     description:
       "Devon Star Limited, in association with Mallu S Wheels UK, presents a family entertainment show: the magic of Magician Samraj, playback singer Anwar Sadath and Idea Star Singer winner Soniya, with music, dance and magic on one stage.",
+    about: [
+      { p: "One night. Endless wonders. Unforgettable memories." },
+      { p: "Plymouth, get ready for an extraordinary night of magic, music and entertainment. Devon Star Limited, in association with Mallu S Wheels UK, presents Magic Star Night 2027, a celebration bringing together spectacular magic, live music, dance and entertainment under one roof." },
+      { p: "Get ready for an unforgettable evening where imagination meets entertainment, with an exciting line-up of talented performers and spectacular experiences for the whole family." },
+      { h: "The line-up" },
+      { li: ["Samraj, the master of illusions", "Anwar Sadath, playback singer", "Soniya, Idea Star Singer winner"] },
+    ],
     tags: ["Family", "Magic", "Live Music", "Dance", "Malayali"],
     lineup: [
       { name: "Magician Samraj", role: "Magician", photo: "/events/magic-star-night/lineup-samraj.jpg" },
@@ -131,15 +140,15 @@ export const EVENTS: EventItem[] = [
     seatPlan: "quad",
     agePricing: true,
     tiers: [
-      { id: "vip", name: "VIP", pricePence: 3000, note: "Front rows A to C", remaining: 48 },
-      { id: "adult", name: "Adults", pricePence: 2000, note: "13 years and above", remaining: 180 },
-      { id: "child", name: "Child", pricePence: 1500, note: "5 to 12 years", remaining: 180 },
+      { id: "vip", name: "VIP", pricePence: 3000, note: "Front row AA, by the stage", remaining: 6 },
+      { id: "adult", name: "Adults", pricePence: 2000, note: "13 years and above", remaining: 83 },
+      { id: "child", name: "Child", pricePence: 1500, note: "5 to 12 years", remaining: 83 },
     ],
     contact: ["07458 320740", "07770 647101"],
     offers: [
       { title: "Child tickets £15", note: "Ages 5 to 12 · £5 less than an adult ticket" },
       { title: "No booking fees", note: "The price you see is the price you pay" },
-      { title: "VIP rows for £30", note: "Front rows A to C, the best view in the hall" },
+      { title: "VIP row for £30", note: "Row AA, right in front of the stage" },
     ],
     terms: "Each ticket admits one. Child tickets are for ages 5 to 12; adult tickets for 13 and above.",
   },
@@ -489,13 +498,15 @@ function buildRow(row: string, count: number, aisleAfter: number[], soldRate: nu
   return seats;
 }
 
-/** The Quad Theatre (Plymouth Marjon University), seat for seat from the venue's plan. Stage is below row A. */
+/**
+ * The Quad Theatre (Plymouth Marjon University) as set out for Magic Star Night. Stage is below row AA.
+ * Front of house: VIP row AA, then Economy rows BB to HH (12 seats each). Behind them the theatre's
+ * own rows A to L, seat for seat from the venue's plan. Sold seats are as the organiser reported them.
+ */
 function quadLayout(): SeatSection[] {
-  const run = (row: string, from: number, to: number, tag = ""): Seat[] =>
-    Array.from({ length: to - from + 1 }, (_, i) => ({ id: `${row}${from + i}${tag}`, row, number: from + i, state: "available" as const }));
-  const centreAE = (r: string): Seat[] => [...run(r, 7, 8), null, ...run(r, 9, 12), null, ...run(r, 13, 16), null, ...run(r, 17, 18)];
-  const L = 6, C = 14;
-  const row = (r: string, left: Seat[], centre: Seat[], right: Seat[]) => ({
+  const run = (row: string, from: number, to: number, sold = false, tag = ""): Seat[] =>
+    Array.from({ length: to - from + 1 }, (_, i) => ({ id: `${row}${from + i}${tag}`, row, number: from + i, state: sold ? ("sold" as const) : ("available" as const) }));
+  const row = (r: string, left: Seat[], centre: Seat[], right: Seat[], C = 14, L = 7) => ({
     row: r,
     seats: [...left, null, ...centre, null, ...right],
     blocks: [
@@ -504,14 +515,21 @@ function quadLayout(): SeatSection[] {
       { seats: right, cols: L, align: "start" as const },
     ],
   });
-  const rear = (r: string) => {
-    const left = run(r, 1, 7, " left"), right = run(r, 1, 7, " right");
+  // A to E: 6 + 12 + 6, the centre split in small groups as on the venue plan
+  const sideCentreSide = (r: string, sold: boolean) =>
+    row(r, run(r, 1, 6, sold), [...run(r, 7, 8, sold), null, ...run(r, 9, 12, sold), null, ...run(r, 13, 16, sold), null, ...run(r, 17, 18, sold)], run(r, 19, 24, sold));
+  const front = (r: string, sold: (n: number) => boolean) => {
+    const seats = Array.from({ length: 12 }, (_, i): Seat => ({ id: `${r}${i + 1}`, row: r, number: i + 1, state: sold(i + 1) ? "sold" : "available" }));
+    return { row: r, seats, blocks: [{ cols: 7, label: "" }, { seats, cols: 14, align: "center" as const }, { cols: 7, label: "" }] };
+  };
+  const rear = (r: string, label = "") => {
+    const left = run(r, 1, 7, false, " left"), right = run(r, 1, 7, false, " right");
     return {
       row: r,
       seats: [...left, ...right],
       blocks: [
         { seats: left, cols: 7, align: "end" as const },
-        { label: r === "L" ? "Control room" : "", cols: 12 },
+        { label, cols: 14 },
         { seats: right, cols: 7, align: "start" as const },
       ],
     };
@@ -521,19 +539,24 @@ function quadLayout(): SeatSection[] {
       tierId: "adult",
       title: "Stalls",
       rows: [
-        rear("L"),
+        rear("L", "Control room"),
         rear("K"),
         row("J", [], run("J", 1, 13), []),
         row("H", run("H", 1, 5), run("H", 6, 18), run("H", 19, 21)),
         row("G", run("G", 1, 3), run("G", 4, 16), run("G", 17, 21)),
-        row("F", run("F", 1, 6), run("F", 7, 19), run("F", 20, 25)),
-        ...["E", "D"].map((r) => row(r, run(r, 1, 6), centreAE(r), run(r, 19, 24))),
+        row("F", run("F", 1, 6, true), run("F", 7, 19, true), run("F", 20, 25, true)),
+        ...["E", "D", "C", "B", "A"].map((r) => sideCentreSide(r, true)),
       ],
+    },
+    {
+      tierId: "adult",
+      title: "Economy",
+      rows: ["HH", "GG", "FF", "EE", "DD", "CC", "BB"].map((r) => front(r, () => true)),
     },
     {
       tierId: "vip",
       title: "VIP",
-      rows: ["C", "B", "A"].map((r) => row(r, run(r, 1, 6), centreAE(r), run(r, 19, 24))),
+      rows: [front("AA", (n) => n <= 6)],
     },
   ];
 }

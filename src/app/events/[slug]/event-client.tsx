@@ -165,7 +165,7 @@ export function ReadMore({ children, lines = 4 }: { children: React.ReactNode; l
   }, []);
   return (
     <div>
-      <div ref={ref} className={clsx("text-[15px] leading-relaxed text-fg-2", !open && "line-clamp-[var(--rm-lines)]")} style={{ ["--rm-lines" as string]: lines }}>
+      <div ref={ref} className={clsx("text-[15px] leading-relaxed text-fg-2", !open && "overflow-hidden", !open && long && "[mask-image:linear-gradient(#000_55%,transparent)]")} style={open ? undefined : { maxHeight: `${lines * 1.625}em` }}>
         {children}
       </div>
       {(long || open) && <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="mt-2 inline-flex items-center gap-1 text-[13.5px] font-semibold text-fg">
@@ -220,8 +220,8 @@ export function LineupCarousel({ artists }: { artists: Artist[] }) {
       }
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(paint); };
-    // open on the middle artist so there is a neighbour on each side
-    const start = cards[Math.floor((cards.length - 1) / 2)];
+    // open on the first artist, centred
+    const start = cards[0];
     if (start) el.scrollLeft = start.offsetLeft + start.offsetWidth / 2 - el.clientWidth / 2;
     paint();
     el.addEventListener("scroll", onScroll, { passive: true });

@@ -146,7 +146,17 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         {/* ABOUT */}
         <section className="mt-8" aria-labelledby="about">
           <h2 id="about" className="text-[19px] font-semibold tracking-[-0.02em]">About the event</h2>
-          <div className="mt-2"><ReadMore lines={4}>{e.description}</ReadMore></div>
+          <div className="mt-2"><ReadMore lines={4}>{e.about ? (
+            <div className="space-y-3">
+              {e.about.map((b, i) => b.h ? (
+                <p key={i} className="pt-1 text-[15px] font-semibold text-fg">{b.h}</p>
+              ) : b.li ? (
+                <ul key={i} className="list-disc space-y-1 pl-5 marker:text-fg-3">{b.li.map((t) => <li key={t}>{t}</li>)}</ul>
+              ) : (
+                <p key={i}>{b.p}</p>
+              ))}
+            </div>
+          ) : e.description}</ReadMore></div>
           <div className="mt-4 flex flex-wrap gap-2">{e.tags.map((t) => <Chip key={t}>{t}</Chip>)}</div>
           <div className="mt-5"><AvatarStack count={e.joined} /></div>
         </section>
@@ -215,7 +225,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           <section className="mt-8" aria-labelledby="seating">
             <h2 id="seating" className="text-[19px] font-semibold tracking-[-0.02em]">Seating plan</h2>
             <p className="mt-1 text-[13.5px] text-fg-3">{e.venue}. The stage is in front of row A.</p>
-            <Photo id={e.seatPlanImage} alt={`${e.venue} seating plan, rows A to L`} w={1284} className="mt-3 w-full rounded-[22px] bg-white" />
+            <Photo id={e.seatPlanImage} alt={`${e.venue} seating plan`} w={1284} className="mt-3 w-full rounded-[22px] bg-white" />
           </section>
         )}
 
