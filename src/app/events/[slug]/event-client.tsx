@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { EventItem, gbp } from "@/lib/data";
 import { useBooking } from "@/lib/booking";
-import { IBookmark, IChevronDown, IChevronLeft, IChevronRight, IHeart, IMinus, IPlus, IShare, ITag, IX } from "@/components/icons";
+import { IBookmark, IChevronDown, IChevronLeft, IChevronRight, IHeart, IMinus, IPlus, IShare, IX } from "@/components/icons";
 import { Photo, Pill } from "@/components/ui";
 
 export function EventActions({ title }: { title: string }) {
@@ -289,42 +289,5 @@ export function LineupCarousel({ artists }: { artists: Artist[] }) {
         )}
       </AnimatePresence>
     </div>
-  );
-}
-
-/** "Offers for you": a row of deal cards that drifts to the next one every few seconds until touched. */
-export function OffersRow({ offers }: { offers: { title: string; note: string }[] }) {
-  const ref = useRef<HTMLUListElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || offers.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let stopped = false;
-    const stop = () => { stopped = true; };
-    el.addEventListener("pointerdown", stop, { once: true });
-    el.addEventListener("wheel", stop, { once: true, passive: true });
-    const t = setInterval(() => {
-      if (stopped) return clearInterval(t);
-      const cards = [...el.children] as HTMLElement[];
-      const pad = parseFloat(getComputedStyle(el).paddingLeft) || 0;
-      const i = cards.findIndex((c) => c.offsetLeft - pad > el.scrollLeft + 4);
-      el.scrollTo({ left: i < 0 ? 0 : cards[i].offsetLeft - pad, behavior: "smooth" });
-    }, 3500);
-    return () => clearInterval(t);
-  }, [offers.length]);
-
-  return (
-    <ul ref={ref} className="no-scrollbar -mx-5 mt-3 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 lg:mx-0 lg:scroll-px-0 lg:px-0">
-      {offers.map((o) => (
-        <li key={o.title} className="card flex w-[80%] max-w-[330px] shrink-0 snap-start items-center gap-3.5 rounded-[18px] p-3.5">
-          <span className="brand-line grid h-12 w-12 shrink-0 place-items-center rounded-[14px] text-white shadow-[0_6px_18px_-6px_rgb(240_18_180/.7)]">
-            <ITag size={22} />
-          </span>
-          <span className="min-w-0">
-            <span className="block truncate text-[15px] font-semibold">{o.title}</span>
-            <span className="block truncate text-[12.5px] text-fg-3">{o.note}</span>
-          </span>
-        </li>
-      ))}
-    </ul>
   );
 }

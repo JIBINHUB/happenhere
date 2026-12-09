@@ -2,14 +2,39 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { ITicket, IParty, IChart, IMegaphone } from "./icons";
+import { ITicket, IParty, IChart, IMegaphone, IPound, ISpark } from "./icons";
 
 /**
  * Brittix offers: a big silvery heading with a tilted discount-ticket mark, then swipeable offer
  * cards — each a dark tint of the brand colours, a lead line, a small note and a dashed
  * "View details" link. Copy is our own ads for Brittix features.
  */
-const OFFERS = [
+export type OfferCard = {
+  href: string;
+  icon: (p: { size?: number; className?: string }) => React.ReactNode;
+  lead: string;
+  note: string;
+  cta: string;
+  tint: string;
+  ring: string;
+  glow: string;
+};
+
+/** The four card colours, in order: purple, pink, orange, blue. */
+const TINTS = [
+  { tint: "from-[#34205f] via-[#2a1a4d] to-[#17131f]", ring: "border-[#7b2ff7]/40", glow: "bg-[#7b2ff7]" },
+  { tint: "from-[#5c1d46] via-[#3d1832] to-[#18121a]", ring: "border-[#f012b4]/35", glow: "bg-[#f012b4]" },
+  { tint: "from-[#5a3220] via-[#3b2418] to-[#18141a]", ring: "border-[#ff9a5e]/35", glow: "bg-[#ff9a5e]" },
+  { tint: "from-[#163a63] via-[#142b49] to-[#14151d]", ring: "border-[#2f8cff]/40", glow: "bg-[#2f8cff]" },
+];
+
+/** An event's own offers as cards in the home page style; each links to booking. */
+function eventOfferCards(offers: { title: string; note: string }[], href: string): OfferCard[] {
+  const icons = [ITicket, IPound, ISpark];
+  return offers.map((o, i) => ({ href, icon: icons[i % icons.length], lead: o.title, note: o.note, cta: "Book now", ...TINTS[i % TINTS.length] }));
+}
+
+const OFFERS: OfferCard[] = [
   {
     href: "/discover",
     icon: ITicket,
@@ -71,7 +96,8 @@ function OfferArt() {
   );
 }
 
-export function Offers() {
+export function Offers({ eventOffers, bookHref = "/discover", title = "Welcome offer", subtitle = "Exclusively for you", id = "offers-title", className = "mt-12" }: { eventOffers?: { title: string; note: string }[]; bookHref?: string; title?: string; subtitle?: string; id?: string; className?: string } = {}) {
+  const items = eventOffers ? eventOfferCards(eventOffers, bookHref) : OFFERS;
   const sc = useRef<HTMLUListElement>(null);
   const [active, setActive] = useState(0);
 
@@ -91,13 +117,13 @@ export function Offers() {
   };
 
   return (
-    <section aria-labelledby="offers-title" className="mt-12">
+    <section aria-labelledby={id} className={className}>
       <div className="flex items-end justify-between gap-4">
         <div>
-          <h2 id="offers-title" className="bg-[linear-gradient(180deg,#ffffff_30%,#c3ccff_100%)] bg-clip-text text-[30px] font-bold leading-[1.05] tracking-[-0.035em] text-transparent md:text-[42px]">
-            Welcome offer
+          <h2 id={id} className="bg-[linear-gradient(180deg,#ffffff_30%,#c3ccff_100%)] bg-clip-text text-[30px] font-bold leading-[1.05] tracking-[-0.035em] text-transparent md:text-[42px]">
+            {title}
           </h2>
-          <p className="mt-1.5 text-[17px] text-white/75 md:text-[19px]">Exclusively for you</p>
+          <p className="mt-1.5 text-[17px] text-white/75 md:text-[19px]">{subtitle}</p>
         </div>
         <OfferArt />
       </div>
@@ -108,10 +134,10 @@ export function Offers() {
         aria-label="Offers"
         className="edge-fade no-scrollbar -mx-5 mt-6 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 md:mx-0 md:scroll-px-0 md:px-0"
       >
-        {OFFERS.map((o) => {
+        {items.map((o) => {
           const Icon = o.icon;
           return (
-            <li key={o.href} className="w-[80%] shrink-0 snap-start sm:w-[420px]">
+            <li key={o.lead} className="w-[80%] shrink-0 snap-start sm:w-[420px]">
               {/* every card is exactly the same size */}
               <Link
                 href={o.href}
@@ -134,8 +160,8 @@ export function Offers() {
 
       {/* slide dots (tap to jump) */}
       <div className="mt-4 flex justify-center gap-1.5 md:hidden">
-        {OFFERS.map((o, i) => (
-          <button key={o.href} type="button" onClick={() => go(i)} aria-label={`Show offer ${i + 1}: ${o.lead}`} aria-current={i === active} className="grid h-5 place-items-center px-0.5">
+        {items.map((o, i) => (
+          <button key={o.lead} type="button" onClick={() => go(i)} aria-label={`Show offer ${i + 1}: ${o.lead}`} aria-current={i === active} className="grid h-5 place-items-center px-0.5">
             <span className={`block h-1.5 rounded-full transition-all duration-300 ${i === active ? "w-5 bg-white" : "w-1.5 bg-white/30"}`} />
           </button>
         ))}

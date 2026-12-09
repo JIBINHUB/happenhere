@@ -4,7 +4,8 @@ import { EVENTS, fmtDate, fmtTime, gbp, getEvent } from "@/lib/data";
 import { BookingCard } from "@/components/booking-card";
 import { AvatarStack, Chip, Photo } from "@/components/ui";
 import { IAccess, IChevronLeft, IChevronRight, IClock, IPhone, IPin, IShield, ITicket, IUser, IVerified } from "@/components/icons";
-import { BackButton, EventActions, LineupCarousel, OffersRow, ReadMore, StickyBar, TicketCta } from "./event-client";
+import { BackButton, EventActions, LineupCarousel, ReadMore, StickyBar, TicketCta } from "./event-client";
+import { Offers } from "@/components/offers";
 
 export function generateStaticParams() {
   return EVENTS.map((e) => ({ slug: e.slug }));
@@ -124,12 +125,16 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           )}
         </div>
 
-        {/* OFFERS */}
+        {/* OFFERS: same section as the home page's Welcome offer */}
         {e.offers && e.offers.length > 0 && (
-          <section className="mt-8" aria-labelledby="offers">
-            <h2 id="offers" className="text-[19px] font-semibold tracking-[-0.02em]">Offers for you</h2>
-            <OffersRow offers={e.offers} />
-          </section>
+          <Offers
+            id="offers"
+            className="mt-9"
+            title="Offers for you"
+            subtitle="On this event"
+            eventOffers={e.offers}
+            bookHref={e.seating === "reserved" ? `/events/${e.slug}/seats` : `/events/${e.slug}#tickets`}
+          />
         )}
 
         {/* LINEUP */}

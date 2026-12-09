@@ -137,9 +137,9 @@ export const EVENTS: EventItem[] = [
     ],
     contact: ["07458 320740", "07770 647101"],
     offers: [
-      { title: "Child tickets just £15", note: "Ages 5 to 12 · £5 less than an adult ticket" },
+      { title: "Child tickets £15", note: "Ages 5 to 12 · £5 less than an adult ticket" },
       { title: "No booking fees", note: "The price you see is the price you pay" },
-      { title: "VIP front rows for £30", note: "Best view in the hall, rows A to C" },
+      { title: "VIP rows for £30", note: "Front rows A to C, the best view in the hall" },
     ],
     terms: "Each ticket admits one. Child tickets are for ages 5 to 12; adult tickets for 13 and above.",
   },
