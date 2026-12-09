@@ -111,8 +111,8 @@ export const EVENTS: EventItem[] = [
     venue: "Plymouth Marjon University Hall",
     address: "Plymouth Marjon University, Plymouth PL6 8BH",
     startsAt: "2027-01-10T16:00:00Z",
-    cover: "/events/magic-star-night/cover.jpg",
-    coverAspect: 1680 / 2000,
+    cover: "/events/magic-star-night/poster-cover.jpg",
+    coverAspect: 1600 / 2000,
     gallery: [],
     host: { name: "Devon Star Limited", avatar: "/events/magic-star-night/samraj.jpg", verified: true },
     description:
@@ -140,9 +140,9 @@ export const EVENTS: EventItem[] = [
     seatPlan: "quad",
     agePricing: true,
     tiers: [
-      { id: "vip", name: "VIP", pricePence: 3000, note: "Front row AA, by the stage", remaining: 6 },
-      { id: "adult", name: "Adults", pricePence: 2000, note: "13 years and above", remaining: 83 },
-      { id: "child", name: "Child", pricePence: 1500, note: "5 to 12 years", remaining: 83 },
+      { id: "vip", name: "VIP", pricePence: 3000, note: "Front row AA, by the stage", remaining: 7 },
+      { id: "adult", name: "Adults", pricePence: 2000, note: "13 years and above", remaining: 90 },
+      { id: "child", name: "Child", pricePence: 1500, note: "5 to 12 years", remaining: 90 },
     ],
     contact: ["07458 320740", "07770 647101"],
     offers: [
@@ -551,12 +551,12 @@ function quadLayout(): SeatSection[] {
     {
       tierId: "adult",
       title: "Economy",
-      rows: ["HH", "GG", "FF", "EE", "DD", "CC", "BB"].map((r) => front(r, () => true)),
+      rows: [...["HH", "GG", "FF", "EE", "DD", "CC"].map((r) => front(r, () => true)), front("BB", (n) => n >= 4 && n <= 8)],
     },
     {
       tierId: "vip",
       title: "VIP",
-      rows: [front("AA", (n) => n <= 6)],
+      rows: [front("AA", (n) => n <= 5)],
     },
   ];
 }

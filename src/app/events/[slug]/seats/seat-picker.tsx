@@ -33,7 +33,12 @@ const qtyIcon = (n: number) => QTY_ICONS[Math.max(0, Math.min(QTY_ICONS.length -
 export function SeatPicker({ event }: { event: EventItem }) {
   const router = useRouter();
   const { setDraft } = useBooking();
-  const layout = useMemo(() => buildLayout(event.seatPlan), [event.seatPlan]);
+  // The Quad is shown from the stage end: stage at the top, front row AA first, row L at the back
+  const stageTop = event.seatPlan === "quad";
+  const layout = useMemo(() => {
+    const l = buildLayout(event.seatPlan);
+    return stageTop ? [...l].reverse().map((sec) => ({ ...sec, rows: [...sec.rows].reverse() })) : l;
+  }, [event.seatPlan, stageTop]);
   const ages = !!event.agePricing;
   const tierById = Object.fromEntries(event.tiers.map((t) => [t.id, t]));
 
@@ -212,6 +217,61 @@ export function SeatPicker({ event }: { event: EventItem }) {
         <div ref={scrollRef} className="no-scrollbar overflow-auto overscroll-contain px-4 pb-44 pt-8" style={{ touchAction: "pan-x pan-y" }}>
           <div className={clsx("mx-auto", !box && "invisible")} style={box ? { width: box.w * scale, height: box.h * scale } : undefined}>
           <div ref={mapRef} className={clsx("w-max origin-top-left", ready && "transition-transform duration-300 ease-[var(--ease-out-soft)]")} style={{ transform: `scale(${scale})` }}>
+            {stageTop && (
+              <div className="relative mx-7 mb-14" role="img" aria-label="Stage. Seats face this way">
+                {/* Minimal stage: a soft apron curving out to the audience, a row of footlights,
+                    and one lit edge casting a quiet glow onto the front rows */}
+                <svg viewBox="0 0 1000 110" preserveAspectRatio="none" className="block h-[110px] w-full overflow-visible" aria-hidden>
+                  <defs>
+                    <linearGradient id="st-floor" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stopColor="#fff" stopOpacity="0" />
+                      <stop offset="1" stopColor="#fff" stopOpacity="0.09" />
+                    </linearGradient>
+                    <linearGradient id="st-edge" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0" stopColor="#7b2ff7" stopOpacity="0" />
+                      <stop offset="0.18" stopColor="#7b2ff7" />
+                      <stop offset="0.55" stopColor="#f012b4" />
+                      <stop offset="0.82" stopColor="#ff9a5e" />
+                      <stop offset="1" stopColor="#ff9a5e" stopOpacity="0" />
+                    </linearGradient>
+                    <radialGradient id="st-glow" cx="0.5" cy="0" r="0.5">
+                      <stop offset="0" stopColor="#f012b4" stopOpacity="0.28" />
+                      <stop offset="1" stopColor="#7b2ff7" stopOpacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <ellipse cx="500" cy="64" rx="420" ry="46" fill="url(#st-glow)" />
+                  <path d="M0 0H1000V24Q500 104 0 24Z" fill="url(#st-floor)" />
+                  <circle cx="80.0" cy="25.8" r="2.2" fill="#fff" fillOpacity="0.45" />
+                  <circle cx="118.2" cy="30.7" r="2.2" fill="#fff" fillOpacity="0.49" />
+                  <circle cx="156.4" cy="35.1" r="2.2" fill="#fff" fillOpacity="0.54" />
+                  <circle cx="194.5" cy="39.1" r="2.2" fill="#fff" fillOpacity="0.58" />
+                  <circle cx="232.7" cy="42.6" r="2.2" fill="#fff" fillOpacity="0.63" />
+                  <circle cx="270.9" cy="45.6" r="2.2" fill="#fff" fillOpacity="0.68" />
+                  <circle cx="309.1" cy="48.2" r="2.2" fill="#fff" fillOpacity="0.72" />
+                  <circle cx="347.3" cy="50.3" r="2.2" fill="#fff" fillOpacity="0.77" />
+                  <circle cx="385.5" cy="51.9" r="2.2" fill="#fff" fillOpacity="0.81" />
+                  <circle cx="423.6" cy="53.1" r="2.2" fill="#fff" fillOpacity="0.86" />
+                  <circle cx="461.8" cy="53.8" r="2.2" fill="#fff" fillOpacity="0.90" />
+                  <circle cx="500.0" cy="54.0" r="2.2" fill="#fff" fillOpacity="0.95" />
+                  <circle cx="538.2" cy="53.8" r="2.2" fill="#fff" fillOpacity="0.90" />
+                  <circle cx="576.4" cy="53.1" r="2.2" fill="#fff" fillOpacity="0.86" />
+                  <circle cx="614.5" cy="51.9" r="2.2" fill="#fff" fillOpacity="0.81" />
+                  <circle cx="652.7" cy="50.3" r="2.2" fill="#fff" fillOpacity="0.77" />
+                  <circle cx="690.9" cy="48.2" r="2.2" fill="#fff" fillOpacity="0.72" />
+                  <circle cx="729.1" cy="45.6" r="2.2" fill="#fff" fillOpacity="0.68" />
+                  <circle cx="767.3" cy="42.6" r="2.2" fill="#fff" fillOpacity="0.63" />
+                  <circle cx="805.5" cy="39.1" r="2.2" fill="#fff" fillOpacity="0.58" />
+                  <circle cx="843.6" cy="35.1" r="2.2" fill="#fff" fillOpacity="0.54" />
+                  <circle cx="881.8" cy="30.7" r="2.2" fill="#fff" fillOpacity="0.49" />
+                  <circle cx="920.0" cy="25.8" r="2.2" fill="#fff" fillOpacity="0.45" />
+                  <path d="M0 24Q500 104 1000 24" fill="none" stroke="url(#st-edge)" strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+                </svg>
+                <div className="absolute inset-x-0 top-[8px] flex flex-col items-center">
+                  <p className="text-[14px] font-semibold uppercase tracking-[0.7em] text-white/90 [margin-right:-0.7em]">Stage</p>
+                  <p className="mt-1 text-[11px] text-white/50">All seats face this way</p>
+                </div>
+              </div>
+            )}
             {layout.map((section) => {
               const tier = tierById[section.tierId];
               const heading = ages && section.tierId !== "vip"
@@ -277,10 +337,10 @@ export function SeatPicker({ event }: { event: EventItem }) {
             })}
 
             {/* Stage: one quiet band as wide as the seating, lit along its front edge */}
-            <div className="mx-7 mt-12 overflow-hidden rounded-b-[18px] rounded-t-[6px] bg-white/[0.06]" role="img" aria-label="Stage">
+            {!stageTop && <div className="mx-7 mt-12 overflow-hidden rounded-b-[18px] rounded-t-[6px] bg-white/[0.06]" role="img" aria-label="Stage">
               <div className="brand-line h-[3px]" />
               <p className="py-3 text-center text-[11px] font-semibold uppercase tracking-[0.5em] text-fg-2">Stage</p>
-            </div>
+            </div>}
           </div>
           </div>
         </div>
