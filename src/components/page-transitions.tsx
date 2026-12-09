@@ -49,9 +49,19 @@ export function withTransition(navigate: () => void, dir: Dir = "forward") {
   });
 }
 
+/** In-app trail of pages, so Back can return to wherever the visitor came from. */
+const trail: string[] = [];
+export const canGoBack = () => trail.length > 1;
+
 export function PageTransitions() {
   const router = useRouter();
   const path = usePathname();
+
+  useEffect(() => {
+    if (trail[trail.length - 1] === path) return;
+    if (trail[trail.length - 2] === path) trail.pop();
+    else trail.push(path);
+  }, [path]);
 
   // Touch devices: bring the new page in before it is first painted. `top` rather than a transform,
   // so fixed bars inside the page stay where they are.

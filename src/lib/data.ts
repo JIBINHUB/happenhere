@@ -77,7 +77,7 @@ export type EventItem = {
   ageRule: string;
   accessibility: string[];
   seating: "reserved" | "general";
-  lineup?: { name: string; photo?: string }[];
+  lineup?: { name: string; photo?: string; role?: string }[];
   tiers: TicketTier[];
   terms: string;
   /** Open for booking. Events without it show as "coming soon", blurred. */
@@ -95,6 +95,8 @@ export type EventItem = {
   ticketArt?: { tierId: string; src: string }[];
   seatPlanImage?: string;
   contact?: string[];
+  /** Short deals shown under "Offers for you": a headline and one line of detail. */
+  offers?: { title: string; note: string }[];
 };
 
 export const EVENTS: EventItem[] = [
@@ -115,9 +117,9 @@ export const EVENTS: EventItem[] = [
       "Devon Star Limited, in association with Mallu S Wheels UK, presents a family entertainment show: the magic of Magician Samraj, playback singer Anwar Sadath and Idea Star Singer winner Soniya, with music, dance and magic on one stage.",
     tags: ["Family", "Magic", "Live Music", "Dance", "Malayali"],
     lineup: [
-      { name: "Magician Samraj" },
-      { name: "Anwar Sadath" },
-      { name: "Soniya" },
+      { name: "Magician Samraj", role: "Magician", photo: "/events/magic-star-night/lineup-samraj.jpg" },
+      { name: "Anwar Sadath", role: "Playback singer", photo: "/events/magic-star-night/lineup-anwar.jpg" },
+      { name: "Soniya", role: "Idea Star Singer winner", photo: "/events/magic-star-night/lineup-soniya.jpg" },
     ],
     joined: 320,
     ageRule: "All ages · Child tickets 5 to 12",
@@ -134,6 +136,11 @@ export const EVENTS: EventItem[] = [
       { id: "child", name: "Child", pricePence: 1500, note: "5 to 12 years", remaining: 180 },
     ],
     contact: ["07458 320740", "07770 647101"],
+    offers: [
+      { title: "Child tickets just £15", note: "Ages 5 to 12 · £5 less than an adult ticket" },
+      { title: "No booking fees", note: "The price you see is the price you pay" },
+      { title: "VIP front rows for £30", note: "Best view in the hall, rows A to C" },
+    ],
     terms: "Each ticket admits one. Child tickets are for ages 5 to 12; adult tickets for 13 and above.",
   },
   {
