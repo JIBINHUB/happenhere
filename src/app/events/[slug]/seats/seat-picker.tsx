@@ -214,61 +214,72 @@ export function SeatPicker({ event }: { event: EventItem }) {
           <button aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(box && box.fit < 1 ? 1 : 0.6, +(z - (z > 1.6 ? 0.4 : 0.2)).toFixed(1)))} className="grid h-10 w-10 place-items-center border-t border-hair hover:bg-tint-2"><IZoomOut size={18} /></button>
         </div>
 
-        <div ref={scrollRef} className="no-scrollbar overflow-auto overscroll-contain px-4 pb-44 pt-8" style={{ touchAction: "pan-x pan-y" }}>
+        <div ref={scrollRef} className="no-scrollbar overflow-auto overscroll-x-contain px-4 pb-44 pt-8" style={{ touchAction: "pan-x pan-y" }}>
           <div className={clsx("mx-auto", !box && "invisible")} style={box ? { width: box.w * scale, height: box.h * scale } : undefined}>
           <div ref={mapRef} className={clsx("w-max origin-top-left", ready && "transition-transform duration-300 ease-[var(--ease-out-soft)]")} style={{ transform: `scale(${scale})` }}>
             {stageTop && (
-              <div className="relative mx-7 mb-14" role="img" aria-label="Stage. Seats face this way">
-                {/* Minimal stage: a soft apron curving out to the audience, a row of footlights,
-                    and one lit edge casting a quiet glow onto the front rows */}
-                <svg viewBox="0 0 1000 110" preserveAspectRatio="none" className="block h-[110px] w-full overflow-visible" aria-hidden>
+              <div className="relative mx-7 mb-12" role="img" aria-label="Stage. Seats face this way">
+                {/* Premium stage: a glassy raised platform with a lit, brand-coloured front lip,
+                    two soft spotlights from above and a warm wash spilling onto the front rows */}
+                <svg viewBox="0 0 1000 130" preserveAspectRatio="none" className="block h-[130px] w-full overflow-visible" aria-hidden>
                   <defs>
-                    <linearGradient id="st-floor" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0" stopColor="#fff" stopOpacity="0" />
-                      <stop offset="1" stopColor="#fff" stopOpacity="0.09" />
+                    <linearGradient id="st-top" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stopColor="#fff" stopOpacity="0.02" />
+                      <stop offset="1" stopColor="#fff" stopOpacity="0.11" />
                     </linearGradient>
                     <linearGradient id="st-edge" x1="0" y1="0" x2="1" y2="0">
-                      <stop offset="0" stopColor="#7b2ff7" stopOpacity="0" />
-                      <stop offset="0.18" stopColor="#7b2ff7" />
-                      <stop offset="0.55" stopColor="#f012b4" />
-                      <stop offset="0.82" stopColor="#ff9a5e" />
-                      <stop offset="1" stopColor="#ff9a5e" stopOpacity="0" />
+                      <stop offset="0" stopColor="#7b2ff7" stopOpacity="0.15" />
+                      <stop offset="0.2" stopColor="#7b2ff7" />
+                      <stop offset="0.5" stopColor="#f012b4" />
+                      <stop offset="0.8" stopColor="#ff9a5e" />
+                      <stop offset="1" stopColor="#ff9a5e" stopOpacity="0.15" />
                     </linearGradient>
-                    <radialGradient id="st-glow" cx="0.5" cy="0" r="0.5">
-                      <stop offset="0" stopColor="#f012b4" stopOpacity="0.28" />
+                    <linearGradient id="st-face" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stopColor="#f012b4" stopOpacity="0.45" />
+                      <stop offset="1" stopColor="#7b2ff7" stopOpacity="0.05" />
+                    </linearGradient>
+                    <linearGradient id="st-beam" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stopColor="#fff" stopOpacity="0.16" />
+                      <stop offset="1" stopColor="#fff" stopOpacity="0" />
+                    </linearGradient>
+                    <radialGradient id="st-wash" cx="0.5" cy="0" r="0.5">
+                      <stop offset="0" stopColor="#f012b4" stopOpacity="0.32" />
+                      <stop offset="0.6" stopColor="#7b2ff7" stopOpacity="0.1" />
                       <stop offset="1" stopColor="#7b2ff7" stopOpacity="0" />
                     </radialGradient>
+                    <filter id="st-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8" /></filter>
+                    <filter id="st-blur" x="-10%" y="-200%" width="120%" height="500%"><feGaussianBlur stdDeviation="5" /></filter>
                   </defs>
-                  <ellipse cx="500" cy="64" rx="420" ry="46" fill="url(#st-glow)" />
-                  <path d="M0 0H1000V24Q500 104 0 24Z" fill="url(#st-floor)" />
-                  <circle cx="80.0" cy="25.8" r="2.2" fill="#fff" fillOpacity="0.45" />
-                  <circle cx="118.2" cy="30.7" r="2.2" fill="#fff" fillOpacity="0.49" />
-                  <circle cx="156.4" cy="35.1" r="2.2" fill="#fff" fillOpacity="0.54" />
-                  <circle cx="194.5" cy="39.1" r="2.2" fill="#fff" fillOpacity="0.58" />
-                  <circle cx="232.7" cy="42.6" r="2.2" fill="#fff" fillOpacity="0.63" />
-                  <circle cx="270.9" cy="45.6" r="2.2" fill="#fff" fillOpacity="0.68" />
-                  <circle cx="309.1" cy="48.2" r="2.2" fill="#fff" fillOpacity="0.72" />
-                  <circle cx="347.3" cy="50.3" r="2.2" fill="#fff" fillOpacity="0.77" />
-                  <circle cx="385.5" cy="51.9" r="2.2" fill="#fff" fillOpacity="0.81" />
-                  <circle cx="423.6" cy="53.1" r="2.2" fill="#fff" fillOpacity="0.86" />
-                  <circle cx="461.8" cy="53.8" r="2.2" fill="#fff" fillOpacity="0.90" />
-                  <circle cx="500.0" cy="54.0" r="2.2" fill="#fff" fillOpacity="0.95" />
-                  <circle cx="538.2" cy="53.8" r="2.2" fill="#fff" fillOpacity="0.90" />
-                  <circle cx="576.4" cy="53.1" r="2.2" fill="#fff" fillOpacity="0.86" />
-                  <circle cx="614.5" cy="51.9" r="2.2" fill="#fff" fillOpacity="0.81" />
-                  <circle cx="652.7" cy="50.3" r="2.2" fill="#fff" fillOpacity="0.77" />
-                  <circle cx="690.9" cy="48.2" r="2.2" fill="#fff" fillOpacity="0.72" />
-                  <circle cx="729.1" cy="45.6" r="2.2" fill="#fff" fillOpacity="0.68" />
-                  <circle cx="767.3" cy="42.6" r="2.2" fill="#fff" fillOpacity="0.63" />
-                  <circle cx="805.5" cy="39.1" r="2.2" fill="#fff" fillOpacity="0.58" />
-                  <circle cx="843.6" cy="35.1" r="2.2" fill="#fff" fillOpacity="0.54" />
-                  <circle cx="881.8" cy="30.7" r="2.2" fill="#fff" fillOpacity="0.49" />
-                  <circle cx="920.0" cy="25.8" r="2.2" fill="#fff" fillOpacity="0.45" />
-                  <path d="M0 24Q500 104 1000 24" fill="none" stroke="url(#st-edge)" strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+                  {/* warm light spilling onto the audience */}
+                  <ellipse cx="500" cy="96" rx="440" ry="40" fill="url(#st-wash)" />
+                  {/* spotlights */}
+                  <g filter="url(#st-soft)" opacity="0.7">
+                    <path d="M300 6L330 6L540 86L400 86Z" fill="url(#st-beam)" />
+                    <path d="M670 6L700 6L600 86L460 86Z" fill="url(#st-beam)" />
+                  </g>
+                  {/* platform */}
+                  <path d="M70 6H930L980 62Q500 116 20 62Z" fill="url(#st-top)" />
+                  <path d="M70 6H930" stroke="#fff" strokeOpacity="0.14" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                  <path d="M70 6L20 62M930 6L980 62" stroke="#fff" strokeOpacity="0.08" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                  {/* front lip */}
+                  <path d="M20 62Q500 116 980 62L980 70Q500 124 20 70Z" fill="url(#st-face)" />
+                  <path d="M20 62Q500 116 980 62" fill="none" stroke="url(#st-edge)" strokeWidth="6" filter="url(#st-blur)" opacity="0.8" />
+                  <path d="M20 62Q500 116 980 62" fill="none" stroke="url(#st-edge)" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+                  {/* footlights tucked along the lip */}
+                  {Array.from({ length: 29 }, (_, k) => {
+                    const t = (k + 1) / 30, u = 1 - t;
+                    const x = 20 * u * u + 1000 * t * u + 980 * t * t;
+                    const y = 62 * u * u + 232 * t * u + 62 * t * t - 6;
+                    return <ellipse key={k} cx={x} cy={y} rx="1.6" ry="1.4" fill="#fff" fillOpacity={0.35 + 0.6 * (1 - Math.abs(t - 0.5) * 2)} />;
+                  })}
                 </svg>
-                <div className="absolute inset-x-0 top-[8px] flex flex-col items-center">
-                  <p className="text-[14px] font-semibold uppercase tracking-[0.7em] text-white/90 [margin-right:-0.7em]">Stage</p>
-                  <p className="mt-1 text-[11px] text-white/50">All seats face this way</p>
+                <div className="absolute inset-x-0 top-[22px] flex flex-col items-center">
+                  <div className="flex items-center gap-3">
+                    <span className="h-px w-10 bg-[linear-gradient(90deg,transparent,rgb(255_255_255/.5))]" />
+                    <p className="text-[13px] font-medium uppercase tracking-[0.75em] text-white [margin-right:-0.75em]">Stage</p>
+                    <span className="h-px w-10 bg-[linear-gradient(90deg,rgb(255_255_255/.5),transparent)]" />
+                  </div>
+                  <p className="mt-1.5 text-[10.5px] uppercase tracking-[0.2em] text-white/45">All seats face this way</p>
                 </div>
               </div>
             )}

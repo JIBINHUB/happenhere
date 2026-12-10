@@ -244,7 +244,7 @@ export function PopularRow() {
                       }
                     }}
                     aria-label={`${label}, ${fmtDate(x.startsAt, { day: "numeric", month: "long" })}`}
-                    className="block aspect-[4/5] overflow-hidden rounded-[28px] bg-ink-2"
+                    className="block aspect-[3/4] overflow-hidden rounded-[28px] bg-ink-2"
                   >
                     <Photo id={x.cover} alt="" w={680} h={900} className="h-full w-full" />
                   </Link>

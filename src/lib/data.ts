@@ -113,9 +113,9 @@ export const EVENTS: EventItem[] = [
     venue: "Plymouth Marjon University Hall",
     address: "Plymouth Marjon University, Plymouth PL6 8BH",
     startsAt: "2027-01-10T16:00:00Z",
-    cover: "/events/magic-star-night/poster-cover.jpg",
+    cover: "/events/magic-star-night/poster-sky.jpg",
     thumb: "/events/magic-star-night/cover.jpg",
-    coverAspect: 1600 / 2000,
+    coverAspect: 1500 / 2000,
     gallery: [],
     host: { name: "Devon Star Limited", avatar: "/events/magic-star-night/samraj.jpg", verified: true },
     description:
