@@ -55,9 +55,13 @@ export default function Home() {
               <Reveal key={p.href} delay={i * 0.05}>
                 <Link href={p.href} className="group block h-full overflow-hidden rounded-[24px] border border-white/12 bg-ink-2">
                   <div className="relative overflow-hidden">
-                    <Photo id={p.photo} alt="" w={640} h={780} className="aspect-[4/4.6] w-full transition-transform duration-[900ms] group-hover:scale-105" />
+                    <Photo id={p.photo} alt="" w={640} h={780} className="aspect-[4/3] w-full transition-transform duration-[900ms] group-hover:scale-105 md:aspect-[4/4.6]" />
+                    {/* phones: the icon rides on the photo so the text below gets the full width */}
+                    <span className="glass-btn absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-[10px] text-white md:hidden">
+                      <Icon size={17} />
+                    </span>
                     {/* offer-style strip across the bottom of the photo */}
-                    <span className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-[linear-gradient(90deg,#7b2ff7_0%,#f012b4_58%,#ff9a5e_100%)] px-3 py-2.5 text-[13px] font-medium text-white md:px-4 md:text-[15px]">
+                    <span className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-[linear-gradient(90deg,#7b2ff7_0%,#f012b4_58%,#ff9a5e_100%)] px-3 py-2 text-[12px] font-medium text-white md:px-4 md:py-2.5 md:text-[15px]">
                       <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden className="shrink-0">
                         <path fill="currentColor" d="M3.5 12.4V5.2a1.7 1.7 0 0 1 1.7-1.7h7.2l8.1 8.1a1.7 1.7 0 0 1 0 2.4l-5.7 5.7a1.7 1.7 0 0 1-2.4 0z" />
                         <circle cx="8.2" cy="8.2" r="1.5" fill="#f012b4" />
@@ -65,13 +69,13 @@ export default function Home() {
                       <span className="truncate">{p.strip}</span>
                     </span>
                   </div>
-                  <div className="flex items-start gap-2 p-3 md:p-4">
+                  <div className="flex items-start gap-2 px-3 pb-3 pt-2.5 md:p-4">
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-[18px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[22px]">{p.title}</h3>
-                      <p className="mt-1.5 text-[12px] text-white/50 md:text-[13.5px]">{p.meta}</p>
-                      <p className="mt-2 text-[13px] text-[#f4d23c] md:text-[14.5px]">{p.hype}</p>
+                      <h3 className="truncate text-[16px] font-semibold leading-[1.2] tracking-[-0.02em] md:whitespace-normal md:text-[22px]">{p.title}</h3>
+                      <p className="mt-1 truncate text-[11.5px] text-white/50 md:mt-1.5 md:whitespace-normal md:text-[13.5px]">{p.meta}</p>
+                      <p className="mt-1.5 truncate text-[12.5px] text-[#f4d23c] md:mt-2 md:whitespace-normal md:text-[14.5px]">{p.hype}</p>
                     </div>
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[13px] bg-white/15 text-white transition-colors group-hover:bg-white/25 md:h-12 md:w-12 md:rounded-[15px]">
+                    <span className="hidden h-12 w-12 shrink-0 place-items-center rounded-[15px] bg-white/15 text-white transition-colors group-hover:bg-white/25 md:grid">
                       <Icon size={22} />
                     </span>
                   </div>
