@@ -12,9 +12,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
-import { EventItem, Seat, SeatSection, buildLayout, fmtDate, fmtTime, gbp } from "@/lib/data";
+import { EventItem, Seat, SeatSection, buildLayout, fmtDate, fmtTime, gbp, performancesFor } from "@/lib/data";
 import { useBooking } from "@/lib/booking";
-import { fetchTaken, holdSeats } from "@/lib/seats-api";
+import { fetchOverrides, holdSeats } from "@/lib/seats-api";
 import { IAccess, IArrowLeft, IZoomIn, IZoomOut } from "@/components/icons";
 import { Pill } from "@/components/ui";
 
@@ -37,38 +37,35 @@ export function SeatPicker({ event }: { event: EventItem }) {
   // The Quad is shown from the stage end: stage at the top, front row AA first, row L at the back
   const stageTop = event.seatPlan === "quad";
   const baseLayout = useMemo(() => {
-    const l = buildLayout(event.seatPlan);
+    const l = buildLayout(event.seatPlan, event);
     return stageTop ? [...l].reverse().map((sec) => ({ ...sec, rows: [...sec.rows].reverse() })) : l;
-  }, [event.seatPlan, stageTop]);
+  }, [event, stageTop]);
   const ages = !!event.agePricing;
   const tierById = Object.fromEntries(event.tiers.map((t) => [t.id, t]));
 
   // Demo performances: the event night plus two more
-  const performances = useMemo(() => {
-    if (event.singleShow) return [event.startsAt];
-    const base = new Date(event.startsAt).getTime();
-    return [0, 1, 2].flatMap((d) => [0, 3].map((h) => new Date(base + d * 864e5 + h * 36e5).toISOString())).slice(0, 5);
-  }, [event.startsAt, event.singleShow]);
+  const performances = useMemo(() => performancesFor(event), [event]);
   const days = Array.from(new Set(performances.map((p) => p.slice(0, 10))));
 
   const [perf, setPerf] = useState(performances[0]);
   // Seats sold or held through Brittix (Supabase), refreshed every 15 seconds
   const [taken, setTaken] = useState<Set<string>>(new Set());
+  const [opened, setOpened] = useState<Set<string>>(new Set()); // seats the owner made available again
   useEffect(() => {
     let live = true;
-    const load = () => fetchTaken(event.slug, perf).then((t) => live && setTaken(t)).catch(() => {});
+    const load = () => fetchOverrides(event.slug, perf).then((o) => { if (live) { setTaken(o.sold); setOpened(o.open); } }).catch(() => {});
     load();
     const id = setInterval(load, 15000);
     return () => { live = false; clearInterval(id); };
   }, [event.slug, perf]);
   const layout = useMemo(() => {
-    if (!taken.size) return baseLayout;
-    const mark = (s: Seat): Seat => (s && taken.has(s.id) ? { ...s, state: "sold" } : s);
+    if (!taken.size && !opened.size) return baseLayout;
+    const mark = (s: Seat): Seat => (s && taken.has(s.id) ? { ...s, state: "sold" } : s && opened.has(s.id) ? { ...s, state: "available" } : s);
     return baseLayout.map((sec) => ({
       ...sec,
       rows: sec.rows.map((r) => ({ ...r, seats: r.seats.map(mark), blocks: r.blocks?.map((b) => ("seats" in b ? { ...b, seats: b.seats.map(mark) } : b)) })),
     }));
-  }, [baseLayout, taken]);
+  }, [baseLayout, taken, opened]);
   const [holding, setHolding] = useState(false);
   const [qtyPlain, setQty] = useState(2);
   // Age-priced events: how many of each ticket type; VIP seats come from the VIP rows, the rest from the stalls

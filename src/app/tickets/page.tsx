@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { fmtDate, fmtTime, gbp, getEvent } from "@/lib/data";
+import { fmtDate, fmtTime, gbp } from "@/lib/data";
+import { useEvents } from "@/lib/events";
 import { useBooking } from "@/lib/booking";
 import { Photo, Pill } from "@/components/ui";
 
 export default function MyTickets() {
   const { tickets } = useBooking();
+  const events = useEvents();
   return (
     <div className="mx-auto max-w-[760px] px-5 pt-10">
       <p className="label mb-3">Account</p>
@@ -23,7 +25,8 @@ export default function MyTickets() {
       ) : (
         <ul className="mt-10 space-y-3">
           {tickets.map((t) => {
-            const e = getEvent(t.eventSlug)!;
+            const e = events.find((x) => x.slug === t.eventSlug);
+            if (!e) return null;
             return (
               <li key={t.ref}>
                 <Link href={`/tickets/${t.ref}`} className="flex items-center gap-4 rounded-[22px] bg-tint p-4 transition-colors hover:bg-tint">

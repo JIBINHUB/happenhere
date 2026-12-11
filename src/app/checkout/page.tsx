@@ -4,7 +4,8 @@ import { withTransition } from "@/components/page-transitions";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { fmtDate, fmtTime, gbp, getEvent } from "@/lib/data";
+import { fmtDate, fmtTime, gbp } from "@/lib/data";
+import { useEvent } from "@/lib/events";
 import { useBooking } from "@/lib/booking";
 import { confirmBooking } from "@/lib/seats-api";
 import { IArrowLeft, IShield } from "@/components/icons";
@@ -30,7 +31,7 @@ export default function Checkout() {
     return () => clearInterval(t);
   }, [draft?.heldUntil]);
 
-  const event = draft ? getEvent(draft.eventSlug) : undefined;
+  const { event, ready } = useEvent(draft?.eventSlug);
   const lines = useMemo(() => {
     if (!draft || !event) return [];
     if (draft.seats.length) {
@@ -47,6 +48,7 @@ export default function Checkout() {
     });
   }, [draft, event]);
 
+  if (draft && !event && !ready) return <div className="py-32 text-center text-fg-3">Loading…</div>;
   if (!draft || !event) {
     return (
       <div className="mx-auto max-w-[560px] px-5 py-32 text-center">

@@ -7,6 +7,7 @@ import "./globals.css";
 import { Nav, BottomNav } from "@/components/nav";
 import { Footer } from "@/components/footer";
 import { BookingProvider } from "@/lib/booking";
+import { EventsProvider } from "@/lib/events";
 
 
 export const metadata: Metadata = {
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <EdgeFades />
         <PageTransitions />
         <Analytics />
+        <EventsProvider>
         <BookingProvider>
           <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-[22px] focus:bg-white focus:px-4 focus:py-2 focus:text-black">
             Skip to content
@@ -42,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Footer />
           <BottomNav />
         </BookingProvider>
+        </EventsProvider>
       </body>
     </html>
   );

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { EVENTS, fmtDate, fmtTime, gbp, getEvent } from "@/lib/data";
+import { EVENTS, fmtDate, fmtTime, gbp } from "@/lib/data";
+import { findEvent } from "@/lib/events-server";
 import { BookingCard } from "@/components/booking-card";
 import { AvatarStack, Chip, Photo } from "@/components/ui";
 import { IAccess, IChevronLeft, IChevronRight, IClock, IPhone, IPin, IShield, ITicket, IUser, IVerified } from "@/components/icons";
@@ -12,13 +13,13 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const e = getEvent((await params).slug);
+  const e = await findEvent((await params).slug);
   if (!e) return {};
   return { title: `${e.title} ${e.subtitle ?? ""}`.trim(), description: e.description.slice(0, 155), alternates: { canonical: `/events/${e.slug}` } };
 }
 
 export default async function EventPage({ params }: { params: Promise<{ slug: string }> }) {
-  const e = getEvent((await params).slug);
+  const e = await findEvent((await params).slug);
   if (!e) notFound();
   const live = e.tiers.filter((t) => t.remaining > 0);
   const from = Math.min(...(live.length ? live : e.tiers).map((t) => t.pricePence));

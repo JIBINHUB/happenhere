@@ -91,7 +91,7 @@ export type EventItem = {
   /** One performance only (no demo extra dates in the seat picker). */
   singleShow?: boolean;
   /** Seat plan to use in the seat picker; defaults to the demo theatre. */
-  seatPlan?: "quad";
+  seatPlan?: "quad" | "simple";
   /** Prices go by age, not by seat: seats are picked per section and priced by the ticket counts chosen. */
   agePricing?: boolean;
   /** Organiser's own artwork: the full programme poster, ticket designs and the venue seating plan. */
@@ -564,8 +564,27 @@ function quadLayout(): SeatSection[] {
   ];
 }
 
-export function buildLayout(plan?: EventItem["seatPlan"]): SeatSection[] {
+/** Plain hall for events made in the owner dashboard: VIP rows at the front when there's a VIP price. */
+function simpleLayout(capacity: number, vip: boolean): SeatSection[] {
+  const perRow = capacity > 240 ? 20 : capacity > 120 ? 16 : 12;
+  const rowCount = Math.max(1, Math.min(26, Math.ceil(capacity / perRow)));
+  const names = Array.from({ length: rowCount }, (_, i) => String.fromCharCode(65 + i)); // A is the front row
+  const aisles = perRow >= 16 ? [4, perRow - 4] : [3, perRow - 3];
+  const rowOf = (r: string) => ({ row: r, seats: buildRow(r, perRow, aisles, 0, 0) });
+  const vipRows = vip ? names.slice(0, Math.min(2, Math.max(1, rowCount - 1))) : [];
+  const rest = names.filter((n) => !vipRows.includes(n));
+  const sections: SeatSection[] = [];
+  if (rest.length) sections.push({ tierId: "standard", rows: [...rest].reverse().map(rowOf) });
+  if (vipRows.length) sections.push({ tierId: "vip", title: "VIP", rows: [...vipRows].reverse().map(rowOf) });
+  return sections;
+}
+
+export function buildLayout(plan?: EventItem["seatPlan"], ev?: Pick<EventItem, "tiers">): SeatSection[] {
   if (plan === "quad") return quadLayout();
+  if (plan === "simple") {
+    const total = (ev?.tiers ?? []).reduce((n, t) => n + t.remaining, 0) || 100;
+    return simpleLayout(total, !!ev?.tiers.some((t) => t.id === "vip"));
+  }
   return [
     {
       tierId: "balcony",
@@ -583,6 +602,52 @@ export function buildLayout(plan?: EventItem["seatPlan"]): SeatSection[] {
       })),
     },
   ];
+}
+
+/** Performances offered in the seat picker: the event night, plus demo extra dates for the sample events. */
+export function performancesFor(e: Pick<EventItem, "startsAt" | "singleShow">): string[] {
+  if (e.singleShow) return [e.startsAt];
+  const base = new Date(e.startsAt).getTime();
+  return [0, 1, 2].flatMap((d) => [0, 3].map((h) => new Date(base + d * 864e5 + h * 36e5).toISOString())).slice(0, 5);
+}
+
+/** An event row from the owner dashboard (Supabase), shaped like the built-in events. */
+export type DbEvent = {
+  slug: string; title: string; subtitle: string; category: string; city: string; venue: string; address: string;
+  starts_at: string; seating: "reserved" | "general"; price_pence: number; vip_price_pence: number | null; capacity: number;
+  organiser: string; description: string; image: string; on_sale?: boolean;
+};
+
+export function dbToEvent(d: DbEvent): EventItem {
+  const vip = d.seating === "reserved" && d.vip_price_pence != null;
+  const vipSeats = vip ? Math.min(d.capacity - 1, (d.capacity > 240 ? 20 : d.capacity > 120 ? 16 : 12) * 2) : 0;
+  return {
+    slug: d.slug,
+    title: d.title,
+    subtitle: d.subtitle || undefined,
+    category: d.category,
+    city: d.city,
+    venue: d.venue,
+    address: d.address || `${d.venue}, ${d.city}`,
+    startsAt: new Date(d.starts_at).toISOString(),
+    cover: d.image || PHOTOS.crowdLights,
+    gallery: [],
+    host: { name: d.organiser, avatar: AVATARS[0], verified: true },
+    description: d.description || `${d.title} at ${d.venue}, ${d.city}.`,
+    tags: [d.category],
+    joined: 0,
+    ageRule: "All ages",
+    accessibility: [],
+    seating: d.seating,
+    tiers: [
+      ...(vip ? [{ id: "vip", name: "VIP", pricePence: d.vip_price_pence!, remaining: vipSeats }] : []),
+      { id: "standard", name: d.seating === "reserved" ? "Standard" : "General admission", pricePence: d.price_pence, remaining: d.capacity - vipSeats },
+    ],
+    terms: "Tickets are non-refundable unless the event is cancelled. Please bring your ticket on your phone.",
+    onSale: true,
+    singleShow: true,
+    seatPlan: d.seating === "reserved" ? "simple" : undefined,
+  };
 }
 
 /* ---------- Formatting (en-GB, Europe/London) ---------- */

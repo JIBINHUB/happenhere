@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { CATEGORIES, CITIES, EVENTS } from "@/lib/data";
+import { CATEGORIES, CITIES } from "@/lib/data";
+import { useEvents } from "@/lib/events";
 import { EventCard } from "@/components/event-card";
 import { Chip } from "@/components/ui";
 import { IPin, ISearch } from "@/components/icons";
@@ -16,9 +17,10 @@ export function DiscoverClient() {
   const [freeOnly, setFreeOnly] = useState(false);
   const [sort, setSort] = useState<"soonest" | "price">("soonest");
 
+  const all = useEvents();
   const results = useMemo(() => {
     const term = q.trim().toLowerCase();
-    let list = EVENTS.filter(
+    let list = all.filter(
       (e) =>
         (cat === "All" || e.category === cat || e.tags.includes(cat)) &&
         (city === "Anywhere in the UK" || e.city === city) &&
@@ -29,7 +31,7 @@ export function DiscoverClient() {
       sort === "soonest" ? a.startsAt.localeCompare(b.startsAt) : Math.min(...a.tiers.map((t) => t.pricePence)) - Math.min(...b.tiers.map((t) => t.pricePence)),
     );
     return list;
-  }, [q, cat, city, freeOnly, sort]);
+  }, [q, cat, city, freeOnly, sort, all]);
 
   return (
     <div className="mx-auto max-w-[1240px] px-4 pt-10 md:px-8">

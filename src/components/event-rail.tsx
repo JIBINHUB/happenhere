@@ -12,6 +12,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { EVENTS, EventItem, fmtDate, fmtTime, gbp, DEFAULT_CITY } from "@/lib/data";
+import { useEvents } from "@/lib/events";
 import { fromPrice } from "./event-card";
 import { FollowButton } from "./follow-button";
 import { Photo } from "./ui";
@@ -49,13 +50,14 @@ export function EventRail({ match }: { match: (e: EventItem) => boolean }) {
     } catch {}
   }, []);
 
+  const all = useEvents();
   const events = useMemo(() => {
-    const pool = EVENTS.filter(match).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+    const pool = all.filter(match).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
     // every event, the chosen city's first (featured leading), then the rest
     const here = pool.filter((e) => e.city === city);
     const rest = pool.filter((e) => e.city !== city);
     return [...here.filter((e) => e.featured), ...here.filter((e) => !e.featured), ...rest.filter((e) => e.featured), ...rest.filter((e) => !e.featured)];
-  }, [match, city]);
+  }, [match, city, all]);
 
   const measure = () => {
     const el = scroller.current;
@@ -148,9 +150,10 @@ export function EventRail({ match }: { match: (e: EventItem) => boolean }) {
 
 export function PopularRow() {
   const city = useCity();
+  const all = useEvents();
   const events = useMemo(
-    () => [...EVENTS].sort((a, b) => Number(b.city === city) - Number(a.city === city) || Number(!!b.featured) - Number(!!a.featured) || b.joined - a.joined),
-    [city],
+    () => [...all].sort((a, b) => Number(b.city === city) - Number(a.city === city) || Number(!!b.featured) - Number(!!a.featured) || b.joined - a.joined),
+    [city, all],
   );
   const sc = useRef<HTMLUListElement>(null);
   const [active, setActive] = useState(0);

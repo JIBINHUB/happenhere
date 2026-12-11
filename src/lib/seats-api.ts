@@ -8,6 +8,14 @@ export async function fetchTaken(slug: string, performance: string): Promise<Set
 }
 
 /** Hold seats for 8 minutes. Returns the seats someone else already has (empty means all held). */
+/** Live seat changes: sold or held seats, and seats the owner opened up again. */
+export async function fetchOverrides(slug: string, performance: string): Promise<{ sold: Set<string>; open: Set<string> }> {
+  const { data, error } = await supabase.rpc("seat_overrides", { p_slug: slug, p_perf: performance });
+  if (error) throw error;
+  const rows = (data as { seat_id: string; state: string }[] | null) ?? [];
+  return { sold: new Set(rows.filter((r) => r.state === "sold").map((r) => r.seat_id)), open: new Set(rows.filter((r) => r.state === "open").map((r) => r.seat_id)) };
+}
+
 export async function holdSeats(slug: string, performance: string, seats: string[], token: string): Promise<string[]> {
   const { data, error } = await supabase.rpc("hold_seats", { p_slug: slug, p_perf: performance, p_seats: seats, p_token: token });
   if (error) throw error;

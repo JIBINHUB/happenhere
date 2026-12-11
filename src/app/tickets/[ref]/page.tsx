@@ -4,7 +4,8 @@ import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
-import { EVENTS, fmtDate, fmtTime, gbp, getEvent } from "@/lib/data";
+import { EVENTS, fmtDate, fmtTime, gbp } from "@/lib/data";
+import { useEvent } from "@/lib/events";
 import { useBooking } from "@/lib/booking";
 import { DotQR } from "@/components/qr";
 import { IChevronLeft, IMore, ISend, IWallet } from "@/components/icons";
@@ -33,7 +34,8 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
   // Demo fallback so the design can be previewed directly
   const t =
     tickets.find((x) => x.ref === ref) ?? { ref, eventSlug: EVENTS[0].slug, performance: EVENTS[0].startsAt, seats: ["M14", "M13"], label: "2× Royal Circle", totalPence: 19800, name: "" };
-  const e = getEvent(t.eventSlug)!;
+  const found = useEvent(t.eventSlug).event;
+  const e = found ?? EVENTS[0];
   const count = Math.max(1, t.seats.length || parseInt(t.label) || 1);
   const [i, setI] = useState(0);
   const startsIn = useStartsIn(t.performance);
