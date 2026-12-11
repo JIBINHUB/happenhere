@@ -2,18 +2,19 @@
 
 /**
  * District-style 2D seat selection.
- * UI only: availability here is demo data. In production the seat map snapshot and
- * holds come from the server, and every selection is confirmed by an atomic hold.
+ * Sold seats come from the venue plan plus live Supabase bookings and holds; "Pay" holds the
+ * chosen seats in Supabase for 8 minutes before checkout.
  */
 import { DrawIcon } from "@/components/sky-icon";
 import { withTransition } from "@/components/page-transitions";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
 import { EventItem, Seat, SeatSection, buildLayout, fmtDate, fmtTime, gbp } from "@/lib/data";
 import { useBooking } from "@/lib/booking";
+import { fetchTaken, holdSeats } from "@/lib/seats-api";
 import { IAccess, IArrowLeft, IZoomIn, IZoomOut } from "@/components/icons";
 import { Pill } from "@/components/ui";
 
@@ -35,7 +36,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
   const { setDraft } = useBooking();
   // The Quad is shown from the stage end: stage at the top, front row AA first, row L at the back
   const stageTop = event.seatPlan === "quad";
-  const layout = useMemo(() => {
+  const baseLayout = useMemo(() => {
     const l = buildLayout(event.seatPlan);
     return stageTop ? [...l].reverse().map((sec) => ({ ...sec, rows: [...sec.rows].reverse() })) : l;
   }, [event.seatPlan, stageTop]);
@@ -51,6 +52,24 @@ export function SeatPicker({ event }: { event: EventItem }) {
   const days = Array.from(new Set(performances.map((p) => p.slice(0, 10))));
 
   const [perf, setPerf] = useState(performances[0]);
+  // Seats sold or held through Brittix (Supabase), refreshed every 15 seconds
+  const [taken, setTaken] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    let live = true;
+    const load = () => fetchTaken(event.slug, perf).then((t) => live && setTaken(t)).catch(() => {});
+    load();
+    const id = setInterval(load, 15000);
+    return () => { live = false; clearInterval(id); };
+  }, [event.slug, perf]);
+  const layout = useMemo(() => {
+    if (!taken.size) return baseLayout;
+    const mark = (s: Seat): Seat => (s && taken.has(s.id) ? { ...s, state: "sold" } : s);
+    return baseLayout.map((sec) => ({
+      ...sec,
+      rows: sec.rows.map((r) => ({ ...r, seats: r.seats.map(mark), blocks: r.blocks?.map((b) => ("seats" in b ? { ...b, seats: b.seats.map(mark) } : b)) })),
+    }));
+  }, [baseLayout, taken]);
+  const [holding, setHolding] = useState(false);
   const [qtyPlain, setQty] = useState(2);
   // Age-priced events: how many of each ticket type; VIP seats come from the VIP rows, the rest from the stalls
   const [counts, setCounts] = useState<Record<string, number>>({ vip: 0, adult: 2, child: 0 });
@@ -147,10 +166,31 @@ export function SeatPicker({ event }: { event: EventItem }) {
     setAnnounce(`${block.map((b) => b.id).join(", ")} selected. ${next.length} of ${qty} seats chosen.`);
   };
 
-  const proceed = () => {
-    setDraft({ eventSlug: event.slug, performance: perf, seats: priced.map(({ id, tierId, pricePence }) => ({ id, tierId, pricePence })) });
+  const proceed = async () => {
+    if (holding) return;
+    setHolding(true);
+    const token = crypto.randomUUID();
+    try {
+      const gone = await holdSeats(event.slug, perf, priced.map((p) => p.id), token);
+      if (gone.length) {
+        // Someone else got there first: show those seats as sold and let the visitor pick again
+        setTaken((t) => new Set([...t, ...gone]));
+        setPicked((p) => p.filter((x) => !gone.includes(x.id)));
+        setAnnounce(`Sorry, ${gone.join(", ")} ${gone.length > 1 ? "were" : "was"} just taken. Please choose again.`);
+        setHoldError(`Sorry, ${gone.join(", ")} ${gone.length > 1 ? "were" : "was"} just taken. Please choose again.`);
+        setHolding(false);
+        return;
+      }
+    } catch {
+      setHoldError("We couldn't hold your seats. Check your connection and try again.");
+      setHolding(false);
+      return;
+    }
+    setDraft({ eventSlug: event.slug, performance: perf, seats: priced.map(({ id, tierId, pricePence }) => ({ id, tierId, pricePence })), holdToken: token, heldUntil: Date.now() + 8 * 60 * 1000 });
     withTransition(() => router.push("/checkout"));
   };
+  const [holdError, setHoldError] = useState("");
+  useEffect(() => { if (picked.length) setHoldError(""); }, [picked.length]);
 
   return (
     <div className="relative mx-auto flex min-h-dvh max-w-[1100px] flex-col">
@@ -368,11 +408,12 @@ export function SeatPicker({ event }: { event: EventItem }) {
             <Legend kind="sold">Sold</Legend>
             <Legend kind="accessible">Accessible</Legend>
           </ul>
+          {holdError && <p role="alert" className="mb-3 text-center text-[13px] text-flame-2">{holdError}</p>}
           <AnimatePresence initial={false}>
             {picked.length > 0 && (
               <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                <Pill onClick={proceed} variant="flame" size="lg" disabled={picked.length !== qty} className="w-full">
-                  {picked.length === qty ? (
+                <Pill onClick={proceed} variant="flame" size="lg" disabled={picked.length !== qty || holding} className="w-full">
+                  {holding ? "Holding your seats…" : picked.length === qty ? (
                     <>Pay <span className="num">{gbp(total)}</span></>
                   ) : (
                     <>Select <span className="num">{qty - picked.length}</span> more</>

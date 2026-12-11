@@ -2,8 +2,8 @@
 
 /**
  * Client-side booking draft for the UI build.
- * NOTE: this is display state only. Seat holds, prices and ticket issuance
- * are authoritative on the server (Neon + Durable Objects) in the real flow.
+ * Seat holds and bookings are made in Supabase (src/lib/seats-api.ts); this keeps the draft
+ * and the visitor's own tickets in the browser.
  */
 import { createContext, useContext, useEffect, useState } from "react";
 
@@ -12,6 +12,9 @@ export type BookingDraft = {
   performance: string; // ISO
   seats: { id: string; tierId: string; pricePence: number }[];
   gaQty?: { tierId: string; qty: number; pricePence: number }[];
+  /** Supabase hold for the chosen seats (8 minutes). */
+  holdToken?: string;
+  heldUntil?: number;
 };
 
 export type IssuedTicket = {

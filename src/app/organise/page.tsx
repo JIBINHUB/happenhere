@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { EVENTS, PHOTOS, REQUESTS, fmtDate, gbp } from "@/lib/data";
-import { GlowLine } from "@/components/charts";
+import { LiveRevenue, LiveSales } from "./live-sales";
 import { DemoBadge, MonoPill, Photo, Pill } from "@/components/ui";
 import { SoonButton } from "@/components/soon-button";
-import { ISun, ISpark } from "@/components/icons";
+import { ISun } from "@/components/icons";
 
 export const metadata: Metadata = { title: "Sell tickets", description: "Sell general admission and reserved-seat tickets with zero initial Brittix platform commission." };
 
@@ -36,51 +36,7 @@ export default function Organise() {
           <DemoBadge />
         </div>
 
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-          {/* Sales card – Spend style */}
-          <div className="on-photo relative isolate overflow-hidden rounded-[22px] bg-flame p-7 lg:col-span-2">
-            <div className="blob blob-flame -z-10 !inset-[10%_-20%_-30%_20%]" />
-            <p className="text-center text-[14px] font-medium text-fg/90">{ev.title} · Ticket sales</p>
-            <div className="mt-10 flex items-end justify-between gap-4">
-              <p className="max-w-[50%] text-[22px] font-medium leading-[1.12] tracking-[-0.02em]">
-                <span className="num">£8,412</span> sold. <span className="num">112</span> seats to go.
-              </p>
-              <p className="font-display text-[41px] leading-[1.05] md:text-[53px]"><span className="accent text-[1.15em] !text-fg">Sales</span></p>
-            </div>
-            <div className="mt-6 max-w-[560px]"><GlowLine points={[4, 9, 7, 14, 18, 16, 26, 31, 29, 40]} dashed={[3, 6, 8, 10, 13, 15, 18, 21, 23, 26]} label="Fri · £1,240" /></div>
-          </div>
-
-          {/* Sell-through – Japan Trip card */}
-          <div className="flex flex-col gap-3">
-            <div className="flex h-[76px] items-center justify-between rounded-[22px] bg-flame pl-6 pr-3">
-              <span className="flex items-center gap-3 text-[18px] font-medium tracking-[-0.02em]">
-                <span className="grid h-7 w-7 place-items-center rounded-full bg-white text-[13px] font-semibold text-flame">£</span>
-                Next payout
-              </span>
-              <MonoPill tone="flame">£2,980.40</MonoPill>
-            </div>
-            <div className="relative flex-1 overflow-hidden rounded-[22px] card text-fg">
-              <div className="flex items-center justify-between border-b border-hair p-6">
-                <p className="text-[20px] font-semibold tracking-[-0.03em]">Sell-through</p>
-                <MonoPill tone="light">240 seats</MonoPill>
-              </div>
-              <div className="relative grid h-[220px] place-items-center">
-                <div className="absolute h-40 w-40 rounded-full bg-flame" />
-                <div className="relative text-center">
-                  <p className="num text-[52px] font-semibold leading-none text-white">68%</p>
-                  <p className="label mt-2 !text-white">Sold</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-4 border-t border-hair p-4">
-                <span className="grid h-12 w-12 place-items-center rounded-full bg-tint"><ISpark size={18} /></span>
-                <div>
-                  <p className="label text-fg-3">Doors open</p>
-                  <p className="text-[15px] font-medium">{fmtDate(ev.startsAt, { weekday: "long", day: "numeric", month: "long" })} · 17:30</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <LiveSales ev={ev} />
 
         {/* Check-in strip – Day 14/30 style */}
         <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-[1fr_1.3fr]">
@@ -118,7 +74,7 @@ export default function Organise() {
                     <p className="truncate text-[15px]">{e.title} {e.subtitle}</p>
                     <p className="num text-[12px] text-fg-3">{fmtDate(e.startsAt)} · {e.city}</p>
                   </div>
-                  <span className="num hidden text-[13px] text-fg-2 sm:block">{gbp([841200, 312000, 98000, 21000][i])}</span>
+                  <span className="num hidden text-[13px] text-fg-2 sm:block">{i === 0 ? <LiveRevenue slug={e.slug} /> : gbp([841200, 312000, 98000, 21000][i])}</span>
                   <span className={`label rounded-[22px] px-2.5 py-1 text-[10px] ${i === 3 ? "bg-white/8" : "bg-track text-track-fg"}`}>{i === 3 ? "Draft" : "On sale"}</span>
                 </li>
               ))}

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { fmtDate, fmtTime, gbp, getEvent } from "@/lib/data";
 import { useBooking } from "@/lib/booking";
+import { confirmBooking } from "@/lib/seats-api";
 import { IArrowLeft, IShield } from "@/components/icons";
 import { MonoPill, Photo, Pill } from "@/components/ui";
 
@@ -19,11 +20,15 @@ export default function Checkout() {
   const [name, setName] = useState("");
   const [agree, setAgree] = useState(false);
   const [paying, setPaying] = useState(false);
+  const [error, setError] = useState("");
 
+  // Count down to the end of the Supabase seat hold
   useEffect(() => {
-    const t = setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000);
+    const tick = () => setLeft(draft?.heldUntil ? Math.max(0, Math.round((draft.heldUntil - Date.now()) / 1000)) : (s) => Math.max(0, s - 1));
+    tick();
+    const t = setInterval(tick, 1000);
     return () => clearInterval(t);
-  }, []);
+  }, [draft?.heldUntil]);
 
   const event = draft ? getEvent(draft.eventSlug) : undefined;
   const lines = useMemo(() => {
@@ -57,14 +62,25 @@ export default function Checkout() {
   const expired = left === 0;
   const pct = left / HOLD_SECONDS;
 
-  const pay = () => {
+  const pay = async () => {
     setPaying(true);
-    setTimeout(() => {
-      const ref = `BX-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 1e6)).padStart(6, "0")}`;
-      addTicket({ ref, eventSlug: event.slug, performance: draft.performance, seats: draft.seats.map((s) => s.id), label: lines.map((l) => `${l.qty}× ${l.name}`).join(", "), totalPence: total, name: name.trim() });
-      setDraft(null);
-      withTransition(() => router.push(`/tickets/${ref}`));
-    }, 1100);
+    setError("");
+    const ref = `BX-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 1e6)).padStart(6, "0")}`;
+    const label = lines.map((l) => `${l.qty}× ${l.name}`).join(", ");
+    const seats = draft.seats.map((s) => s.id);
+    try {
+      await confirmBooking({
+        ref, slug: event.slug, performance: draft.performance, seats, quantity: lines.reduce((n, l) => n + l.qty, 0),
+        label, totalPence: total, name: name.trim(), email: email.trim(), token: draft.holdToken,
+      });
+    } catch (e) {
+      setError(/expired/i.test(String((e as { message?: string })?.message)) ? "Your seat hold has run out. Please choose your seats again." : "We couldn't confirm your booking. Please try again.");
+      setPaying(false);
+      return;
+    }
+    addTicket({ ref, eventSlug: event.slug, performance: draft.performance, seats, label, totalPence: total, name: name.trim() });
+    setDraft(null);
+    withTransition(() => router.push(`/tickets/${ref}`));
   };
 
   return (
@@ -86,7 +102,7 @@ export default function Checkout() {
             <span key={i} className="aspect-square rounded-full transition-colors duration-700" style={{ background: i < Math.ceil(pct * 12) ? "var(--color-flame)" : "rgb(255 255 255 / .12)" }} />
           ))}
         </div>
-        <p className="mt-4 text-[12.5px] text-fg-3">When the timer ends your seats are released for others. The server decides availability — this clock is only a guide.</p>
+        <p className="mt-4 text-[12.5px] text-fg-3">When the timer ends your seats are released for others. Your seats are reserved for you until then.</p>
       </div>
 
       {/* Order */}
@@ -137,6 +153,7 @@ export default function Checkout() {
         <p className="flex items-center justify-center gap-2 text-center text-[12px] text-fg-3">
           <IShield size={14} /> Demo checkout — no payment is taken. Card payments will run through Stripe.
         </p>
+        {error && <p role="alert" className="text-center text-[13.5px] text-flame-2">{error}</p>}
         {expired && <Link href={`/events/${event.slug}`} className="block text-center text-[14px] underline">Start again</Link>}
       </form>
     </div>
