@@ -9,3 +9,6 @@ next-env.d.ts
 .open-next
 .claude/
 .DS_Store
+
+.dev.vars*
+!.dev.vars.example
