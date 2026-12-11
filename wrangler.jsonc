@@ -4,6 +4,13 @@
   // Brittix Cloudflare account (happenhereuk). Deploys can only go here.
   "account_id": "8407d04076870e2394a4af78bc94faa2",
   "main": ".open-next/worker.js",
+  // brittix.com is a zone on this account; these routes send all of its traffic to this Worker
+  "workers_dev": true,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "brittix.com/*", "zone_name": "brittix.com" },
+    { "pattern": "www.brittix.com/*", "zone_name": "brittix.com" }
+  ],
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
