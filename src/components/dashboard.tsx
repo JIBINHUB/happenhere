@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
 import { DbEvent, EVENTS, EventItem, buildLayout, fmtDate, fmtTime, gbp, performancesFor } from "@/lib/data";
 import type { ApiError, Booking, Res, SeatRow, SeatState } from "@/lib/admin-api";
+import { SeatDesigner } from "@/components/seat-designer";
 
 export type DashApi = {
   saveEvent: (e: DbEvent) => Promise<Res<unknown>>;
@@ -143,6 +144,8 @@ type Draft = {
   slug?: string; title: string; subtitle: string; category: string; city: string; venue: string; address: string;
   date: string; time: string; seating: "reserved" | "general"; price: string; vipPrice: string; capacity: string;
   organiser: string; description: string; image: string; onSale: boolean;
+  /** Seats and prices come from a designed seat layout */
+  mapped?: { capacity: number; price_pence: number };
 };
 const emptyDraft: Draft = { title: "", subtitle: "", category: "Music", city: "", venue: "", address: "", date: "", time: "19:00", seating: "reserved", price: "", vipPrice: "", capacity: "120", organiser: "", description: "", image: "", onSale: false };
 
@@ -192,11 +195,13 @@ export function Events({ api, dbEvents, reload, showBuiltIn, defaultOrganiser = 
       slug: e.slug, title: e.title, subtitle: e.subtitle, category: e.category, city: e.city, venue: e.venue, address: e.address,
       date, time, seating: e.seating, price: String(e.price_pence / 100), vipPrice: e.vip_price_pence != null ? String(e.vip_price_pence / 100) : "",
       capacity: String(e.capacity), organiser: e.organiser, description: e.description, image: e.image, onSale: !!e.on_sale,
+      mapped: e.seat_map?.sections?.length ? { capacity: e.capacity, price_pence: e.price_pence } : undefined,
     });
     setMsg("");
   };
 
-  const toRow = (d: Draft): DbEvent => ({
+  const toRow = (d: Draft): DbEvent => d.mapped && d.seating === "reserved" ? { ...plainRow(d), capacity: d.mapped.capacity, price_pence: d.mapped.price_pence, vip_price_pence: null } : plainRow(d);
+  const plainRow = (d: Draft): DbEvent => ({
     slug: d.slug ?? slugify(`${d.title} ${d.city} ${d.date.slice(0, 4)}`),
     title: d.title.trim(), subtitle: d.subtitle.trim(), category: d.category, city: d.city.trim(), venue: d.venue.trim(), address: d.address.trim(),
     starts_at: londonToIso(d.date, d.time), seating: d.seating,
@@ -206,14 +211,15 @@ export function Events({ api, dbEvents, reload, showBuiltIn, defaultOrganiser = 
 
   const save = async () => {
     if (!draft) return;
-    if (!draft.title.trim() || !draft.city.trim() || !draft.venue.trim() || !draft.date || draft.price === "") return setMsg("Add a title, city, venue, date and price.");
+    const usesMap = !!draft.mapped && draft.seating === "reserved";
+    if (!draft.title.trim() || !draft.city.trim() || !draft.venue.trim() || !draft.date || (!usesMap && draft.price === "")) return setMsg("Add a title, city, venue, date and price.");
     if (!draft.slug && dbEvents.some((e) => e.slug === toRow(draft).slug)) return setMsg("An event with this name, city and year already exists.");
     setSaving(true);
     const r = await api.saveEvent(toRow(draft));
     setSaving(false);
     if (!r.ok) return setMsg(errorText(r.error, r.message));
     setDraft(null);
-    setMsg("Saved.");
+    setMsg(!draft.slug && draft.seating === "reserved" ? "Saved. Open Seats to design its seat layout." : "Saved.");
     reload();
   };
 
@@ -317,9 +323,15 @@ function EventForm({ upload, draft, setDraft, save, saving, msg, cancel }: { upl
             <option value="general">Standing / general admission</option>
           </select>
         </Field>
+        {draft.mapped && draft.seating === "reserved" ? (
+          <p className="self-end rounded-[16px] bg-tint px-4 py-3 text-[13.5px] text-fg-2">
+            <b className="num text-fg">{draft.mapped.capacity}</b> seats from the seat layout. Change seats and prices in <b className="text-fg">Seats → Design seat layout</b>.
+          </p>
+        ) : <>
         <Field label={draft.seating === "reserved" ? "Number of seats *" : "Number of tickets *"}><input type="number" min={1} className={inputCls} value={draft.capacity} onChange={(e) => set("capacity", e.target.value)} /></Field>
         <Field label="Ticket price £ *"><input type="number" min={0} step="0.01" className={inputCls} value={draft.price} onChange={(e) => set("price", e.target.value)} placeholder="15" /></Field>
-        {draft.seating === "reserved" && (
+        </>}
+        {draft.seating === "reserved" && !draft.mapped && (
           <Field label="VIP price £ (front 2 rows, optional)"><input type="number" min={0} step="0.01" className={inputCls} value={draft.vipPrice} onChange={(e) => set("vipPrice", e.target.value)} placeholder="Leave empty for no VIP" /></Field>
         )}
         <Field label="Description" className="md:col-span-2">
@@ -371,8 +383,9 @@ const SEAT_LABELS: Record<SeatView, string> = {
   free: "Available", plan: "Sold before Brittix", customer: "Sold to a customer", owner: "Marked sold by hand", held: "Held at checkout", opened: "Opened by hand",
 };
 
-export function Seats({ api, events }: { api: DashApi; events: EventItem[] }) {
+export function Seats({ api, events, dbEvents = [], reload }: { api: DashApi; events: EventItem[]; dbEvents?: DbEvent[]; reload?: () => Promise<void> }) {
   const [slug, setSlug] = useState(events[0]?.slug ?? "");
+  const [designing, setDesigning] = useState(false);
   const event = events.find((e) => e.slug === slug) ?? events[0];
   const perfs = useMemo(() => (event ? performancesFor(event) : []), [event]);
   const [perf, setPerf] = useState(perfs[0] ?? "");
@@ -391,8 +404,24 @@ export function Seats({ api, events }: { api: DashApi; events: EventItem[] }) {
   useEffect(() => { setPicked(new Set()); setMsg(""); load(); }, [load]);
 
   if (!event) return <p className="text-fg-3">No seated events yet. Make one in Events and choose “Seated”.</p>;
+  const dbEvent = dbEvents.find((e) => e.slug === event.slug);
 
-  const layout = buildLayout(event.seatPlan, event);
+  if (designing && dbEvent) {
+    return (
+      <SeatDesigner key={dbEvent.slug} event={dbEvent} hasSales={rows.some((r) => r.status)} onClose={() => setDesigning(false)}
+        onSave={async (map, total, minPrice) => {
+          const r = await api.saveEvent({ ...dbEvent, seat_map: map, capacity: total, price_pence: minPrice, vip_price_pence: null });
+          if (!r.ok) return errorText(r.error, r.message);
+          await reload?.();
+          return null;
+        }} />
+    );
+  }
+
+  // Designed layouts and the Quad are drawn from the stage end: stage at the top, front row first
+  const stageTop = event.seatPlan === "custom" || event.seatPlan === "quad";
+  const built = buildLayout(event.seatPlan, event);
+  const layout = stageTop ? [...built].reverse().map((sec) => ({ ...sec, rows: [...sec.rows].reverse() })) : built;
   const byId = new Map(rows.map((r) => [r.seat_id, r]));
   const view = (id: string, planSold: boolean): SeatView => {
     const r = byId.get(id);
@@ -402,7 +431,7 @@ export function Seats({ api, events }: { api: DashApi; events: EventItem[] }) {
     return planSold ? "plan" : "free";
   };
   const counts: Record<SeatView, number> = { free: 0, plan: 0, customer: 0, owner: 0, held: 0, opened: 0 };
-  layout.forEach((sec) => sec.rows.forEach((row) => row.seats.forEach((s) => { if (s) counts[view(s.id, s.state !== "available")]++; })));
+  layout.forEach((sec) => sec.rows.forEach((row) => row.seats.forEach((s) => { if (s && !s.hidden) counts[view(s.id, s.state !== "available")]++; })));
 
   const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const apply = async (state: "sold" | "open" | "reset") => {
@@ -421,7 +450,7 @@ export function Seats({ api, events }: { api: DashApi; events: EventItem[] }) {
 
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-[2fr_1fr]">
+      <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-[2fr_1fr_auto]">
         <Field label="Event">
           <select className={inputCls} value={event.slug} onChange={(e) => setSlug(e.target.value)}>
             {events.map((e) => <option key={e.slug} value={e.slug}>{e.title} {e.subtitle ?? ""} · {fmtDate(e.startsAt)}</option>)}
@@ -432,6 +461,9 @@ export function Seats({ api, events }: { api: DashApi; events: EventItem[] }) {
             {perfs.map((p) => <option key={p} value={p}>{fmtDate(p, { weekday: "short", day: "numeric", month: "short" })} · {fmtTime(p)}</option>)}
           </select>
         </Field>
+        {dbEvent ? (
+          <button type="button" onClick={() => setDesigning(true)} className="h-12 rounded-full bg-white px-5 text-[14px] font-semibold text-[#111] hover:bg-white/90">Design seat layout</button>
+        ) : <p className="pb-3 text-[12.5px] text-fg-3">Venue plan built into the site</p>}
       </div>
 
       <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[12.5px] text-fg-2">
@@ -442,15 +474,22 @@ export function Seats({ api, events }: { api: DashApi; events: EventItem[] }) {
 
       <div className="card no-scrollbar overflow-x-auto rounded-[22px] p-5">
         <div className="mx-auto w-max space-y-6">
+          {stageTop && (
+            <div className="mx-auto w-[min(520px,100%)]">
+              <div className="brand-line h-[3px] rounded-full" />
+              <p className="mt-2 text-center text-[11px] font-semibold uppercase tracking-[0.5em] text-fg-2">Stage</p>
+            </div>
+          )}
           {layout.map((sec, si) => (
             <div key={si}>
               <p className="label mb-2">{sec.title ?? event.tiers.find((t) => t.id === sec.tierId)?.name ?? sec.tierId}</p>
               <div className="space-y-1.5">
                 {sec.rows.map((row) => (
-                  <div key={row.row} className="flex items-center gap-1">
+                  <div key={row.row} className="flex items-center justify-center gap-1">
                     <span className="num w-7 shrink-0 text-[11px] text-fg-3">{row.row}</span>
                     {row.seats.map((s, i) => {
                       if (!s) return <span key={`gap${i}`} className="w-3" />;
+                      if (s.hidden) return <span key={s.id} className="h-7 w-7 shrink-0" />;
                       const v = view(s.id, s.state !== "available");
                       const r = byId.get(s.id);
                       return (

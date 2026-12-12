@@ -142,7 +142,7 @@ function Dashboard({ pin, onSignOut }: { pin: string; onSignOut: () => void }) {
       )}
       {tab === "overview" && <Overview bookings={bookings} events={allEvents} dbCount={dbEvents.length} eventName={eventName} />}
       {tab === "events" && <Events api={api} dbEvents={dbEvents} reload={reload} showBuiltIn ownerOf={ownerOf} defaultOrganiser="Brittix" />}
-      {tab === "seats" && <Seats api={api} events={allEvents.filter((e) => e.seating === "reserved")} />}
+      {tab === "seats" && <Seats api={api} events={allEvents.filter((e) => e.seating === "reserved")} dbEvents={dbEvents} reload={reload} />}
       {tab === "customers" && <Customers bookings={bookings} eventName={eventName} />}
       {tab === "storage" && <Storage pin={pin} />}
       {tab === "organisers" && <Organisers pin={pin} organisers={organisers} dbEvents={dbEvents} bookings={bookings} reload={reload} />}

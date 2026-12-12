@@ -34,8 +34,8 @@ const qtyIcon = (n: number) => QTY_ICONS[Math.max(0, Math.min(QTY_ICONS.length -
 export function SeatPicker({ event }: { event: EventItem }) {
   const router = useRouter();
   const { setDraft } = useBooking();
-  // The Quad is shown from the stage end: stage at the top, front row AA first, row L at the back
-  const stageTop = event.seatPlan === "quad";
+  // The Quad and designed layouts are shown from the stage end: stage at the top, front row first
+  const stageTop = event.seatPlan === "quad" || event.seatPlan === "custom";
   const baseLayout = useMemo(() => {
     const l = buildLayout(event.seatPlan, event);
     return stageTop ? [...l].reverse().map((sec) => ({ ...sec, rows: [...sec.rows].reverse() })) : l;
@@ -333,7 +333,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
                   </div>
                   <div className="space-y-2">
                     {section.rows.map(({ row, seats, blocks }) => (
-                      <div key={row} className="flex items-center gap-2" role="group" aria-label={`Row ${row}`}>
+                      <div key={row} className="flex items-center justify-center gap-2" role="group" aria-label={`Row ${row}`}>
                         <span className="num w-5 text-center text-[11px] text-fg-3" aria-hidden>{row}</span>
                         {blocks ? (
                           <div className="flex gap-6 [--pitch:32px] md:[--pitch:36px]">
@@ -345,12 +345,14 @@ export function SeatPicker({ event }: { event: EventItem }) {
                                   {b.seats.map((s, i) =>
                                     s === null ? (
                                       <span key={`gap-${i}`} className="w-2" aria-hidden />
+                                    ) : s.hidden ? (
+                                      <span key={s.id} className="h-[26px] w-[26px] shrink-0 md:h-[30px] md:w-[30px]" aria-hidden />
                                     ) : (
                                       <SeatButton
                                         key={s.id}
                                         seat={s}
                                         selected={pickedIds.has(s.id)}
-                                        label={`Row ${s.row}, seat ${s.id.slice(s.row.length)}, ${section.title ?? tier.name}${s.state === "sold" ? ", sold" : ""}`}
+                                        label={`Row ${s.row}, seat ${s.id.slice(s.row.length)}, ${section.title ?? tier.name}${s.accessible ? ", wheelchair accessible" : ""}${s.state === "sold" ? ", sold" : ""}`}
                                         onClick={() => onSeat(section, b.seats, i)}
                                       />
                                     ),

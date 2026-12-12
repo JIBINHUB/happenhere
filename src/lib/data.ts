@@ -91,7 +91,9 @@ export type EventItem = {
   /** One performance only (no demo extra dates in the seat picker). */
   singleShow?: boolean;
   /** Seat plan to use in the seat picker; defaults to the demo theatre. */
-  seatPlan?: "quad" | "simple";
+  seatPlan?: "quad" | "simple" | "custom";
+  /** Layout designed in a dashboard (used when seatPlan is "custom"). */
+  seatMap?: SeatMap;
   /** Prices go by age, not by seat: seats are picked per section and priced by the ticket counts chosen. */
   agePricing?: boolean;
   /** Organiser's own artwork: the full programme poster, ticket designs and the venue seating plan. */
@@ -472,7 +474,7 @@ export function getRequest(id: string) {
 /* ---------- Venue layout for District-style seat map ---------- */
 
 export type SeatState = "available" | "sold" | "blocked";
-export type Seat = { id: string; row: string; number: number; state: SeatState; accessible?: boolean } | null;
+export type Seat = { id: string; row: string; number: number; state: SeatState; accessible?: boolean; /** No seat here (pillar, gap): keeps the space only. */ hidden?: boolean } | null;
 /** A block of seats inside a row, `cols` seats wide, so blocks line up from row to row; or a label such as "Control room". */
 export type SeatBlock = { seats: Seat[]; cols: number; align: "start" | "center" | "end" } | { label: string; cols: number };
 export type SeatSection = { tierId: string; title?: string; rows: { row: string; seats: Seat[]; blocks?: SeatBlock[] }[] };
@@ -579,8 +581,9 @@ function simpleLayout(capacity: number, vip: boolean): SeatSection[] {
   return sections;
 }
 
-export function buildLayout(plan?: EventItem["seatPlan"], ev?: Pick<EventItem, "tiers">): SeatSection[] {
+export function buildLayout(plan?: EventItem["seatPlan"], ev?: Pick<EventItem, "tiers" | "seatMap">): SeatSection[] {
   if (plan === "quad") return quadLayout();
+  if (plan === "custom" && ev?.seatMap) return compileSeatMap(ev.seatMap).sections;
   if (plan === "simple") {
     const total = (ev?.tiers ?? []).reduce((n, t) => n + t.remaining, 0) || 100;
     return simpleLayout(total, !!ev?.tiers.some((t) => t.id === "vip"));
@@ -615,10 +618,63 @@ export function performancesFor(e: Pick<EventItem, "startsAt" | "singleShow">): 
 export type DbEvent = {
   slug: string; title: string; subtitle: string; category: string; city: string; venue: string; address: string;
   starts_at: string; seating: "reserved" | "general"; price_pence: number; vip_price_pence: number | null; capacity: number;
-  organiser: string; description: string; image: string; on_sale?: boolean; organiser_id?: string | null;
+  organiser: string; description: string; image: string; on_sale?: boolean; organiser_id?: string | null; seat_map?: SeatMap | null;
 };
 
+/* ---------- Seat layouts designed in the dashboards ---------- */
+
+export type SeatZone = { id: string; name: string; price_pence: number; color: string };
+/** A band of rows, counted from the stage backwards. `blocks` are seats per block left to right, with aisles between. */
+export type SeatMapSection = { id: string; name: string; zone: string; rows: number; blocks: number[]; numbering: "ltr" | "rtl" };
+export type SeatMap = { v: 1; zones: SeatZone[]; sections: SeatMapSection[]; removed: string[]; accessible: string[] };
+
+/** Row names from the front: A to Z, then AA, BB, CC… */
+export const rowName = (i: number) => (i < 26 ? String.fromCharCode(65 + i) : String.fromCharCode(65 + (i % 26)).repeat(Math.floor(i / 26) + 1));
+
+/**
+ * Turns a designed layout into seat-map sections (listed back to front, like the built-in plans) and counts
+ * seats per zone. Seat numbers run across the whole row, so seat ids (row + number) stay unique.
+ */
+export function compileSeatMap(map: SeatMap) {
+  const removed = new Set(map.removed), accessible = new Set(map.accessible);
+  const counts: Record<string, number> = {};
+  let rowIndex = 0;
+  const front: SeatSection[] = map.sections.map((sec) => {
+    const width = sec.blocks.reduce((a, b) => a + b, 0);
+    const rows = Array.from({ length: sec.rows }, () => {
+      const row = rowName(rowIndex++);
+      let pos = 0;
+      const blocks = sec.blocks.map((n, bi) => {
+        const seats: Seat[] = Array.from({ length: n }, () => {
+          const number = sec.numbering === "rtl" ? width - pos : pos + 1;
+          pos++;
+          const id = `${row}${number}`;
+          if (removed.has(id)) return { id: `${id}-gap`, row, number, state: "blocked" as const, hidden: true };
+          counts[sec.zone] = (counts[sec.zone] ?? 0) + 1;
+          return { id, row, number, state: "available" as const, accessible: accessible.has(id) };
+        });
+        const align = sec.blocks.length === 1 ? ("center" as const) : bi === 0 ? ("end" as const) : bi === sec.blocks.length - 1 ? ("start" as const) : ("center" as const);
+        return { seats, cols: n, align };
+      });
+      return { row, seats: blocks.flatMap((b, i) => (i ? [null, ...b.seats] : b.seats)), blocks };
+    });
+    return { tierId: sec.zone, title: sec.name, rows: rows.reverse() };
+  });
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  return { sections: front.reverse(), counts, total };
+}
+
 export function dbToEvent(d: DbEvent): EventItem {
+  if (d.seating === "reserved" && d.seat_map?.sections?.length) {
+    const { counts } = compileSeatMap(d.seat_map);
+    const base = dbToEvent({ ...d, seat_map: null, vip_price_pence: null });
+    return {
+      ...base,
+      seatPlan: "custom",
+      seatMap: d.seat_map,
+      tiers: d.seat_map.zones.filter((z) => counts[z.id]).map((z) => ({ id: z.id, name: z.name, pricePence: z.price_pence, remaining: counts[z.id] })),
+    };
+  }
   const vip = d.seating === "reserved" && d.vip_price_pence != null;
   const vipSeats = vip ? Math.min(d.capacity - 1, (d.capacity > 240 ? 20 : d.capacity > 120 ? 16 : 12) * 2) : 0;
   return {

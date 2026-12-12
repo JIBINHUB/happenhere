@@ -165,7 +165,7 @@ function Dashboard({ token, me, onSignOut }: { token: string; me: Organiser; onS
     <DashboardFrame label={me.company || me.name} title="Your dashboard" tabs={TABS} tab={tab} setTab={setTab} onSignOut={onSignOut} signOutLabel="Log out" error={error} loaded={loaded}>
       {tab === "overview" && <Overview bookings={bookings} events={events} dbCount={dbEvents.length} eventName={eventName} />}
       {tab === "events" && <Events api={api} dbEvents={dbEvents} reload={reload} defaultOrganiser={me.company || me.name} />}
-      {tab === "seats" && <Seats api={api} events={events.filter((e) => e.seating === "reserved")} />}
+      {tab === "seats" && <Seats api={api} events={events.filter((e) => e.seating === "reserved")} dbEvents={dbEvents} reload={reload} />}
       {tab === "customers" && <Customers bookings={bookings} eventName={eventName} />}
     </DashboardFrame>
   );
