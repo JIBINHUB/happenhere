@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import clsx from "clsx";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "./wordmark-paths";
-import { IBell, IChart, IHome, IMegaphone, IParty, ISearch, ITicket } from "./icons";
+import { IChart, IUser, IHome, IMegaphone, IParty, ISearch, ITicket } from "./icons";
 
 const NAV = [
   { href: "/", label: "Home", icon: IHome },
@@ -68,12 +68,9 @@ export function Nav() {
           {title !== "Home" && <p className="hidden truncate text-[20px] font-medium tracking-[-0.03em] sm:block">{title}</p>}
         </div>
         <div className="flex items-center gap-2">
-          {/* round bell like the search button, with a small badge on its corner */}
-          <Link href="/tickets" aria-label="Notifications, 3 new" className="soft-btn relative grid h-[52px] w-[52px] place-items-center rounded-full">
-            <IBell size={22} />
-            <span className="num brand-line absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px] font-semibold leading-none text-white ring-2 ring-[#0c0b16]">
-              3
-            </span>
+          {/* account: organisers and staff log in here */}
+          <Link href="/login" aria-label="Account and login" className="soft-btn grid h-[52px] w-[52px] place-items-center rounded-full">
+            <IUser size={22} />
           </Link>
           <Link href="/discover" aria-label="Search events" className="soft-btn grid h-[52px] w-[52px] place-items-center rounded-full">
             <ISearch size={22} />
