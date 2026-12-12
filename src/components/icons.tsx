@@ -129,6 +129,17 @@ export const IPlus = ({ className, size }: P) => (<svg {...svg(size)} className=
 export const IMinus = ({ className, size }: P) => (<svg {...svg(size)} className={className}><path {...line} d="M5 12h14" /></svg>);
 export const IX = ({ className, size }: P) => (<svg {...svg(size)} className={className}><path {...line} d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>);
 export const IAccess = ({ className, size }: P) => (<svg {...svg(size)} className={className}><path {...line} d="M12 3.6a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2zM6.5 8.8h11M12 8.8v5m0 0l-3 6.4m3-6.4l3 6.4" /></svg>);
+/** Wheelchair user (International Symbol of Access style) */
+export const IWheelchair = ({ className, size }: P) => (<svg {...svg(size)} className={className}><path fill="currentColor" d="M10.2 2.6a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8z" /><path {...line} strokeWidth={2.1} d="M10 8.2v5.6h5.2l2.6 5.4 1.6-.7M10 10.9h4.6M7.6 11.6a5.2 5.2 0 1 0 7.1 6.7" /></svg>);
+/** Seat (armchair, seen from the front) */
+export const ISeat = ({ className, size }: P) => (<svg {...svg(size)} className={className}><path {...line} d="M7 11V6.5A2.5 2.5 0 0 1 9.5 4h5A2.5 2.5 0 0 1 17 6.5V11M5 11.5a1.5 1.5 0 0 1 3 0V14h8v-2.5a1.5 1.5 0 0 1 3 0V17a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 17zM7.5 18.5V20.5M16.5 18.5V20.5" /></svg>);
+/** Row of seats */
+export const IRows = ({ className, size }: P) => (<svg {...svg(size)} className={className}><path {...line} d="M4 7h3M10.5 7h3M17 7h3M4 12h3M10.5 12h3M17 12h3M4 17h3M10.5 17h3M17 17h3" strokeWidth={2.4} /></svg>);
+/** Rounded "gap" (seat taken out) */
+export const IGap = ({ className, size }: P) => (<svg {...svg(size)} className={className}><rect {...line} x="5" y="5" width="14" height="14" rx="3.5" strokeDasharray="3 3" /><path {...line} d="M9.5 9.5l5 5M14.5 9.5l-5 5" /></svg>);
+/** Undo arrow */
+export const IUndo = ({ className, size }: P) => (<svg {...svg(size)} className={className}><path {...line} d="M8.5 6.5L4.5 10.5l4 4M5 10.5h9.5a5 5 0 0 1 0 10H11" /></svg>);
+
 export const IShield = ({ className, size }: P) => (<svg {...svg(size)} className={className}><path {...line} d="M12 3.2l6.6 2.6v5.4c0 4.3-2.8 7.8-6.6 9.6-3.8-1.8-6.6-5.3-6.6-9.6V5.8zM9.2 12l2 2 3.8-3.9" /></svg>);
 export const ISun = ({ className, size }: P) => (<svg {...svg(size)} className={className}><path {...line} d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></svg>);
 export const ISpark = ({ className, size }: P) => (<svg {...svg(size)} className={className}><path {...line} d="M13 3L5.5 13.5H11L10 21l7.5-10.5H12z" /></svg>);

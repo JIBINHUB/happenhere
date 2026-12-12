@@ -15,7 +15,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { EventItem, Seat, SeatSection, buildLayout, fmtDate, fmtTime, gbp, performancesFor } from "@/lib/data";
 import { useBooking } from "@/lib/booking";
 import { fetchOverrides, holdSeats } from "@/lib/seats-api";
-import { IAccess, IArrowLeft, IZoomIn, IZoomOut } from "@/components/icons";
+import { IAccess, IArrowLeft, IZoomIn, IZoomOut, IWheelchair } from "@/components/icons";
 import { Pill } from "@/components/ui";
 
 type Picked = { id: string; tierId: string; pricePence: number; section: string };
@@ -366,6 +366,8 @@ export function SeatPicker({ event }: { event: EventItem }) {
                           {seats.map((s, i) =>
                             s === null ? (
                               <span key={`gap-${i}`} className="w-4" aria-hidden />
+                            ) : s.hidden ? (
+                              <span key={s.id} className="h-[26px] w-[26px] shrink-0 md:h-[30px] md:w-[30px]" aria-hidden />
                             ) : (
                               <SeatButton
                                 key={s.id}
@@ -522,7 +524,7 @@ function SeatButton({ seat, selected, label, onClick }: { seat: NonNullable<Seat
         seat.accessible && !sold && !selected && "border-tickets text-tickets",
       )}
     >
-      {seat.accessible && !selected ? <IAccess size={13} /> : sold ? <span className="block h-[2px] w-2.5 rotate-45 bg-tint-2" aria-hidden /> : seat.number}
+      {seat.accessible && !selected ? <IWheelchair size={14} /> : sold ? <span className="block h-[2px] w-2.5 rotate-45 bg-tint-2" aria-hidden /> : seat.number}
     </button>
   );
 }

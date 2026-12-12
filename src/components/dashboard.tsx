@@ -9,6 +9,7 @@ import clsx from "clsx";
 import { DbEvent, EventItem, buildLayout, dbToEvent, fmtDate, fmtTime, gbp, performancesFor } from "@/lib/data";
 import type { ApiError, Booking, Perm, Res, SeatRow, SeatState } from "@/lib/admin-api";
 import { SeatDesigner } from "@/components/seat-designer";
+import { ICheck, IGap, IPlus, IRows, ISeat, IUndo, IWheelchair, IX } from "@/components/icons";
 
 export type ProgrammePatch = { layout?: { removed: string[]; accessible: string[] }; cover?: string; thumb?: string; poster?: string; lineup_photos?: Record<number, string>; prices?: Record<string, number> };
 
@@ -602,6 +603,14 @@ export function Seats({ api, events, dbEvents = [], reload, access }: { api: Das
     setPicked(new Set());
     await reload?.();
   };
+  /** Select a whole row or section; tapping again when all are chosen clears them */
+  const pickMany = (ids: string[]) => setPicked((p) => {
+    const n = new Set(p);
+    if (ids.length && ids.every((id) => n.has(id))) ids.forEach((id) => n.delete(id)); else ids.forEach((id) => n.add(id));
+    return n;
+  });
+  const selectable = arranging || canChange;
+  const idsOf = (seats: (typeof layout)[number]["rows"][number]["seats"]) => seats.filter((s): s is NonNullable<typeof s> => !!s && !s.hidden).map((s) => s.id);
   const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const apply = async (state: "sold" | "open" | "reset") => {
     const ids = [...picked];
@@ -649,6 +658,8 @@ export function Seats({ api, events, dbEvents = [], reload, access }: { api: Das
         {(Object.keys(SEAT_LABELS) as SeatView[]).map((k) => (
           <li key={k} className="flex items-center gap-2"><span className={clsx("h-4 w-4 rounded-[5px]", SEAT_COLORS[k])} />{SEAT_LABELS[k]} <span className="num text-fg-3">{counts[k]}</span></li>
         ))}
+        <li className="flex items-center gap-2"><span className="grid h-4 w-4 place-items-center rounded-[5px] border border-tickets text-tickets"><IWheelchair size={11} /></span>Wheelchair space <span className="num text-fg-3">{layout.reduce((n, sec) => n + sec.rows.reduce((m, r) => m + r.seats.filter((x) => x?.accessible && !x.hidden).length, 0), 0)}</span></li>
+        {arranging && <li className="flex items-center gap-2"><span className="grid h-4 w-4 place-items-center rounded-[5px] border border-dashed border-white/40 text-fg-3"><IX size={9} /></span>Taken out <span className="num text-fg-3">{edits.removed.length}</span></li>}
       </ul>
 
       <div className="card no-scrollbar overflow-x-auto rounded-[22px] p-5">
@@ -661,11 +672,32 @@ export function Seats({ api, events, dbEvents = [], reload, access }: { api: Das
           )}
           {layout.map((sec, si) => (
             <div key={si}>
-              <p className="label mb-2">{sec.title ?? event.tiers.find((t) => t.id === sec.tierId)?.name ?? sec.tierId}</p>
+              <div className="mb-2 flex items-center gap-3">
+                <p className="label">{sec.title ?? event.tiers.find((t) => t.id === sec.tierId)?.name ?? sec.tierId}</p>
+                {selectable && (() => {
+                  const ids = sec.rows.flatMap((r) => idsOf(r.seats));
+                  const all = ids.length > 0 && ids.every((id) => picked.has(id));
+                  return (
+                    <button type="button" onClick={() => pickMany(ids)} aria-pressed={all}
+                      className={clsx("flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium", all ? "bg-white text-[#111]" : "bg-tint text-fg-2 hover:text-white")}>
+                      <IRows size={13} />{all ? "Section selected" : "Select section"}
+                    </button>
+                  );
+                })()}
+              </div>
               <div className="space-y-1.5">
                 {sec.rows.map((row) => (
                   <div key={row.row} className="flex items-center justify-center gap-1">
-                    <span className="num w-7 shrink-0 text-[11px] text-fg-3">{row.row}</span>
+                    {selectable ? (() => {
+                      const ids = idsOf(row.seats);
+                      const all = ids.length > 0 && ids.every((id) => picked.has(id));
+                      return (
+                        <button type="button" onClick={() => pickMany(ids)} aria-pressed={all} title={`Select row ${row.row}`} aria-label={`Select row ${row.row}`}
+                          className={clsx("num mr-1 grid h-7 min-w-9 shrink-0 place-items-center rounded-full px-1.5 text-[11px] font-semibold", all ? "bg-white text-[#111]" : "bg-tint text-fg-2 hover:bg-white/20 hover:text-white")}>
+                          {row.row}
+                        </button>
+                      );
+                    })() : <span className="num w-7 shrink-0 text-[11px] text-fg-3">{row.row}</span>}
                     {row.seats.map((s, i) => {
                       if (!s) return <span key={`gap${i}`} className="w-3" />;
                       if (s.hidden) return <span key={s.id} className="h-7 w-7 shrink-0" />;
@@ -673,10 +705,10 @@ export function Seats({ api, events, dbEvents = [], reload, access }: { api: Das
                       const r = byId.get(s.id);
                       const out = arranging && removedSet.has(s.id);
                       return (
-                        <button key={s.id} type="button" onClick={() => (arranging || canChange) && toggle(s.id)} aria-pressed={picked.has(s.id)}
+                        <button key={s.id} type="button" onClick={() => selectable && toggle(s.id)} aria-pressed={picked.has(s.id)}
                           title={`${s.id} · ${out ? "Taken out of the plan" : SEAT_LABELS[v]}${s.accessible ? " · wheelchair space" : ""}${r?.name ? ` · ${r.name} (${r.email})` : ""}`}
-                          className={clsx("num grid h-7 w-7 shrink-0 place-items-center rounded-[7px] text-[9.5px] transition-transform", out ? "border border-dashed border-white/40 text-fg-3" : SEAT_COLORS[v], s.accessible && !out && "underline decoration-2 underline-offset-2", picked.has(s.id) && "scale-110 ring-2 ring-white ring-offset-2 ring-offset-[#14143a]")}>
-                          {s.accessible && !out ? "♿" : s.number}
+                          className={clsx("num grid h-7 w-7 shrink-0 place-items-center rounded-[7px] text-[9.5px] transition-transform", out ? "border border-dashed border-white/40 text-fg-3" : SEAT_COLORS[v], s.accessible && !out && v === "free" && "border-tickets text-tickets", picked.has(s.id) && "scale-110 ring-2 ring-white ring-offset-2 ring-offset-[#14143a]")}>
+                          {out ? <IX size={12} /> : s.accessible ? <IWheelchair size={14} /> : s.number}
                         </button>
                       );
                     })}
@@ -691,29 +723,47 @@ export function Seats({ api, events, dbEvents = [], reload, access }: { api: Das
       {msg && <p className="text-[14px] text-track-fg">{msg}</p>}
 
       {arranging ? <div className="sticky bottom-24 z-10 rounded-[22px] bg-[#1b1b55]/95 p-4 shadow-2xl backdrop-blur md:bottom-6">
-        <p className="text-[14px]">{picked.size ? <><b>{picked.size}</b> selected: <span className="num text-fg-2">{[...picked].join(", ")}</span></> : <span className="text-fg-3">Tap seats to arrange them.</span>}</p>
+        <SelectedLine picked={picked} hint="Tap seats, a row letter or “Select section”." />
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" disabled={!picked.size || busy} onClick={() => arrange("remove")} className="rounded-full bg-flame px-4 py-2.5 text-[14px] font-semibold text-white disabled:opacity-40">Take out of plan</button>
-          <button type="button" disabled={!picked.size || busy} onClick={() => arrange("restore")} className="rounded-full bg-white px-4 py-2.5 text-[14px] font-semibold text-[#111] disabled:opacity-40">Put back</button>
-          <button type="button" disabled={!picked.size || busy} onClick={() => arrange("wheelchair")} className="rounded-full bg-tint px-4 py-2.5 text-[14px] disabled:opacity-40">♿ Wheelchair space</button>
-          <button type="button" disabled={!picked.size || busy} onClick={() => arrange("nowheelchair")} className="rounded-full bg-tint px-4 py-2.5 text-[14px] disabled:opacity-40">Not wheelchair</button>
-          {picked.size > 0 && <button type="button" onClick={() => setPicked(new Set())} className="px-3 py-2.5 text-[14px] text-fg-3">Clear</button>}
+          <ToolButton icon={<IGap size={17} />} tone="flame" disabled={!picked.size || busy} onClick={() => arrange("remove")}>Take out</ToolButton>
+          <ToolButton icon={<IPlus size={17} />} tone="white" disabled={!picked.size || busy} onClick={() => arrange("restore")}>Put back</ToolButton>
+          <ToolButton icon={<IWheelchair size={17} />} tone="blue" disabled={!picked.size || busy} onClick={() => arrange("wheelchair")}>Wheelchair space</ToolButton>
+          <ToolButton icon={<ISeat size={17} />} disabled={!picked.size || busy} onClick={() => arrange("nowheelchair")}>Normal seat</ToolButton>
+          {picked.size > 0 && <ToolButton icon={<IX size={15} />} ghost onClick={() => setPicked(new Set())}>Clear</ToolButton>}
         </div>
       </div> : !canChange ? <p className="text-[13px] text-fg-3">This login can see the seats but not change them.</p> : <div className="sticky bottom-24 z-10 rounded-[22px] bg-[#1b1b55]/95 p-4 shadow-2xl backdrop-blur md:bottom-6">
-        <p className="text-[14px]">{picked.size ? <><b>{picked.size}</b> selected: <span className="num text-fg-2">{[...picked].join(", ")}</span></> : <span className="text-fg-3">Tap seats to select them.</span>}</p>
+        <SelectedLine picked={picked} hint="Tap seats, a row letter or “Select section”." />
         {pickedInfo.length > 0 && (
           <ul className="mt-2 space-y-1 text-[13px] text-fg-2">
             {pickedInfo.map((r) => <li key={r.seat_id}><span className="num">{r.seat_id}</span> · {r.name} · {r.email} · <span className="num">{r.booking_ref}</span></li>)}
           </ul>
         )}
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" disabled={!picked.size || busy} onClick={() => apply("sold")} className="rounded-full bg-flame px-4 py-2.5 text-[14px] font-semibold text-white disabled:opacity-40">Mark sold</button>
-          <button type="button" disabled={!picked.size || busy} onClick={() => apply("open")} className="rounded-full bg-white px-4 py-2.5 text-[14px] font-semibold text-[#111] disabled:opacity-40">Make available</button>
-          <button type="button" disabled={!picked.size || busy} onClick={() => apply("reset")} className="rounded-full bg-tint px-4 py-2.5 text-[14px] disabled:opacity-40">Reset to venue plan</button>
-          {picked.size > 0 && <button type="button" onClick={() => setPicked(new Set())} className="px-3 py-2.5 text-[14px] text-fg-3">Clear</button>}
+          <ToolButton icon={<ICheck size={17} />} tone="flame" disabled={!picked.size || busy} onClick={() => apply("sold")}>Mark sold</ToolButton>
+          <ToolButton icon={<ISeat size={17} />} tone="white" disabled={!picked.size || busy} onClick={() => apply("open")}>Make available</ToolButton>
+          <ToolButton icon={<IUndo size={17} />} disabled={!picked.size || busy} onClick={() => apply("reset")}>Reset to venue plan</ToolButton>
+          {picked.size > 0 && <ToolButton icon={<IX size={15} />} ghost onClick={() => setPicked(new Set())}>Clear</ToolButton>}
         </div>
       </div>}
     </div>
+  );
+}
+
+function SelectedLine({ picked, hint }: { picked: Set<string>; hint: string }) {
+  if (!picked.size) return <p className="text-[14px] text-fg-3">{hint}</p>;
+  const ids = [...picked];
+  return (
+    <p className="text-[14px]"><b>{ids.length}</b> seat{ids.length === 1 ? "" : "s"} selected: <span className="num text-fg-2">{ids.slice(0, 24).join(", ")}{ids.length > 24 ? ` and ${ids.length - 24} more` : ""}</span></p>
+  );
+}
+
+function ToolButton({ icon, children, tone, ghost, disabled, onClick }: { icon: React.ReactNode; children: React.ReactNode; tone?: "flame" | "white" | "blue"; ghost?: boolean; disabled?: boolean; onClick: () => void }) {
+  return (
+    <button type="button" disabled={disabled} onClick={onClick}
+      className={clsx("flex items-center gap-2 rounded-full px-4 py-2.5 text-[14px] font-semibold disabled:opacity-40",
+        ghost ? "text-fg-3 hover:text-white" : tone === "flame" ? "bg-flame text-white" : tone === "white" ? "bg-white text-[#111]" : tone === "blue" ? "bg-tickets text-white" : "bg-tint text-white")}>
+      {icon}{children}
+    </button>
   );
 }
 
