@@ -1,14 +1,27 @@
 import { imagesBucket } from "@/lib/r2";
 
-/** Serves uploaded event images from R2. Keys are random, so files never change and can be cached for a year. */
+/**
+ * Serves images from Leaf Storage (the brittix-images bucket): event posters uploaded in the dashboards
+ * (events/<random>.jpg, never change, cached a year) and the website's own photos (site/..., cached a day).
+ * The old addresses (/photos/..., /people/..., /artists/..., /events/<slug>/<file>.jpg) are rewritten here in next.config.ts.
+ */
+const UPLOAD = /^events\/[0-9a-f-]{36}\.(jpg|png|webp)$/;
+const SITE = /^site\/((photos|people)\/(sm\/)?[a-z0-9-]+|artists\/[a-z0-9-]+|events\/[a-z0-9-]+\/[a-z0-9-]+)\.(jpg|png|webp)$/;
+const TYPES: Record<string, string> = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" };
+
 export async function GET(_req: Request, { params }: { params: Promise<{ key: string[] }> }) {
   const { key } = await params;
   const path = key.join("/");
-  if (!/^events\/[0-9a-f-]{36}\.(jpg|png|webp)$/.test(path)) return new Response("Not found", { status: 404 });
+  const upload = UPLOAD.test(path);
+  if (!upload && !SITE.test(path)) return new Response("Not found", { status: 404 });
   const bucket = await imagesBucket();
   const obj = bucket && (await bucket.get(path));
   if (!obj) return new Response("Not found", { status: 404 });
   return new Response(obj.body, {
-    headers: { "content-type": obj.httpMetadata?.contentType ?? "image/jpeg", "cache-control": "public, max-age=31536000, immutable", etag: obj.httpEtag },
+    headers: {
+      "content-type": obj.httpMetadata?.contentType ?? TYPES[path.split(".").pop()!] ?? "image/jpeg",
+      "cache-control": upload ? "public, max-age=31536000, immutable" : "public, max-age=86400",
+      etag: obj.httpEtag,
+    },
   });
 }

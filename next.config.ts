@@ -10,6 +10,15 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
     unoptimized: true,
   },
+  // The website's photos live in Leaf Storage (the brittix-images bucket, under site/); keep their old addresses working
+  async rewrites() {
+    return [
+      { source: "/photos/:path*", destination: "/img/site/photos/:path*" },
+      { source: "/people/:path*", destination: "/img/site/people/:path*" },
+      { source: "/artists/:path*", destination: "/img/site/artists/:path*" },
+      { source: "/events/:slug/:file([a-z0-9-]+\\.(?:jpg|png|webp))", destination: "/img/site/events/:slug/:file" },
+    ];
+  },
 };
 
 export default nextConfig;

@@ -213,7 +213,7 @@ function Organisers({ pin, organisers, dbEvents, bookings, reload }: { pin: stri
 /* ---------- Storage ---------- */
 
 const MB = 1024 * 1024, GB = 1024 * MB;
-// Free allowances: Supabase free plan database and Cloudflare R2 free tier
+// Free allowances: live database (500 MB) and Leaf Storage (10 GB)
 const DB_LIMIT = 500 * MB, R2_LIMIT = 10 * GB;
 const size = (b: number) => (b >= GB ? `${(b / GB).toFixed(2)} GB` : b >= MB ? `${(b / MB).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 
@@ -236,39 +236,97 @@ function Meter({ title, used, limit, note, children }: { title: string; used: nu
   );
 }
 
+type Part = { bytes: number; files: number };
+type Leaf = { site: Part; events: Part; backups: Part };
+
 function Storage({ pin }: { pin: string }) {
   const [db, setDb] = useState<StorageInfo | null>(null);
-  const [r2, setR2] = useState<{ bytes: number; files: number } | null | undefined>(undefined);
+  const [leaf, setLeaf] = useState<Leaf | null | undefined>(undefined);
+  const [backups, setBackups] = useState<{ key: string; bytes: number }[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
-  useEffect(() => {
+  const auth = useMemo(() => ({ "x-owner-pin": pin }), [pin]);
+
+  const load = useCallback(() => {
     adminStorage(pin).then((r) => (r.ok ? setDb(r.data) : setError(errorText(r.error))));
-    fetch("/api/storage", { headers: { "x-owner-pin": pin }, cache: "no-store" })
-      .then((r) => r.json()).then((j: { r2?: { bytes: number; files: number } | null }) => setR2(j.r2 ?? null)).catch(() => setR2(null));
-  }, [pin]);
+    fetch("/api/storage", { headers: auth, cache: "no-store" })
+      .then((r) => r.json()).then((j: { r2?: Leaf | null }) => setLeaf(j.r2 ?? null)).catch(() => setLeaf(null));
+    fetch("/api/backup", { headers: auth, cache: "no-store" })
+      .then((r) => r.json()).then((j: { backups?: { key: string; bytes: number }[] }) => setBackups(j.backups ?? [])).catch(() => {});
+  }, [pin, auth]);
+  useEffect(load, [load]);
+
+  const backUp = async () => {
+    setBusy(true);
+    const r = await fetch("/api/backup", { method: "POST", headers: auth }).catch(() => null);
+    setBusy(false);
+    setMsg(r?.ok ? "Backup saved in Leaf Storage." : "Couldn't make a backup. Please try again.");
+    load();
+  };
+  const download = async (key: string) => {
+    const r = await fetch(`/api/backup?key=${encodeURIComponent(key)}`, { headers: auth });
+    if (!r.ok) return setMsg("Couldn't download that backup.");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(await r.blob());
+    a.download = key.slice(8);
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  const when = (key: string) => {
+    const m = key.match(/brittix-(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-(\d{2})/);
+    return m ? new Date(`${m[1]}T${m[2]}:${m[3]}:${m[4]}Z`).toLocaleString("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : key;
+  };
+
   if (error) return <p className="text-flame-2">{error}</p>;
+  const used = leaf ? leaf.site.bytes + leaf.events.bytes + leaf.backups.bytes : 0;
+  const rows: [string, Part][] = leaf ? [["Website photos", leaf.site], ["Event posters", leaf.events], ["Data backups", leaf.backups]] : [];
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+      {leaf === undefined ? <div className="card rounded-[22px] p-5 text-fg-3">Loading Leaf Storage…</div>
+        : leaf ? (
+          <Meter title="Leaf Storage" used={used} limit={R2_LIMIT} note="All images and data backups.">
+            <ul className="mt-4 divide-y divide-white/8 text-[13.5px]">
+              {rows.map(([name, p]) => (
+                <li key={name} className="flex justify-between py-2"><span>{name} <span className="num text-fg-3">· {p.files} file{p.files === 1 ? "" : "s"}</span></span><span className="num text-fg-2">{p.bytes ? size(p.bytes) : "0 KB"}</span></li>
+              ))}
+            </ul>
+          </Meter>
+        ) : (
+          <div className="card rounded-[22px] p-5">
+            <p className="text-[16px] font-semibold">Leaf Storage</p>
+            <p className="mt-3 text-[14px] text-fg-2">Leaf Storage isn&apos;t switched on yet.</p>
+          </div>
+        )}
       {db ? (
-        <Meter title="Database (Supabase)" used={db.db_bytes} limit={DB_LIMIT} note="Events, bookings, customers, seats and organisers. Free plan allowance.">
+        <Meter title="Live data" used={db.db_bytes} limit={DB_LIMIT} note="Events, bookings, customers, seats and organisers the website uses right now.">
           <ul className="mt-4 divide-y divide-white/8 text-[13.5px]">
             {db.tables.map((t) => (
               <li key={t.name} className="flex justify-between py-2"><span>{t.name} <span className="num text-fg-3">· {t.rows} rows</span></span><span className="num text-fg-2">{size(t.bytes)}</span></li>
             ))}
           </ul>
         </Meter>
-      ) : <div className="card rounded-[22px] p-5 text-fg-3">Loading database…</div>}
-      {r2 === undefined ? <div className="card rounded-[22px] p-5 text-fg-3">Loading R2…</div>
-        : r2 ? (
-          <Meter title="Images (Cloudflare R2)" used={r2.bytes} limit={R2_LIMIT} note="Event posters and photos uploaded in the dashboards. Free tier allowance.">
-            <p className="num mt-4 text-[13.5px]">{r2.files} image{r2.files === 1 ? "" : "s"} stored</p>
-          </Meter>
-        ) : (
-          <div className="card rounded-[22px] p-5">
-            <p className="text-[16px] font-semibold">Images (Cloudflare R2)</p>
-            <p className="mt-3 text-[14px] text-fg-2">R2 isn&apos;t switched on yet. Until it is, uploaded posters are saved inside the database.</p>
+      ) : <div className="card rounded-[22px] p-5 text-fg-3">Loading live data…</div>}
+      <div className="card rounded-[22px] p-5 lg:col-span-2">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-[16px] font-semibold">Data backups</p>
+            <p className="mt-1 text-[13px] text-fg-3">A full copy of events, bookings, customers, seats and organisers, saved in Leaf Storage.</p>
           </div>
+          <button type="button" onClick={backUp} disabled={busy || !leaf} className="rounded-full bg-white px-5 py-2.5 text-[14px] font-semibold text-[#111] disabled:opacity-40">{busy ? "Backing up…" : "Back up now"}</button>
+        </div>
+        {msg && <p className="mt-3 text-[14px] text-track-fg">{msg}</p>}
+        {backups.length === 0 ? <p className="mt-4 text-[14px] text-fg-3">No backups yet.</p> : (
+          <ul className="mt-3 divide-y divide-white/8 text-[13.5px]">
+            {backups.slice(0, 20).map((b) => (
+              <li key={b.key} className="flex items-center justify-between gap-3 py-2.5">
+                <span className="num">{when(b.key)} <span className="text-fg-3">· {size(b.bytes)}</span></span>
+                <button type="button" onClick={() => download(b.key)} className="rounded-full bg-tint px-3.5 py-1.5 text-[13px] hover:bg-tint-2">Download</button>
+              </li>
+            ))}
+          </ul>
         )}
-      <p className="text-[12.5px] text-fg-3 lg:col-span-2">The website&apos;s own photos (about 13 MB) are part of the site itself on Cloudflare and don&apos;t use either allowance.</p>
+      </div>
     </div>
   );
 }
