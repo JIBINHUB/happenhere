@@ -69,7 +69,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
   const [holding, setHolding] = useState(false);
   const [qtyPlain, setQty] = useState(2);
   // Age-priced events: how many of each ticket type; VIP seats come from the VIP rows, the rest from the stalls
-  const [counts, setCounts] = useState<Record<string, number>>({ vip: 0, adult: 2, child: 0 });
+  const [counts, setCounts] = useState<Record<string, number>>({ vip: 0, adult: 0, child: 0 });
   const qty = ages ? Object.values(counts).reduce((a, b) => a + b, 0) : qtyPlain;
   const quotaFor = (section: SeatSection) => (!ages ? qty : section.tierId === "vip" ? counts.vip ?? 0 : (counts.adult ?? 0) + (counts.child ?? 0));
   const [askQty, setAskQty] = useState(true);
