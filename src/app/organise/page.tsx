@@ -24,6 +24,7 @@ export default function Organise() {
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Pill variant="white" size="lg" href="/organise/dashboard">Start selling</Pill>
+            <Pill variant="ghost" size="lg" href="/organise/dashboard">Organiser login</Pill>
             <Pill variant="ghost" size="lg" href="/make-it-happen">See community demand</Pill>
           </div>
         </div>
