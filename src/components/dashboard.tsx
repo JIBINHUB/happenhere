@@ -10,11 +10,15 @@ import { DbEvent, EventItem, buildLayout, dbToEvent, fmtDate, fmtTime, gbp, perf
 import type { ApiError, Booking, Perm, Res, SeatRow, SeatState } from "@/lib/admin-api";
 import { SeatDesigner } from "@/components/seat-designer";
 
+export type ProgrammePatch = { layout?: { removed: string[]; accessible: string[] }; cover?: string; thumb?: string; poster?: string; lineup_photos?: Record<number, string>; prices?: Record<string, number> };
+
 export type DashApi = {
   saveEvent: (e: DbEvent) => Promise<Res<unknown>>;
   deleteEvent: (slug: string) => Promise<Res<unknown>>;
   seats: (slug: string, perf: string) => Promise<Res<{ seats: SeatRow[] }>>;
   setSeats: (slug: string, perf: string, seats: string[], state: SeatState) => Promise<Res<{ changed?: string[]; skipped?: string[] }>>;
+  /** Pictures, prices of a built-in event (e.g. Magic Star Night) */
+  updateProgramme: (slug: string, patch: ProgrammePatch) => Promise<Res<unknown>>;
   /** Headers that prove who is uploading an image (owner PIN or organiser token). */
   uploadAuth: Record<string, string>;
 };
@@ -253,7 +257,15 @@ export function Events({ api, dbEvents, reload, managed = [], defaultOrganiser =
     reload();
   };
 
-  if (draft) return <EventForm upload={(b) => uploadImage(b, api.uploadAuth)} draft={draft} setDraft={setDraft} save={save} saving={saving} msg={msg} cancel={() => { setDraft(null); setMsg(""); }} />;
+  if (draft) {
+    const row = draft.limited ? dbEvents.find((e) => e.slug === draft.slug) : undefined;
+    return (
+      <div className="space-y-5">
+        <EventForm upload={(b) => uploadImage(b, api.uploadAuth)} draft={draft} setDraft={setDraft} save={save} saving={saving} msg={msg} cancel={() => { setDraft(null); setMsg(""); }} />
+        {row?.details && <ProgrammeEditor row={row} api={api} reload={reload} canPrices={can(access, row.slug, "change_prices")} />}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">
@@ -333,7 +345,7 @@ function Programme({ e }: { e: EventItem }) {
             {e.poster && <a href={e.poster} target="_blank" rel="noreferrer" className="rounded-full bg-tint px-4 py-2 text-[13px] hover:bg-tint-2">Programme poster</a>}
             {e.seatPlanImage && <a href={e.seatPlanImage} target="_blank" rel="noreferrer" className="rounded-full bg-tint px-4 py-2 text-[13px] hover:bg-tint-2">Venue seating plan</a>}
           </div>
-          <p className="text-[12px] text-fg-3">To change the date, prices or text of this programme, contact Brittix.</p>
+          <p className="text-[12px] text-fg-3">To change the text, date, pictures or prices, press <b className="text-fg-2">Edit</b> next to this event in the list below.</p>
         </div>
       </div>
     </div>
@@ -349,6 +361,72 @@ export function Field({ label, children, className }: { label: string; children:
   );
 }
 export const inputCls = "h-12 w-full rounded-[16px] border border-hair bg-tint px-4 text-[15px] outline-none placeholder:text-fg-3 focus:border-white/40";
+
+/** Pictures and ticket prices of a built-in event. Each change is saved straight away. */
+function ProgrammeEditor({ row, api, reload, canPrices }: { row: DbEvent; api: DashApi; reload: () => Promise<void>; canPrices: boolean }) {
+  const d = row.details!;
+  const [busy, setBusy] = useState<string | null>(null);
+  const [msg, setMsg] = useState("");
+  const [prices, setPrices] = useState<Record<string, string>>(() => Object.fromEntries(d.tiers.map((t) => [t.id, String(t.pricePence / 100)])));
+  const send = async (patch: ProgrammePatch, done: string) => {
+    const r = await api.updateProgramme(row.slug, patch);
+    setMsg(r.ok ? done : errorText(r.error, r.message));
+    if (r.ok) await reload();
+  };
+  const pick = async (key: string, file: File | undefined, patch: (url: string) => ProgrammePatch) => {
+    if (!file) return;
+    setBusy(key);
+    try {
+      const url = await uploadImage(await shrinkImage(file), api.uploadAuth);
+      if (!url) setMsg("Couldn't upload the picture. Please try again.");
+      else await send(patch(url), "Picture changed. It shows on the website now.");
+    } catch { setMsg("That file isn't a picture we can use."); }
+    setBusy(null);
+  };
+  const pics: { key: string; label: string; src?: string; patch: (u: string) => ProgrammePatch }[] = [
+    { key: "cover", label: "Main poster (top of the event page)", src: row.image || d.cover, patch: (u) => ({ cover: u }) },
+    { key: "thumb", label: "Card picture (home page, tickets)", src: d.thumb ?? d.cover, patch: (u) => ({ thumb: u }) },
+    ...(d.poster ? [{ key: "poster", label: "Programme poster", src: d.poster, patch: (u: string) => ({ poster: u }) }] : []),
+    ...(d.lineup ?? []).map((l, i) => ({ key: `lineup${i}`, label: l.name, src: l.photo, patch: (u: string) => ({ lineup_photos: { [i]: u } }) })),
+  ];
+  return (
+    <div className="card space-y-5 rounded-[22px] p-5 md:p-7">
+      <div>
+        <p className="text-[20px] font-semibold">Pictures{canPrices && " and prices"}</p>
+        <p className="mt-1 text-[13.5px] text-fg-3">Changes are saved as soon as you make them.</p>
+      </div>
+      {msg && <p role="status" className="rounded-[14px] bg-tint px-4 py-3 text-[14px]">{msg}</p>}
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        {pics.map((p) => (
+          <label key={p.key} className="group block cursor-pointer">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {p.src ? <img src={p.src} alt="" className="aspect-[3/4] w-full rounded-[16px] object-cover" /> : <span className="grid aspect-[3/4] place-items-center rounded-[16px] bg-tint text-fg-3">No picture</span>}
+            <span className="mt-2 block text-[13px] leading-snug">{p.label}</span>
+            <span className="mt-1 inline-block rounded-full bg-white px-3 py-1 text-[12.5px] font-semibold text-[#111] group-hover:bg-white/90">{busy === p.key ? "Uploading…" : "Change"}</span>
+            <input type="file" accept="image/*" className="sr-only" disabled={!!busy} onChange={(e) => { pick(p.key, e.target.files?.[0], p.patch); e.target.value = ""; }} />
+          </label>
+        ))}
+      </div>
+      {canPrices && (
+        <form className="space-y-3 border-t border-hair pt-5" onSubmit={(e) => {
+          e.preventDefault();
+          send({ prices: Object.fromEntries(d.tiers.map((t) => [t.id, Math.round(Number(prices[t.id]) * 100)])) }, "Prices saved. New bookings use them straight away.");
+        }}>
+          <p className="text-[16px] font-semibold">Ticket prices</p>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            {d.tiers.map((t) => (
+              <Field key={t.id} label={`${t.name} £${t.note ? ` · ${t.note}` : ""}`}>
+                <input type="number" min={0} step="0.01" required className={inputCls} value={prices[t.id] ?? ""} onChange={(e) => setPrices({ ...prices, [t.id]: e.target.value })} />
+              </Field>
+            ))}
+          </div>
+          <p className="text-[12.5px] text-fg-3">Tickets already booked keep the price they were bought at.</p>
+          <button type="submit" className="h-11 rounded-full bg-white px-6 text-[14px] font-semibold text-[#111]">Save prices</button>
+        </form>
+      )}
+    </div>
+  );
+}
 
 function EventForm({ upload, draft, setDraft, save, saving, msg, cancel }: { upload: (b: Blob) => Promise<string | null>; draft: Draft; setDraft: (d: Draft) => void; save: () => void; saving: boolean; msg: string; cancel: () => void }) {
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setDraft({ ...draft, [k]: v });
@@ -420,7 +498,7 @@ function EventForm({ upload, draft, setDraft, save, saving, msg, cancel }: { upl
           </div>
         </Field>
       </div>
-      {draft.limited !== "granted" && <label className="flex items-center gap-3 text-[15px]">
+      {<label className="flex items-center gap-3 text-[15px]">
         <input type="checkbox" checked={draft.onSale} onChange={(e) => set("onSale", e.target.checked)} className="h-5 w-5 accent-[#ff5a24]" />
         {draft.limited === "builtin" ? "On sale (off shows it as coming soon)" : "On sale (show it on the website)"}
       </label>}
@@ -456,6 +534,7 @@ export function Seats({ api, events, dbEvents = [], reload, access }: { api: Das
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  const [arranging, setArranging] = useState(false);
 
   const load = useCallback(async () => {
     if (!event || !perf) return;
@@ -463,12 +542,18 @@ export function Seats({ api, events, dbEvents = [], reload, access }: { api: Das
     if (r.ok) setRows(r.data.seats);
     else setMsg(errorText(r.error));
   }, [api, event, perf]);
-  useEffect(() => { setPicked(new Set()); setMsg(""); load(); }, [load]);
+  // Clear the selection when the event or show changes, not when the data reloads after a save
+  useEffect(() => { setPicked(new Set()); setMsg(""); }, [slug, perf]);
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => setArranging(false), [slug]);
 
   if (!event) return <p className="text-fg-3">No seated events yet. Make one in Events and choose “Seated”.</p>;
   // Layouts are designed only for dashboard-made events; built-in events keep their venue plan
   const dbEvent = dbEvents.find((e) => e.slug === event.slug && !e.builtin && can(access, e.slug, "manage_layout"));
   const canChange = can(access, event.slug, "block_seats");
+  // Built-in venue plans (like Magic Star Night) can have seats taken out, put back, or marked for wheelchairs
+  const builtinRow = dbEvents.find((e) => e.slug === event.slug && e.builtin && e.details && can(access, e.slug, "manage_layout"));
+  const edits = event.layoutEdits ?? { removed: [], accessible: [] };
 
   if (designing && dbEvent) {
     return (
@@ -484,7 +569,9 @@ export function Seats({ api, events, dbEvents = [], reload, access }: { api: Das
 
   // Designed layouts and the Quad are drawn from the stage end: stage at the top, front row first
   const stageTop = event.seatPlan === "custom" || event.seatPlan === "quad";
-  const built = buildLayout(event.seatPlan, event);
+  // While arranging, taken-out seats are shown (dashed) so they can be put back
+  const built = buildLayout(event.seatPlan, arranging ? { ...event, layoutEdits: { removed: [], accessible: edits.accessible } } : event);
+  const removedSet = new Set(edits.removed);
   const layout = stageTop ? [...built].reverse().map((sec) => ({ ...sec, rows: [...sec.rows].reverse() })) : built;
   const byId = new Map(rows.map((r) => [r.seat_id, r]));
   const view = (id: string, planSold: boolean): SeatView => {
@@ -497,6 +584,24 @@ export function Seats({ api, events, dbEvents = [], reload, access }: { api: Das
   const counts: Record<SeatView, number> = { free: 0, plan: 0, customer: 0, owner: 0, held: 0, opened: 0 };
   layout.forEach((sec) => sec.rows.forEach((row) => row.seats.forEach((s) => { if (s && !s.hidden) counts[view(s.id, s.state !== "available")]++; })));
 
+  const arrange = async (what: "remove" | "restore" | "wheelchair" | "nowheelchair") => {
+    if (!builtinRow) return;
+    const ids = [...picked];
+    const removed = new Set(edits.removed), accessible = new Set(edits.accessible);
+    ids.forEach((id) => {
+      if (what === "remove") removed.add(id);
+      if (what === "restore") removed.delete(id);
+      if (what === "wheelchair") accessible.add(id);
+      if (what === "nowheelchair") accessible.delete(id);
+    });
+    setBusy(true);
+    const r = await api.updateProgramme(event.slug, { layout: { removed: [...removed], accessible: [...accessible] } });
+    setBusy(false);
+    if (!r.ok) return setMsg(errorText(r.error, r.message));
+    setMsg(`${ids.length} seat${ids.length === 1 ? "" : "s"} ${what === "remove" ? "taken out of the plan" : what === "restore" ? "put back" : what === "wheelchair" ? "marked as wheelchair spaces" : "no longer marked for wheelchairs"}. Customers see it straight away.`);
+    setPicked(new Set());
+    await reload?.();
+  };
   const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const apply = async (state: "sold" | "open" | "reset") => {
     const ids = [...picked];
@@ -528,8 +633,17 @@ export function Seats({ api, events, dbEvents = [], reload, access }: { api: Das
         </Field>
         {dbEvent && !dbEvent.builtin ? (
           <button type="button" onClick={() => setDesigning(true)} className="h-12 rounded-full bg-white px-5 text-[14px] font-semibold text-[#111] hover:bg-white/90">Design seat layout</button>
+        ) : builtinRow ? (
+          <button type="button" onClick={() => { setArranging(!arranging); setPicked(new Set()); setMsg(""); }} aria-pressed={arranging}
+            className={clsx("h-12 rounded-full px-5 text-[14px] font-semibold", arranging ? "bg-flame text-white" : "bg-white text-[#111] hover:bg-white/90")}>
+            {arranging ? "Done arranging" : "Arrange seats"}
+          </button>
         ) : <p className="pb-3 text-[12.5px] text-fg-3">Venue plan built into the site</p>}
       </div>
+
+      {arranging && <p className="rounded-[14px] bg-tint px-4 py-3 text-[13.5px] text-fg-2">
+        <b className="text-white">Arranging seats.</b> Tap seats, then take them out of the plan (they become a gap), put them back, or mark them as wheelchair spaces. Dashed seats are taken out. Seats a customer has booked can&apos;t be taken out.
+      </p>}
 
       <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[12.5px] text-fg-2">
         {(Object.keys(SEAT_LABELS) as SeatView[]).map((k) => (
@@ -557,11 +671,12 @@ export function Seats({ api, events, dbEvents = [], reload, access }: { api: Das
                       if (s.hidden) return <span key={s.id} className="h-7 w-7 shrink-0" />;
                       const v = view(s.id, s.state !== "available");
                       const r = byId.get(s.id);
+                      const out = arranging && removedSet.has(s.id);
                       return (
-                        <button key={s.id} type="button" onClick={() => canChange && toggle(s.id)} aria-pressed={picked.has(s.id)}
-                          title={`${s.id} · ${SEAT_LABELS[v]}${r?.name ? ` · ${r.name} (${r.email})` : ""}`}
-                          className={clsx("num grid h-7 w-7 shrink-0 place-items-center rounded-[7px] text-[9.5px] transition-transform", SEAT_COLORS[v], picked.has(s.id) && "scale-110 ring-2 ring-white ring-offset-2 ring-offset-[#14143a]")}>
-                          {s.number}
+                        <button key={s.id} type="button" onClick={() => (arranging || canChange) && toggle(s.id)} aria-pressed={picked.has(s.id)}
+                          title={`${s.id} · ${out ? "Taken out of the plan" : SEAT_LABELS[v]}${s.accessible ? " · wheelchair space" : ""}${r?.name ? ` · ${r.name} (${r.email})` : ""}`}
+                          className={clsx("num grid h-7 w-7 shrink-0 place-items-center rounded-[7px] text-[9.5px] transition-transform", out ? "border border-dashed border-white/40 text-fg-3" : SEAT_COLORS[v], s.accessible && !out && "underline decoration-2 underline-offset-2", picked.has(s.id) && "scale-110 ring-2 ring-white ring-offset-2 ring-offset-[#14143a]")}>
+                          {s.accessible && !out ? "♿" : s.number}
                         </button>
                       );
                     })}
@@ -575,7 +690,16 @@ export function Seats({ api, events, dbEvents = [], reload, access }: { api: Das
 
       {msg && <p className="text-[14px] text-track-fg">{msg}</p>}
 
-      {!canChange ? <p className="text-[13px] text-fg-3">This login can see the seats but not change them.</p> : <div className="sticky bottom-24 z-10 rounded-[22px] bg-[#1b1b55]/95 p-4 shadow-2xl backdrop-blur md:bottom-6">
+      {arranging ? <div className="sticky bottom-24 z-10 rounded-[22px] bg-[#1b1b55]/95 p-4 shadow-2xl backdrop-blur md:bottom-6">
+        <p className="text-[14px]">{picked.size ? <><b>{picked.size}</b> selected: <span className="num text-fg-2">{[...picked].join(", ")}</span></> : <span className="text-fg-3">Tap seats to arrange them.</span>}</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" disabled={!picked.size || busy} onClick={() => arrange("remove")} className="rounded-full bg-flame px-4 py-2.5 text-[14px] font-semibold text-white disabled:opacity-40">Take out of plan</button>
+          <button type="button" disabled={!picked.size || busy} onClick={() => arrange("restore")} className="rounded-full bg-white px-4 py-2.5 text-[14px] font-semibold text-[#111] disabled:opacity-40">Put back</button>
+          <button type="button" disabled={!picked.size || busy} onClick={() => arrange("wheelchair")} className="rounded-full bg-tint px-4 py-2.5 text-[14px] disabled:opacity-40">♿ Wheelchair space</button>
+          <button type="button" disabled={!picked.size || busy} onClick={() => arrange("nowheelchair")} className="rounded-full bg-tint px-4 py-2.5 text-[14px] disabled:opacity-40">Not wheelchair</button>
+          {picked.size > 0 && <button type="button" onClick={() => setPicked(new Set())} className="px-3 py-2.5 text-[14px] text-fg-3">Clear</button>}
+        </div>
+      </div> : !canChange ? <p className="text-[13px] text-fg-3">This login can see the seats but not change them.</p> : <div className="sticky bottom-24 z-10 rounded-[22px] bg-[#1b1b55]/95 p-4 shadow-2xl backdrop-blur md:bottom-6">
         <p className="text-[14px]">{picked.size ? <><b>{picked.size}</b> selected: <span className="num text-fg-2">{[...picked].join(", ")}</span></> : <span className="text-fg-3">Tap seats to select them.</span>}</p>
         {pickedInfo.length > 0 && (
           <ul className="mt-2 space-y-1 text-[13px] text-fg-2">

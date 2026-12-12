@@ -8,7 +8,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
 import { DbEvent, EventItem, fmtDate, fmtTime, mergeEvents } from "@/lib/data";
 import {
-  Booking, Organiser, StorageInfo, adminDeleteEvent, adminLogin, adminOverview, adminResetPassword, adminSaveEvent, adminSeats, adminSetOrganiser, adminSetSeats, adminStorage, adminCreateOrganiser, adminDeleteOrganiser, adminSetAccess, adminCancelBooking, adminActivity, Grant, LogEntry, PERMS, PRESETS, Perm, presetOf,
+  Booking, Organiser, StorageInfo, adminDeleteEvent, adminLogin, adminOverview, adminResetPassword, adminSaveEvent, adminSeats, adminSetOrganiser, adminSetSeats, adminStorage, adminCreateOrganiser, adminDeleteOrganiser, adminSetAccess, adminCancelBooking, adminActivity, adminUpdateProgramme, Grant, LogEntry, PERMS, PRESETS, Perm, presetOf,
 } from "@/lib/admin-api";
 import { Customers, DashApi, DashboardFrame, Events, Field, Overview, Seats, errorText, inputCls } from "@/components/dashboard";
 
@@ -120,6 +120,7 @@ function Dashboard({ pin, onSignOut }: { pin: string; onSignOut: () => void }) {
     deleteEvent: (s) => adminDeleteEvent(pin, s),
     seats: (s, p) => adminSeats(pin, s, p),
     setSeats: (s, p, ids, st) => adminSetSeats(pin, s, p, ids, st),
+    updateProgramme: (s, patch) => adminUpdateProgramme(pin, s, patch),
     uploadAuth: { "x-owner-pin": pin },
   }), [pin]);
 
@@ -310,7 +311,7 @@ function AccessEditor({ organiser: o, grants, dbEvents, eventName, setAccess }: 
 /* ---------- Activity ---------- */
 
 const ACTION: Record<string, string> = {
-  "event.create": "Made an event", "event.edit": "Edited an event", "event.delete": "Deleted an event",
+  "event.create": "Made an event", "event.edit": "Edited an event", "event.delete": "Deleted an event", "event.programme": "Changed pictures or prices",
   "seats.sold": "Marked seats sold", "seats.open": "Made seats available", "seats.reset": "Reset seats to the plan",
   "booking.cancel": "Cancelled a booking", "access.set": "Changed event access",
   "account.password": "Changed their password", "account.approved": "Approved an account", "account.blocked": "Blocked an account", "account.pending": "Set an account to waiting", "account.delete": "Deleted an account",

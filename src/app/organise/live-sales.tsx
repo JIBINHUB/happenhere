@@ -30,7 +30,7 @@ export function LiveSales({ ev }: { ev: EventItem }) {
   // Seats on the venue plan, and those the organiser had already sold before Brittix
   const { capacity, presold } = useMemo(() => {
     let capacity = 0, presold = 0;
-    for (const sec of buildLayout(ev.seatPlan)) for (const r of sec.rows) for (const s of r.seats) if (s) { capacity++; if (s.state !== "available") presold++; }
+    for (const sec of buildLayout(ev.seatPlan, ev)) for (const r of sec.rows) for (const s of r.seats) if (s && !s.hidden) { capacity++; if (s.state !== "available") presold++; }
     return { capacity, presold };
   }, [ev.seatPlan]);
   const revenue = sales?.revenue ?? 0;

@@ -18,3 +18,4 @@ export const orgSetSeats = (token: string, slug: string, performance: string, se
 export const orgChangePassword = (token: string, oldPassword: string, newPassword: string) =>
   call<{ ok: true }>("org_change_password", { p_token: token, p_old: oldPassword, p_new: newPassword });
 export const orgLogoutAll = (token: string) => call<{ ok: true }>("org_logout_all", { p_token: token });
+export const orgUpdateProgramme = (token: string, slug: string, patch: object) => call<{ ok: true }>("org_update_programme", { p_token: token, p_slug: slug, p_patch: patch });

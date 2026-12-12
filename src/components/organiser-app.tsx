@@ -10,7 +10,7 @@ import { usePathname, useRouter } from "next/navigation";
 import clsx from "clsx";
 import { DbEvent, EventItem, dbToEvent } from "@/lib/data";
 import type { Booking, Organiser, Perm } from "@/lib/admin-api";
-import { orgChangePassword, orgDeleteEvent, orgLogin, orgLogoutAll, orgLogout, orgMe, orgOverview, orgSaveEvent, orgSeats, orgSetSeats, orgSignup } from "@/lib/org-api";
+import { orgUpdateProgramme, orgChangePassword, orgDeleteEvent, orgLogin, orgLogoutAll, orgLogout, orgMe, orgOverview, orgSaveEvent, orgSeats, orgSetSeats, orgSignup } from "@/lib/org-api";
 import { Customers, DashApi, DashboardFrame, Events, Field, Overview, Seats, errorText, inputCls } from "@/components/dashboard";
 
 const TOKEN_KEY = "bx.org";
@@ -170,6 +170,7 @@ function Dashboard({ token, me, onSignOut }: { token: string; me: Organiser; onS
     deleteEvent: (s) => orgDeleteEvent(token, s),
     seats: (s, p) => orgSeats(token, s, p),
     setSeats: (s, p, ids, st) => orgSetSeats(token, s, p, ids, st),
+    updateProgramme: (s, patch) => orgUpdateProgramme(token, s, patch),
     uploadAuth: { "x-org-token": token },
   }), [token]);
 

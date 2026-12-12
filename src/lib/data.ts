@@ -94,6 +94,8 @@ export type EventItem = {
   seatPlan?: "quad" | "simple" | "custom";
   /** Layout designed in a dashboard (used when seatPlan is "custom"). */
   seatMap?: SeatMap;
+  /** Changes to a built-in venue plan made in a dashboard: seats taken out (a gap) and wheelchair spaces. */
+  layoutEdits?: { removed: string[]; accessible: string[] };
   /** Prices go by age, not by seat: seats are picked per section and priced by the ticket counts chosen. */
   agePricing?: boolean;
   /** Organiser's own artwork: the full programme poster, ticket designs and the venue seating plan. */
@@ -581,14 +583,35 @@ function simpleLayout(capacity: number, vip: boolean): SeatSection[] {
   return sections;
 }
 
-export function buildLayout(plan?: EventItem["seatPlan"], ev?: Pick<EventItem, "tiers" | "seatMap">): SeatSection[] {
-  if (plan === "quad") return quadLayout();
+/** Applies dashboard changes to a built-in plan; seat ids never change. */
+function withEdits(sections: SeatSection[], edits?: EventItem["layoutEdits"]): SeatSection[] {
+  if (!edits || (!edits.removed.length && !edits.accessible.length)) return sections;
+  const removed = new Set(edits.removed), accessible = new Set(edits.accessible);
+  const fix = (s: Seat): Seat => {
+    if (!s) return s;
+    if (removed.has(s.id)) return { ...s, state: "blocked", hidden: true };
+    return accessible.has(s.id) ? { ...s, accessible: true } : s;
+  };
+  return sections.map((sec) => ({
+    ...sec,
+    rows: sec.rows.map((r) => {
+      const seats = r.seats.map(fix);
+      // blocks hold the same seat objects as `seats`, so rebuild them from the fixed list
+      const byId = new Map(seats.filter((x): x is NonNullable<Seat> => !!x).map((x) => [x.id, x]));
+      const blocks = r.blocks?.map((b) => ("seats" in b ? { ...b, seats: b.seats.map((x) => (x ? byId.get(x.id) ?? x : x)) } : b));
+      return { ...r, seats, blocks };
+    }),
+  }));
+}
+
+export function buildLayout(plan?: EventItem["seatPlan"], ev?: Pick<EventItem, "tiers" | "seatMap" | "layoutEdits">): SeatSection[] {
+  if (plan === "quad") return withEdits(quadLayout(), ev?.layoutEdits);
   if (plan === "custom" && ev?.seatMap) return compileSeatMap(ev.seatMap).sections;
   if (plan === "simple") {
     const total = (ev?.tiers ?? []).reduce((n, t) => n + t.remaining, 0) || 100;
     return simpleLayout(total, !!ev?.tiers.some((t) => t.id === "vip"));
   }
-  return [
+  return withEdits([
     {
       tierId: "balcony",
       rows: ["P", "O", "N"].map((r, i) => ({ row: r, seats: buildRow(r, 18, [4, 14], 0.35, 10 + i * 31) })),
@@ -604,7 +627,7 @@ export function buildLayout(plan?: EventItem["seatPlan"], ev?: Pick<EventItem, "
         seats: buildRow(r, 18, [4, 14], 0.28, 300 + i * 13, r === "A" ? [0, 1, 16, 17] : []),
       })),
     },
-  ];
+  ], ev?.layoutEdits);
 }
 
 /** Performances offered in the seat picker: the event night, plus demo extra dates for the sample events. */

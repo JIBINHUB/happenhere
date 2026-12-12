@@ -59,3 +59,4 @@ export const adminSetAccess = (pin: string, id: string, slug: string, perms: Per
 export const adminCancelBooking = (pin: string, ref: string) => call<{ ok: true }>("admin_cancel_booking", { p_pin: pin, p_ref: ref });
 export const adminActivity = (pin: string) => call<{ log: LogEntry[] }>("admin_activity", { p_pin: pin });
 export const adminDeleteOrganiser = (pin: string, id: string) => call<{ ok: true }>("admin_delete_organiser", { p_pin: pin, p_id: id });
+export const adminUpdateProgramme = (pin: string, slug: string, patch: object) => call<{ ok: true }>("admin_update_programme", { p_pin: pin, p_slug: slug, p_patch: patch });
