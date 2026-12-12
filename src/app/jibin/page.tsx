@@ -175,7 +175,7 @@ function Organisers({ pin, organisers, grants, dbEvents, bookings, reload, event
   const create = async () => {
     const r = await adminCreateOrganiser(pin, f);
     if (!r.ok) return setMsg(errorText(r.error, r.message));
-    setMsg(`Login made for ${f.name}. They can sign in at brittix.com/organise/dashboard.`);
+    setMsg(`Login made for ${f.name}. Now give them their event below. They log in at brittix.com/login.`);
     setF({ name: "", company: "", login: "", password: "" });
     setAdding(false);
     reload();
@@ -221,7 +221,7 @@ function Organisers({ pin, organisers, grants, dbEvents, bookings, reload, event
           <Field label="Company"><input className={inputCls} value={f.company} onChange={(e) => setF({ ...f, company: e.target.value })} /></Field>
           <Field label="Login (email or ID) *"><input className={inputCls} required autoCapitalize="none" autoComplete="off" value={f.login} onChange={(e) => setF({ ...f, login: e.target.value })} /></Field>
           <Field label="Password * (4+ characters)"><input className={inputCls} required autoComplete="new-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></Field>
-          <p className="text-[12.5px] text-fg-3 md:col-span-2">The login is ready straight away (no approval needed). Choose which events it manages after you make it.</p>
+          <p className="text-[12.5px] text-fg-3 md:col-span-2">The login is ready straight away (no approval needed). Then use “Give access to an event” to give them full control of their party. They log in at brittix.com/login.</p>
           <button type="submit" className="h-12 rounded-full bg-white text-[15px] font-semibold text-[#111] md:col-span-2">Make login</button>
         </form>
       )}
@@ -298,7 +298,7 @@ function AccessEditor({ organiser: o, grants, dbEvents, eventName, setAccess }: 
       })}
       {free.length > 0 && (
         <select className="h-10 w-full max-w-full rounded-full bg-tint px-4 text-[13px] sm:w-auto" value="" aria-label={`Give ${o.name} access to an event`}
-          onChange={(e) => e.target.value && setAccess(o, e.target.value, PRESETS[1].perms)}>
+          onChange={(e) => e.target.value && setAccess(o, e.target.value, PRESETS[2].perms)}>
           <option value="">+ Give access to an event…</option>
           {free.map((e) => <option key={e.slug} value={e.slug}>{e.title} {e.subtitle} · {fmtDate(e.starts_at)}</option>)}
         </select>
@@ -313,7 +313,7 @@ const ACTION: Record<string, string> = {
   "event.create": "Made an event", "event.edit": "Edited an event", "event.delete": "Deleted an event",
   "seats.sold": "Marked seats sold", "seats.open": "Made seats available", "seats.reset": "Reset seats to the plan",
   "booking.cancel": "Cancelled a booking", "access.set": "Changed event access",
-  "account.approved": "Approved an account", "account.blocked": "Blocked an account", "account.pending": "Set an account to waiting", "account.delete": "Deleted an account",
+  "account.password": "Changed their password", "account.approved": "Approved an account", "account.blocked": "Blocked an account", "account.pending": "Set an account to waiting", "account.delete": "Deleted an account",
 };
 
 /** Plain-words summary of what changed */

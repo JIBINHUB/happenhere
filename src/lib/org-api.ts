@@ -15,3 +15,6 @@ export const orgDeleteEvent = (token: string, slug: string) => call<{ ok: true }
 export const orgSeats = (token: string, slug: string, performance: string) => call<{ seats: SeatRow[] }>("org_seats", { p_token: token, p_slug: slug, p_perf: performance });
 export const orgSetSeats = (token: string, slug: string, performance: string, seats: string[], state: SeatState) =>
   call<{ ok: true; changed: string[]; skipped: string[] }>("org_set_seats", { p_token: token, p_slug: slug, p_perf: performance, p_seats: seats, p_state: state });
+export const orgChangePassword = (token: string, oldPassword: string, newPassword: string) =>
+  call<{ ok: true }>("org_change_password", { p_token: token, p_old: oldPassword, p_new: newPassword });
+export const orgLogoutAll = (token: string) => call<{ ok: true }>("org_logout_all", { p_token: token });
