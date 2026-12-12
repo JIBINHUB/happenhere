@@ -6,7 +6,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
-import { DbEvent, EventItem, dbToEvent } from "@/lib/data";
+import { DbEvent, EVENTS, EventItem, dbToEvent } from "@/lib/data";
 import type { Booking, Organiser } from "@/lib/admin-api";
 import { orgDeleteEvent, orgLogin, orgLogout, orgMe, orgOverview, orgSaveEvent, orgSeats, orgSetSeats, orgSignup } from "@/lib/org-api";
 import { Customers, DashApi, DashboardFrame, Events, Field, Overview, Seats, errorText, inputCls } from "@/components/dashboard";
@@ -47,7 +47,7 @@ export default function OrganiserDashboard() {
 /* ---------- Log in / create account ---------- */
 
 function AuthScreen({ onIn }: { onIn: (token: string, o: Organiser) => void }) {
-  const [mode, setMode] = useState<"login" | "signup">("signup");
+  const [mode, setMode] = useState<"login" | "signup">("login");
   const [f, setF] = useState({ name: "", company: "", email: "", phone: "", password: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -84,7 +84,9 @@ function AuthScreen({ onIn }: { onIn: (token: string, o: Organiser) => void }) {
             <Field label="Company or promoter name"><input className={inputCls} autoComplete="organization" value={f.company} onChange={(e) => set("company", e.target.value)} placeholder="Shown on your events" /></Field>
           </>
         )}
-        <Field label="Email *"><input type="email" className={inputCls} required autoComplete="email" value={f.email} onChange={(e) => set("email", e.target.value)} /></Field>
+        <Field label={mode === "signup" ? "Email *" : "Email or login ID"}>
+          <input type={mode === "signup" ? "email" : "text"} className={inputCls} required autoCapitalize="none" autoComplete={mode === "signup" ? "email" : "username"} value={f.email} onChange={(e) => set("email", e.target.value)} />
+        </Field>
         {mode === "signup" && <Field label="Phone"><input type="tel" className={inputCls} autoComplete="tel" value={f.phone} onChange={(e) => set("phone", e.target.value)} /></Field>}
         <Field label={mode === "signup" ? "Password * (8+ characters)" : "Password"}>
           <input type="password" className={inputCls} required autoComplete={mode === "signup" ? "new-password" : "current-password"} value={f.password} onChange={(e) => set("password", e.target.value)} />
@@ -126,6 +128,7 @@ function Dashboard({ token, me, onSignOut }: { token: string; me: Organiser; onS
   const [tab, setTab] = useState<Tab>("overview");
   const [dbEvents, setDbEvents] = useState<DbEvent[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [granted, setGranted] = useState<string[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
 
@@ -137,6 +140,7 @@ function Dashboard({ token, me, onSignOut }: { token: string; me: Organiser; onS
     }
     setError("");
     setDbEvents(r.data.events);
+    setGranted(r.data.granted ?? []);
     setBookings(r.data.bookings);
     setLoaded(true);
   }, [token, onSignOut]);
@@ -155,7 +159,9 @@ function Dashboard({ token, me, onSignOut }: { token: string; me: Organiser; onS
     uploadAuth: { "x-org-token": token },
   }), [token]);
 
-  const events = useMemo<EventItem[]>(() => dbEvents.map(dbToEvent), [dbEvents]);
+  // Built-in events Brittix gave this organiser (e.g. Magic Star Night), then the ones they made
+  const managed = useMemo(() => EVENTS.filter((e) => granted.includes(e.slug)), [granted]);
+  const events = useMemo<EventItem[]>(() => [...managed, ...dbEvents.map(dbToEvent)], [managed, dbEvents]);
   const eventName = (slug: string) => {
     const e = events.find((x) => x.slug === slug);
     return e ? `${e.title}${e.subtitle ? ` ${e.subtitle}` : ""}` : slug;
@@ -164,7 +170,7 @@ function Dashboard({ token, me, onSignOut }: { token: string; me: Organiser; onS
   return (
     <DashboardFrame label={me.company || me.name} title="Your dashboard" tabs={TABS} tab={tab} setTab={setTab} onSignOut={onSignOut} signOutLabel="Log out" error={error} loaded={loaded}>
       {tab === "overview" && <Overview bookings={bookings} events={events} dbCount={dbEvents.length} eventName={eventName} />}
-      {tab === "events" && <Events api={api} dbEvents={dbEvents} reload={reload} defaultOrganiser={me.company || me.name} />}
+      {tab === "events" && <Events api={api} dbEvents={dbEvents} reload={reload} managed={managed} defaultOrganiser={me.company || me.name} />}
       {tab === "seats" && <Seats api={api} events={events.filter((e) => e.seating === "reserved")} dbEvents={dbEvents} reload={reload} />}
       {tab === "customers" && <Customers bookings={bookings} eventName={eventName} />}
     </DashboardFrame>

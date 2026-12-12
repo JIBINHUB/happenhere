@@ -182,8 +182,10 @@ function shrinkImage(file: File): Promise<Blob> {
   });
 }
 
-export function Events({ api, dbEvents, reload, showBuiltIn, defaultOrganiser = "", ownerOf }: {
+export function Events({ api, dbEvents, reload, showBuiltIn, managed = [], defaultOrganiser = "", ownerOf }: {
   api: DashApi; dbEvents: DbEvent[]; reload: () => Promise<void>; showBuiltIn?: boolean; defaultOrganiser?: string; ownerOf?: (e: DbEvent) => string;
+  /** Built-in events this organiser manages (programme details shown read-only) */
+  managed?: EventItem[];
 }) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
@@ -246,8 +248,10 @@ export function Events({ api, dbEvents, reload, showBuiltIn, defaultOrganiser = 
       </div>
       {msg && <p className="text-[14px] text-track-fg">{msg}</p>}
 
+      {managed.map((e) => <Programme key={e.slug} e={e} />)}
+
       <div className="card overflow-hidden rounded-[22px]">
-        <p className="border-b border-hair px-5 py-4 text-[16px] font-semibold">{ownerOf ? "Events made in dashboards" : "Your events"}</p>
+        <p className="border-b border-hair px-5 py-4 text-[16px] font-semibold">{ownerOf ? "Events made in dashboards" : managed.length ? "Other events you make" : "Your events"}</p>
         {dbEvents.length === 0 ? <p className="px-5 py-5 text-[14px] text-fg-3">No events yet. Press “New event” to make one.</p> : (
           <ul className="divide-y divide-white/8">
             {dbEvents.map((e) => (
@@ -282,6 +286,44 @@ export function Events({ api, dbEvents, reload, showBuiltIn, defaultOrganiser = 
           ))}
         </ul>
       </div>}
+    </div>
+  );
+}
+
+/** Full programme details of a built-in event, for the organiser who runs it. */
+function Programme({ e }: { e: EventItem }) {
+  return (
+    <div className="card overflow-hidden rounded-[22px]">
+      <div className="grid grid-cols-1 md:grid-cols-[260px_minmax(0,1fr)]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={e.poster ?? e.cover} alt="" className="h-56 w-full object-cover md:h-full" />
+        <div className="space-y-4 p-5 md:p-6">
+          <div>
+            <p className="label">Your programme</p>
+            <p className="mt-1 text-[22px] font-semibold leading-tight">{e.title} {e.subtitle}</p>
+            <p className="num mt-1 text-[14px] text-fg-2">{fmtDate(e.startsAt, { weekday: "long", day: "numeric", month: "long", year: "numeric" })} · {fmtTime(e.startsAt)}</p>
+            <p className="text-[14px] text-fg-2">{e.venue} · {e.address}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {e.tiers.map((t) => (
+              <span key={t.id} className="rounded-full bg-tint px-3.5 py-1.5 text-[13px]">{t.name} <b className="num">{gbp(t.pricePence)}</b>{t.note && <span className="text-fg-3"> · {t.note}</span>}</span>
+            ))}
+          </div>
+          <dl className="grid grid-cols-2 gap-3 text-[13px] md:grid-cols-3">
+            <div><dt className="label">Organiser</dt><dd className="mt-0.5">{e.host.name}</dd></div>
+            <div><dt className="label">Age</dt><dd className="mt-0.5">{e.ageRule}</dd></div>
+            <div><dt className="label">Status</dt><dd className="mt-0.5">{e.onSale ? "On sale" : "Coming soon"}</dd></div>
+          </dl>
+          <p className="line-clamp-4 text-[14px] leading-relaxed text-fg-2">{e.description}</p>
+          <div className="flex flex-wrap gap-2">
+            <a href={`/events/${e.slug}`} target="_blank" rel="noreferrer" className="rounded-full bg-white px-4 py-2 text-[13px] font-semibold text-[#111]">Open event page</a>
+            {e.seating === "reserved" && <a href={`/events/${e.slug}/seats`} target="_blank" rel="noreferrer" className="rounded-full bg-tint px-4 py-2 text-[13px] hover:bg-tint-2">Open seat page</a>}
+            {e.poster && <a href={e.poster} target="_blank" rel="noreferrer" className="rounded-full bg-tint px-4 py-2 text-[13px] hover:bg-tint-2">Programme poster</a>}
+            {e.seatPlanImage && <a href={e.seatPlanImage} target="_blank" rel="noreferrer" className="rounded-full bg-tint px-4 py-2 text-[13px] hover:bg-tint-2">Venue seating plan</a>}
+          </div>
+          <p className="text-[12px] text-fg-3">To change the date, prices or text of this programme, contact Brittix.</p>
+        </div>
+      </div>
     </div>
   );
 }

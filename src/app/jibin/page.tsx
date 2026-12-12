@@ -8,9 +8,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
 import { DbEvent, EVENTS, EventItem, dbToEvent } from "@/lib/data";
 import {
-  Booking, Organiser, StorageInfo, adminDeleteEvent, adminLogin, adminOverview, adminResetPassword, adminSaveEvent, adminSeats, adminSetOrganiser, adminSetSeats, adminStorage,
+  Booking, Organiser, StorageInfo, adminDeleteEvent, adminLogin, adminOverview, adminResetPassword, adminSaveEvent, adminSeats, adminSetOrganiser, adminSetSeats, adminStorage, adminCreateOrganiser, adminGrantEvent, adminDeleteOrganiser, Grant,
 } from "@/lib/admin-api";
-import { Customers, DashApi, DashboardFrame, Events, Overview, Seats, errorText } from "@/components/dashboard";
+import { Customers, DashApi, DashboardFrame, Events, Field, Overview, Seats, errorText, inputCls } from "@/components/dashboard";
 
 const PIN_KEY = "bx.owner";
 
@@ -91,6 +91,7 @@ function Dashboard({ pin, onSignOut }: { pin: string; onSignOut: () => void }) {
   const [dbEvents, setDbEvents] = useState<DbEvent[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [organisers, setOrganisers] = useState<Organiser[]>([]);
+  const [grants, setGrants] = useState<Grant[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
 
@@ -104,6 +105,7 @@ function Dashboard({ pin, onSignOut }: { pin: string; onSignOut: () => void }) {
     setDbEvents(r.data.events);
     setBookings(r.data.bookings);
     setOrganisers(r.data.organisers ?? []);
+    setGrants(r.data.grants ?? []);
     setLoaded(true);
   }, [pin, onSignOut]);
 
@@ -145,7 +147,7 @@ function Dashboard({ pin, onSignOut }: { pin: string; onSignOut: () => void }) {
       {tab === "seats" && <Seats api={api} events={allEvents.filter((e) => e.seating === "reserved")} dbEvents={dbEvents} reload={reload} />}
       {tab === "customers" && <Customers bookings={bookings} eventName={eventName} />}
       {tab === "storage" && <Storage pin={pin} />}
-      {tab === "organisers" && <Organisers pin={pin} organisers={organisers} dbEvents={dbEvents} bookings={bookings} reload={reload} />}
+      {tab === "organisers" && <Organisers pin={pin} organisers={organisers} grants={grants} dbEvents={dbEvents} bookings={bookings} reload={reload} />}
     </DashboardFrame>
   );
 }
@@ -159,8 +161,29 @@ const STATUS_STYLE: Record<Organiser["status"], string> = {
 };
 const STATUS_LABEL: Record<Organiser["status"], string> = { pending: "Waiting", approved: "Approved", blocked: "Blocked" };
 
-function Organisers({ pin, organisers, dbEvents, bookings, reload }: { pin: string; organisers: Organiser[]; dbEvents: DbEvent[]; bookings: Booking[]; reload: () => Promise<void> }) {
+function Organisers({ pin, organisers, grants, dbEvents, bookings, reload }: { pin: string; organisers: Organiser[]; grants: Grant[]; dbEvents: DbEvent[]; bookings: Booking[]; reload: () => Promise<void> }) {
   const [msg, setMsg] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [f, setF] = useState({ name: "", company: "", login: "", password: "" });
+  const create = async () => {
+    const r = await adminCreateOrganiser(pin, f);
+    if (!r.ok) return setMsg(errorText(r.error, r.message));
+    setMsg(`Login made for ${f.name}. They can sign in at brittix.com/organise/dashboard.`);
+    setF({ name: "", company: "", login: "", password: "" });
+    setAdding(false);
+    reload();
+  };
+  const grant = async (o: Organiser, slug: string, on: boolean) => {
+    const r = await adminGrantEvent(pin, o.id, slug, on);
+    if (!r.ok) setMsg(errorText(r.error, r.message));
+    reload();
+  };
+  const removeAccount = async (o: Organiser) => {
+    if (!confirm(`Delete ${o.name}'s account (${o.email})? They are signed out on every device and can't log in again. This can't be undone. Their own events are hidden and kept for you, with their bookings.`)) return;
+    const r = await adminDeleteOrganiser(pin, o.id);
+    setMsg(r.ok ? `${o.name}'s account was deleted.` : errorText(r.error, r.message));
+    reload();
+  };
   const setStatus = async (o: Organiser, status: Organiser["status"]) => {
     if (status === "blocked" && !confirm(`Block ${o.name}? They'll be logged out and their events disappear from the website.`)) return;
     const r = await adminSetOrganiser(pin, o.id, status);
@@ -168,19 +191,32 @@ function Organisers({ pin, organisers, dbEvents, bookings, reload }: { pin: stri
     reload();
   };
   const reset = async (o: Organiser) => {
-    const p = prompt(`New password for ${o.name} (at least 8 characters). Tell them the new password yourself.`);
+    const p = prompt(`New password for ${o.name} (at least 4 characters). Tell them the new password yourself.`);
     if (!p) return;
     const r = await adminResetPassword(pin, o.id, p);
     setMsg(r.ok ? `Password changed for ${o.name}.` : errorText(r.error, r.message));
   };
   const stats = (id: string) => {
-    const slugs = new Set(dbEvents.filter((e) => e.organiser_id === id).map((e) => e.slug));
+    const slugs = new Set([...dbEvents.filter((e) => e.organiser_id === id).map((e) => e.slug), ...grants.filter((g) => g.organiser_id === id).map((g) => g.slug)]);
     const own = bookings.filter((b) => slugs.has(b.event_slug));
     return { events: slugs.size, tickets: own.reduce((n, b) => n + b.quantity, 0), revenue: own.reduce((n, b) => n + b.total_pence, 0) };
   };
   return (
     <div className="space-y-4">
-      <p className="text-[14px] text-fg-3">Organisers sign up at <b className="text-fg">brittix.com/organise</b>. Approve them here before their events can go on sale.</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-[14px] text-fg-3">Organisers sign up at <b className="text-fg">brittix.com/organise</b>, or you make a login for them here.</p>
+        <button type="button" onClick={() => setAdding(!adding)} className="rounded-full bg-flame px-5 py-2.5 text-[14px] font-semibold text-white hover:bg-flame-2">{adding ? "Cancel" : "+ Make a login"}</button>
+      </div>
+      {adding && (
+        <form className="card grid grid-cols-1 gap-3 rounded-[22px] p-5 md:grid-cols-2" onSubmit={(e) => { e.preventDefault(); create(); }}>
+          <Field label="Name *"><input className={inputCls} required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Devon Star Limited" /></Field>
+          <Field label="Company"><input className={inputCls} value={f.company} onChange={(e) => setF({ ...f, company: e.target.value })} /></Field>
+          <Field label="Login (email or ID) *"><input className={inputCls} required autoCapitalize="none" autoComplete="off" value={f.login} onChange={(e) => setF({ ...f, login: e.target.value })} /></Field>
+          <Field label="Password * (4+ characters)"><input className={inputCls} required autoComplete="new-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></Field>
+          <p className="text-[12.5px] text-fg-3 md:col-span-2">The login is ready straight away (no approval needed). Choose which events it manages after you make it.</p>
+          <button type="submit" className="h-12 rounded-full bg-white text-[15px] font-semibold text-[#111] md:col-span-2">Make login</button>
+        </form>
+      )}
       {msg && <p className="text-[14px] text-track-fg">{msg}</p>}
       <div className="card overflow-hidden rounded-[22px]">
         {organisers.length === 0 ? <p className="p-5 text-[14px] text-fg-3">No organisers yet.</p> : (
@@ -200,6 +236,21 @@ function Organisers({ pin, organisers, dbEvents, bookings, reload }: { pin: stri
                   {o.status !== "approved" && <button type="button" onClick={() => setStatus(o, "approved")} className="rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[#111]">Approve</button>}
                   {o.status !== "blocked" && <button type="button" onClick={() => setStatus(o, "blocked")} className="rounded-full px-3 py-1.5 text-[13px] text-flame-2 hover:bg-flame/10">Block</button>}
                   <button type="button" onClick={() => reset(o)} className="rounded-full bg-tint px-3.5 py-1.5 text-[13px] hover:bg-tint-2">New password</button>
+                  <button type="button" onClick={() => removeAccount(o)} className="rounded-full px-3 py-1.5 text-[13px] text-flame-2 hover:bg-flame/10">Delete account</button>
+                  <div className="w-full">
+                    <p className="label mb-1.5">Built-in events they manage</p>
+                    <div className="flex flex-wrap gap-2">
+                      {EVENTS.map((e) => {
+                        const on = grants.some((g) => g.organiser_id === o.id && g.slug === e.slug);
+                        return (
+                          <button key={e.slug} type="button" aria-pressed={on} onClick={() => grant(o, e.slug, !on)}
+                            className={clsx("rounded-full px-3 py-1.5 text-[12.5px]", on ? "bg-track text-track-fg" : "bg-tint text-fg-3 hover:bg-tint-2")}>
+                            {on ? "✓ " : "+ "}{e.title}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </li>
               );
             })}
