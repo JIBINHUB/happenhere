@@ -311,7 +311,7 @@ function AccessEditor({ organiser: o, grants, dbEvents, eventName, setAccess }: 
 /* ---------- Activity ---------- */
 
 const ACTION: Record<string, string> = {
-  "event.create": "Made an event", "event.edit": "Edited an event", "event.delete": "Deleted an event", "event.programme": "Changed pictures or prices",
+  "event.create": "Made an event", "event.edit": "Edited an event", "event.delete": "Deleted an event", "event.programme": "Changed pictures or prices", "event.seatplan": "Changed the seat plan",
   "seats.sold": "Marked seats sold", "seats.open": "Made seats available", "seats.reset": "Reset seats to the plan",
   "booking.cancel": "Cancelled a booking", "access.set": "Changed event access",
   "account.password": "Changed their password", "account.approved": "Approved an account", "account.blocked": "Blocked an account", "account.pending": "Set an account to waiting", "account.delete": "Deleted an account",

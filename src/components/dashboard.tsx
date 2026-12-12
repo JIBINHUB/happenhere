@@ -6,12 +6,12 @@
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
-import { DbEvent, EventItem, buildLayout, dbToEvent, fmtDate, fmtTime, gbp, performancesFor } from "@/lib/data";
+import { DbEvent, EventItem, SeatMapV2, buildLayout, dbToEvent, fmtDate, fmtTime, gbp, performancesFor } from "@/lib/data";
 import type { ApiError, Booking, Perm, Res, SeatRow, SeatState } from "@/lib/admin-api";
-import { SeatDesigner } from "@/components/seat-designer";
-import { ICheck, IGap, IPlus, IRows, ISeat, IUndo, IWheelchair, IX } from "@/components/icons";
+import { SeatDesigner, builtinMap, startingMap } from "@/components/seat-designer";
+import { ICheck, IRows, ISeat, IUndo, IWheelchair, IX } from "@/components/icons";
 
-export type ProgrammePatch = { layout?: { removed: string[]; accessible: string[] }; cover?: string; thumb?: string; poster?: string; lineup_photos?: Record<number, string>; prices?: Record<string, number> };
+export type ProgrammePatch = { seat_map?: SeatMapV2; layout?: { removed: string[]; accessible: string[] }; cover?: string; thumb?: string; poster?: string; lineup_photos?: Record<number, string>; prices?: Record<string, number> };
 
 export type DashApi = {
   saveEvent: (e: DbEvent) => Promise<Res<unknown>>;
@@ -535,7 +535,6 @@ export function Seats({ api, events, dbEvents = [], reload, access }: { api: Das
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
-  const [arranging, setArranging] = useState(false);
 
   const load = useCallback(async () => {
     if (!event || !perf) return;
@@ -546,21 +545,30 @@ export function Seats({ api, events, dbEvents = [], reload, access }: { api: Das
   // Clear the selection when the event or show changes, not when the data reloads after a save
   useEffect(() => { setPicked(new Set()); setMsg(""); }, [slug, perf]);
   useEffect(() => { load(); }, [load]);
-  useEffect(() => setArranging(false), [slug]);
+  useEffect(() => setDesigning(false), [slug]);
 
   if (!event) return <p className="text-fg-3">No seated events yet. Make one in Events and choose “Seated”.</p>;
   // Layouts are designed only for dashboard-made events; built-in events keep their venue plan
-  const dbEvent = dbEvents.find((e) => e.slug === event.slug && !e.builtin && can(access, e.slug, "manage_layout"));
+  // The seat builder: for events made in a dashboard, and for built-in plans like Magic Star Night (same seat names)
+  const dbEvent = dbEvents.find((e) => e.slug === event.slug && (!e.builtin || !!e.details) && can(access, e.slug, "manage_layout"));
   const canChange = can(access, event.slug, "block_seats");
-  // Built-in venue plans (like Magic Star Night) can have seats taken out, put back, or marked for wheelchairs
-  const builtinRow = dbEvents.find((e) => e.slug === event.slug && e.builtin && e.details && can(access, e.slug, "manage_layout"));
-  const edits = event.layoutEdits ?? { removed: [], accessible: [] };
 
   if (designing && dbEvent) {
+    const builtin = !!dbEvent.builtin;
+    // Seats customers have bought or are paying for right now can't disappear
+    const locked = new Set(rows.filter((r) => (r.booking_ref && r.booking_ref !== "OWNER") || (r.status === "held" && r.held_until && new Date(r.held_until) > new Date())).map((r) => r.seat_id));
+    const tier = (id: string) => event.tiers.find((t) => t.id === id);
+    const zoneNotes: Record<string, string> = builtin ? Object.fromEntries(event.tiers.map((t) => [t.id,
+      event.agePricing && t.id === "adult" ? `${gbp(t.pricePence)} adult · ${gbp(tier("child")?.pricePence ?? 0)} child` : gbp(t.pricePence)])) : {};
     return (
-      <SeatDesigner key={dbEvent.slug} event={dbEvent} hasSales={rows.some((r) => r.status)} onClose={() => setDesigning(false)}
+      <SeatDesigner key={dbEvent.slug} title={`${event.title} ${event.subtitle ?? ""}`.trim()} locked={locked}
+        start={builtin ? builtinMap(event) : startingMap(dbEvent)}
+        lockedZones={builtin ? new Set(event.tiers.map((t) => t.id)) : undefined} zoneNotes={zoneNotes}
+        onClose={() => setDesigning(false)}
         onSave={async (map, total, minPrice) => {
-          const r = await api.saveEvent({ ...dbEvent, seat_map: map, capacity: total, price_pence: minPrice, vip_price_pence: null });
+          const r = builtin
+            ? await api.updateProgramme(event.slug, { seat_map: map })
+            : await api.saveEvent({ ...dbEvent, seat_map: map, capacity: total, price_pence: minPrice, vip_price_pence: null });
           if (!r.ok) return errorText(r.error, r.message);
           await reload?.();
           return null;
@@ -570,9 +578,7 @@ export function Seats({ api, events, dbEvents = [], reload, access }: { api: Das
 
   // Designed layouts and the Quad are drawn from the stage end: stage at the top, front row first
   const stageTop = event.seatPlan === "custom" || event.seatPlan === "quad";
-  // While arranging, taken-out seats are shown (dashed) so they can be put back
-  const built = buildLayout(event.seatPlan, arranging ? { ...event, layoutEdits: { removed: [], accessible: edits.accessible } } : event);
-  const removedSet = new Set(edits.removed);
+  const built = buildLayout(event.seatPlan, event);
   const layout = stageTop ? [...built].reverse().map((sec) => ({ ...sec, rows: [...sec.rows].reverse() })) : built;
   const byId = new Map(rows.map((r) => [r.seat_id, r]));
   const view = (id: string, planSold: boolean): SeatView => {
@@ -585,31 +591,13 @@ export function Seats({ api, events, dbEvents = [], reload, access }: { api: Das
   const counts: Record<SeatView, number> = { free: 0, plan: 0, customer: 0, owner: 0, held: 0, opened: 0 };
   layout.forEach((sec) => sec.rows.forEach((row) => row.seats.forEach((s) => { if (s && !s.hidden) counts[view(s.id, s.state !== "available")]++; })));
 
-  const arrange = async (what: "remove" | "restore" | "wheelchair" | "nowheelchair") => {
-    if (!builtinRow) return;
-    const ids = [...picked];
-    const removed = new Set(edits.removed), accessible = new Set(edits.accessible);
-    ids.forEach((id) => {
-      if (what === "remove") removed.add(id);
-      if (what === "restore") removed.delete(id);
-      if (what === "wheelchair") accessible.add(id);
-      if (what === "nowheelchair") accessible.delete(id);
-    });
-    setBusy(true);
-    const r = await api.updateProgramme(event.slug, { layout: { removed: [...removed], accessible: [...accessible] } });
-    setBusy(false);
-    if (!r.ok) return setMsg(errorText(r.error, r.message));
-    setMsg(`${ids.length} seat${ids.length === 1 ? "" : "s"} ${what === "remove" ? "taken out of the plan" : what === "restore" ? "put back" : what === "wheelchair" ? "marked as wheelchair spaces" : "no longer marked for wheelchairs"}. Customers see it straight away.`);
-    setPicked(new Set());
-    await reload?.();
-  };
   /** Select a whole row or section; tapping again when all are chosen clears them */
   const pickMany = (ids: string[]) => setPicked((p) => {
     const n = new Set(p);
     if (ids.length && ids.every((id) => n.has(id))) ids.forEach((id) => n.delete(id)); else ids.forEach((id) => n.add(id));
     return n;
   });
-  const selectable = arranging || canChange;
+  const selectable = canChange;
   const idsOf = (seats: (typeof layout)[number]["rows"][number]["seats"]) => seats.filter((s): s is NonNullable<typeof s> => !!s && !s.hidden).map((s) => s.id);
   const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const apply = async (state: "sold" | "open" | "reset") => {
@@ -640,26 +628,16 @@ export function Seats({ api, events, dbEvents = [], reload, access }: { api: Das
             {perfs.map((p) => <option key={p} value={p}>{fmtDate(p, { weekday: "short", day: "numeric", month: "short" })} · {fmtTime(p)}</option>)}
           </select>
         </Field>
-        {dbEvent && !dbEvent.builtin ? (
-          <button type="button" onClick={() => setDesigning(true)} className="h-12 rounded-full bg-white px-5 text-[14px] font-semibold text-[#111] hover:bg-white/90">Design seat layout</button>
-        ) : builtinRow ? (
-          <button type="button" onClick={() => { setArranging(!arranging); setPicked(new Set()); setMsg(""); }} aria-pressed={arranging}
-            className={clsx("h-12 rounded-full px-5 text-[14px] font-semibold", arranging ? "bg-flame text-white" : "bg-white text-[#111] hover:bg-white/90")}>
-            {arranging ? "Done arranging" : "Arrange seats"}
-          </button>
+        {dbEvent ? (
+          <button type="button" onClick={() => setDesigning(true)} className="flex h-12 items-center justify-center gap-2 rounded-full bg-white px-5 text-[14px] font-semibold text-[#111] hover:bg-white/90"><IRows size={16} />Seat builder</button>
         ) : <p className="pb-3 text-[12.5px] text-fg-3">Venue plan built into the site</p>}
       </div>
-
-      {arranging && <p className="rounded-[14px] bg-tint px-4 py-3 text-[13.5px] text-fg-2">
-        <b className="text-white">Arranging seats.</b> Tap seats, then take them out of the plan (they become a gap), put them back, or mark them as wheelchair spaces. Dashed seats are taken out. Seats a customer has booked can&apos;t be taken out.
-      </p>}
 
       <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[12.5px] text-fg-2">
         {(Object.keys(SEAT_LABELS) as SeatView[]).map((k) => (
           <li key={k} className="flex items-center gap-2"><span className={clsx("h-4 w-4 rounded-[5px]", SEAT_COLORS[k])} />{SEAT_LABELS[k]} <span className="num text-fg-3">{counts[k]}</span></li>
         ))}
         <li className="flex items-center gap-2"><span className="grid h-4 w-4 place-items-center rounded-[5px] border border-tickets text-tickets"><IWheelchair size={11} /></span>Wheelchair space <span className="num text-fg-3">{layout.reduce((n, sec) => n + sec.rows.reduce((m, r) => m + r.seats.filter((x) => x?.accessible && !x.hidden).length, 0), 0)}</span></li>
-        {arranging && <li className="flex items-center gap-2"><span className="grid h-4 w-4 place-items-center rounded-[5px] border border-dashed border-white/40 text-fg-3"><IX size={9} /></span>Taken out <span className="num text-fg-3">{edits.removed.length}</span></li>}
       </ul>
 
       <div className="card no-scrollbar overflow-x-auto rounded-[22px] p-5">
@@ -703,12 +681,11 @@ export function Seats({ api, events, dbEvents = [], reload, access }: { api: Das
                       if (s.hidden) return <span key={s.id} className="h-7 w-7 shrink-0" />;
                       const v = view(s.id, s.state !== "available");
                       const r = byId.get(s.id);
-                      const out = arranging && removedSet.has(s.id);
                       return (
                         <button key={s.id} type="button" onClick={() => selectable && toggle(s.id)} aria-pressed={picked.has(s.id)}
-                          title={`${s.id} · ${out ? "Taken out of the plan" : SEAT_LABELS[v]}${s.accessible ? " · wheelchair space" : ""}${r?.name ? ` · ${r.name} (${r.email})` : ""}`}
-                          className={clsx("num grid h-7 w-7 shrink-0 place-items-center rounded-[7px] text-[9.5px] transition-transform", out ? "border border-dashed border-white/40 text-fg-3" : SEAT_COLORS[v], s.accessible && !out && v === "free" && "border-tickets text-tickets", picked.has(s.id) && "scale-110 ring-2 ring-white ring-offset-2 ring-offset-[#14143a]")}>
-                          {out ? <IX size={12} /> : s.accessible ? <IWheelchair size={14} /> : s.number}
+                          title={`${s.id} · ${SEAT_LABELS[v]}${s.accessible ? " · wheelchair space" : ""}${r?.name ? ` · ${r.name} (${r.email})` : ""}`}
+                          className={clsx("num grid h-7 w-7 shrink-0 place-items-center rounded-[7px] text-[9.5px] transition-transform", SEAT_COLORS[v], s.accessible && v === "free" && "border-tickets text-tickets", picked.has(s.id) && "scale-110 ring-2 ring-white ring-offset-2 ring-offset-[#14143a]")}>
+                          {s.accessible ? <IWheelchair size={14} /> : s.number}
                         </button>
                       );
                     })}
@@ -722,16 +699,7 @@ export function Seats({ api, events, dbEvents = [], reload, access }: { api: Das
 
       {msg && <p className="text-[14px] text-track-fg">{msg}</p>}
 
-      {arranging ? <div className="sticky bottom-24 z-10 rounded-[22px] bg-[#1b1b55]/95 p-4 shadow-2xl backdrop-blur md:bottom-6">
-        <SelectedLine picked={picked} hint="Tap seats, a row letter or “Select section”." />
-        <div className="mt-3 flex flex-wrap gap-2">
-          <ToolButton icon={<IGap size={17} />} tone="flame" disabled={!picked.size || busy} onClick={() => arrange("remove")}>Take out</ToolButton>
-          <ToolButton icon={<IPlus size={17} />} tone="white" disabled={!picked.size || busy} onClick={() => arrange("restore")}>Put back</ToolButton>
-          <ToolButton icon={<IWheelchair size={17} />} tone="blue" disabled={!picked.size || busy} onClick={() => arrange("wheelchair")}>Wheelchair space</ToolButton>
-          <ToolButton icon={<ISeat size={17} />} disabled={!picked.size || busy} onClick={() => arrange("nowheelchair")}>Normal seat</ToolButton>
-          {picked.size > 0 && <ToolButton icon={<IX size={15} />} ghost onClick={() => setPicked(new Set())}>Clear</ToolButton>}
-        </div>
-      </div> : !canChange ? <p className="text-[13px] text-fg-3">This login can see the seats but not change them.</p> : <div className="sticky bottom-24 z-10 rounded-[22px] bg-[#1b1b55]/95 p-4 shadow-2xl backdrop-blur md:bottom-6">
+      {!canChange ? <p className="text-[13px] text-fg-3">This login can see the seats but not change them.</p> : <div className="sticky bottom-24 z-10 rounded-[22px] bg-[#1b1b55]/95 p-4 shadow-2xl backdrop-blur md:bottom-6">
         <SelectedLine picked={picked} hint="Tap seats, a row letter or “Select section”." />
         {pickedInfo.length > 0 && (
           <ul className="mt-2 space-y-1 text-[13px] text-fg-2">

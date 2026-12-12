@@ -71,7 +71,8 @@ export function SeatPicker({ event }: { event: EventItem }) {
   // Age-priced events: how many of each ticket type; VIP seats come from the VIP rows, the rest from the stalls
   const [counts, setCounts] = useState<Record<string, number>>({ vip: 0, adult: 0, child: 0 });
   const qty = ages ? Object.values(counts).reduce((a, b) => a + b, 0) : qtyPlain;
-  const quotaFor = (section: SeatSection) => (!ages ? qty : section.tierId === "vip" ? counts.vip ?? 0 : (counts.adult ?? 0) + (counts.child ?? 0));
+  // Age-priced events: the "adult" sections take adult and child tickets; every other section (VIP, VVIP…) its own
+  const quotaFor = (section: SeatSection) => (!ages ? qty : section.tierId === "adult" ? (counts.adult ?? 0) + (counts.child ?? 0) : counts[section.tierId] ?? 0);
   const [askQty, setAskQty] = useState(true);
   const [zoom, setZoom] = useState(1);
   // The map opens fitted to the screen width; zoom multiplies that fit. The sizer takes the scaled size,
@@ -122,7 +123,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
     if (!ages) return picked;
     let adults = counts.adult ?? 0;
     return picked.map((p) => {
-      if (p.tierId === "vip") return p;
+      if (p.section !== "adult") return p;
       const tierId = adults-- > 0 ? "adult" : "child";
       return { ...p, tierId, pricePence: tierById[tierId].pricePence };
     });

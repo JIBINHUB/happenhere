@@ -648,45 +648,141 @@ export type DbEvent = {
 
 /* ---------- Seat layouts designed in the dashboards ---------- */
 
-export type SeatZone = { id: string; name: string; price_pence: number; color: string };
+export type SeatZone = { id: string; name: string; price_pence: number; color: string; /** priced by age (adult/child), as on Magic Star Night */ ages?: boolean };
 /** A band of rows, counted from the stage backwards. `blocks` are seats per block left to right, with aisles between. */
 export type SeatMapSection = { id: string; name: string; zone: string; rows: number; blocks: number[]; numbering: "ltr" | "rtl" };
-export type SeatMap = { v: 1; zones: SeatZone[]; sections: SeatMapSection[]; removed: string[]; accessible: string[] };
+export type SeatMapV1 = { v: 1; zones: SeatZone[]; sections: SeatMapSection[]; removed: string[]; accessible: string[] };
+
+/**
+ * Layout v2: every row is spelled out, so rows can have different lengths and any seat names
+ * (AA1, K2 right…). A block is a run of seats; aisles sit between blocks, `gaps` are small gaps inside one.
+ * `cols` keeps blocks lined up from row to row; a `label` block is empty floor with an optional name.
+ */
+export type SeatBlockDef = { seats: number; start: number; dir: "ltr" | "rtl"; suffix?: string; gaps?: number[]; cols?: number; align?: "start" | "center" | "end"; label?: string };
+export type SeatRowDef = { name: string; blocks: SeatBlockDef[] };
+export type SeatSectionDef = { id: string; name: string; zone: string; rows: SeatRowDef[] };
+export type SeatMapV2 = { v: 2; zones: SeatZone[]; sections: SeatSectionDef[]; removed: string[]; accessible: string[]; /** sold before Brittix */ presold?: string[] };
+export type SeatMap = SeatMapV1 | SeatMapV2;
 
 /** Row names from the front: A to Z, then AA, BB, CC… */
 export const rowName = (i: number) => (i < 26 ? String.fromCharCode(65 + i) : String.fromCharCode(65 + (i % 26)).repeat(Math.floor(i / 26) + 1));
 
-/**
- * Turns a designed layout into seat-map sections (listed back to front, like the built-in plans) and counts
- * seats per zone. Seat numbers run across the whole row, so seat ids (row + number) stay unique.
- */
-export function compileSeatMap(map: SeatMap) {
-  const removed = new Set(map.removed), accessible = new Set(map.accessible);
-  const counts: Record<string, number> = {};
+/** Seat numbers of a block, in order from its left end */
+export const blockNumbers = (b: SeatBlockDef) => Array.from({ length: Math.max(0, b.seats) }, (_, i) => (b.dir === "rtl" ? b.start - i : b.start + i));
+export const seatId = (row: string, n: number, b: SeatBlockDef) => `${row}${n}${b.suffix ?? ""}`;
+/** All seat ids of a row, left to right */
+export const rowSeatIds = (r: SeatRowDef) => r.blocks.flatMap((b) => (b.label != null ? [] : blockNumbers(b).map((n) => seatId(r.name, n, b))));
+
+/** Older layouts (one shape per section, rows lettered from the front) as v2, with the same seat ids */
+export function toV2(map: SeatMap): SeatMapV2 {
+  if (map.v === 2) return map;
   let rowIndex = 0;
+  return {
+    v: 2, zones: map.zones, removed: map.removed, accessible: map.accessible,
+    sections: map.sections.map((sec) => {
+      const width = sec.blocks.reduce((a, b) => a + b, 0);
+      return {
+        id: sec.id, name: sec.name, zone: sec.zone,
+        rows: Array.from({ length: sec.rows }, () => {
+          let pos = 0;
+          return {
+            name: rowName(rowIndex++),
+            blocks: sec.blocks.map((n) => {
+              const b: SeatBlockDef = { seats: n, start: sec.numbering === "rtl" ? width - pos : pos + 1, dir: sec.numbering };
+              pos += n;
+              return b;
+            }),
+          };
+        }),
+      };
+    }),
+  };
+}
+
+/**
+ * Turns a layout into seat-map sections (listed back to front, like the built-in plans) and counts seats
+ * per zone. Taken-out seats stay in the list as hidden spaces so the rows keep their shape.
+ */
+export function compileSeatMap(input: SeatMap) {
+  const map = toV2(input);
+  const removed = new Set(map.removed), accessible = new Set(map.accessible), presold = new Set(map.presold ?? []);
+  const counts: Record<string, number> = {};
+  const ids = new Set<string>();
+  const duplicates: string[] = [];
   const front: SeatSection[] = map.sections.map((sec) => {
-    const width = sec.blocks.reduce((a, b) => a + b, 0);
-    const rows = Array.from({ length: sec.rows }, () => {
-      const row = rowName(rowIndex++);
-      let pos = 0;
-      const blocks = sec.blocks.map((n, bi) => {
-        const seats: Seat[] = Array.from({ length: n }, () => {
-          const number = sec.numbering === "rtl" ? width - pos : pos + 1;
-          pos++;
-          const id = `${row}${number}`;
-          if (removed.has(id)) return { id: `${id}-gap`, row, number, state: "blocked" as const, hidden: true };
+    // Blocks line up from row to row: each position is as wide as its longest block in the section
+    const widths: number[] = [];
+    sec.rows.forEach((r) => r.blocks.forEach((b, i) => { widths[i] = Math.max(widths[i] ?? 0, b.cols ?? (b.label != null ? 0 : b.seats + (b.gaps?.length ?? 0))); }));
+    const rows = sec.rows.map((r) => {
+      const blocks: SeatBlock[] = r.blocks.map((b, bi) => {
+        const cols = b.cols ?? widths[bi] ?? b.seats;
+        if (b.label != null) return { label: b.label, cols };
+        const gaps = new Set(b.gaps ?? []);
+        const seats: Seat[] = [];
+        blockNumbers(b).forEach((number, i) => {
+          if (i && gaps.has(i)) seats.push(null);
+          const id = seatId(r.name, number, b);
+          if (ids.has(id)) duplicates.push(id); else ids.add(id);
+          if (removed.has(id)) { seats.push({ id, row: r.name, number, state: "blocked", hidden: true }); return; }
           counts[sec.zone] = (counts[sec.zone] ?? 0) + 1;
-          return { id, row, number, state: "available" as const, accessible: accessible.has(id) };
+          seats.push({ id, row: r.name, number, state: presold.has(id) ? "sold" : "available", accessible: accessible.has(id) });
         });
-        const align = sec.blocks.length === 1 ? ("center" as const) : bi === 0 ? ("end" as const) : bi === sec.blocks.length - 1 ? ("start" as const) : ("center" as const);
-        return { seats, cols: n, align };
+        const n = r.blocks.length;
+        const align = b.align ?? (n === 1 ? "center" : bi === 0 ? "end" : bi === n - 1 ? "start" : "center");
+        // small gaps inside a block are narrow, so a set width only has to fit the seats
+        return { seats, cols: b.cols != null ? Math.max(b.cols, b.seats) : Math.max(cols, b.seats + gaps.size), align };
       });
-      return { row, seats: blocks.flatMap((b, i) => (i ? [null, ...b.seats] : b.seats)), blocks };
+      return { row: r.name, seats: blocks.flatMap((b, i) => ("seats" in b ? (i ? [null, ...b.seats] : b.seats) : [])), blocks };
     });
     return { tierId: sec.zone, title: sec.name, rows: rows.reverse() };
   });
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
-  return { sections: front.reverse(), counts, total };
+  return { sections: front.reverse(), counts, total, ids, duplicates };
+}
+
+/**
+ * Turns a drawn plan (the built-in venue plans) into a v2 layout with exactly the same seat ids, so seats
+ * already sold or booked stay correct. Sections come back to front; the layout lists them front first.
+ */
+export function layoutToMap(sections: SeatSection[], zones: SeatZone[]): SeatMapV2 {
+  const removed: string[] = [], accessible: string[] = [], presold: string[] = [];
+  const blockOf = (row: string, list: Seat[], extra: Partial<SeatBlockDef> = {}): SeatBlockDef[] => {
+    // Runs of seats with steady numbering and the same ending become one block; nulls inside are small gaps
+    const out: SeatBlockDef[] = [];
+    let cur: SeatBlockDef | null = null, last = 0, pendingGap = false;
+    for (const s of list) {
+      if (!s) { pendingGap = !!cur; continue; }
+      if (s.hidden) removed.push(s.id);
+      else if (s.accessible) accessible.push(s.id);
+      if (!s.hidden && s.state === "sold") presold.push(s.id);
+      const suffix = s.id.slice(row.length + String(s.number).length);
+      const step = cur ? s.number - last : 0;
+      const fits = cur && (cur.suffix ?? "") === suffix && (cur.seats === 1 ? Math.abs(step) === 1 : step === (cur.dir === "rtl" ? -1 : 1));
+      if (cur && fits) {
+        if (cur.seats === 1) cur.dir = step < 0 ? "rtl" : "ltr";
+        if (pendingGap) cur.gaps = [...(cur.gaps ?? []), cur.seats];
+        cur.seats++;
+      } else {
+        cur = { seats: 1, start: s.number, dir: "ltr", ...(suffix ? { suffix } : {}) };
+        out.push(cur);
+      }
+      last = s.number;
+      pendingGap = false;
+    }
+    if (out.length === 1) Object.assign(out[0], extra);
+    return out;
+  };
+  const defs: SeatSectionDef[] = [...sections].reverse().map((sec, si) => ({
+    id: `s${si}`, name: sec.title ?? zones.find((z) => z.id === sec.tierId)?.name ?? sec.tierId, zone: sec.tierId,
+    rows: [...sec.rows].reverse().map((r) => ({
+      name: r.row,
+      blocks: r.blocks
+        ? r.blocks.flatMap((b): SeatBlockDef[] => ("label" in b ? [{ seats: 0, start: 1, dir: "ltr", label: b.label, cols: b.cols }]
+          : b.seats.some(Boolean) ? blockOf(r.row, b.seats, { cols: b.cols, align: b.align }) : [{ seats: 0, start: 1, dir: "ltr", label: "", cols: b.cols }]))
+        : blockOf(r.row, r.seats),
+    })),
+  }));
+  return { v: 2, zones, sections: defs, removed, accessible, presold };
 }
 
 export function dbToEvent(d: DbEvent): EventItem {
