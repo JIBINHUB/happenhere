@@ -1,5 +1,5 @@
 import type { DbEvent } from "@/lib/data";
-import { Booking, Organiser, SeatRow, SeatState, call } from "@/lib/admin-api";
+import { Booking, Organiser, SeatRow, SeatState, call, Perm } from "@/lib/admin-api";
 
 /** Organiser dashboard calls. The login token is checked inside Supabase, which only returns the organiser's own events. */
 type Session = { token: string; organiser: Organiser };
@@ -9,9 +9,9 @@ export const orgSignup = (f: { name: string; company: string; email: string; pho
 export const orgLogin = (email: string, password: string) => call<Session>("org_login", { p_email: email, p_password: password });
 export const orgLogout = (token: string) => call<{ ok: true }>("org_logout", { p_token: token });
 export const orgMe = (token: string) => call<{ organiser: Organiser }>("org_me", { p_token: token });
-export const orgOverview = (token: string) => call<{ events: DbEvent[]; granted: string[]; bookings: Booking[] }>("org_overview", { p_token: token });
+export const orgOverview = (token: string) => call<{ events: DbEvent[]; access: Record<string, Perm[]>; granted: string[]; bookings: Booking[] }>("org_overview", { p_token: token });
 export const orgSaveEvent = (token: string, event: DbEvent) => call<{ ok: true }>("org_save_event", { p_token: token, p_event: event });
 export const orgDeleteEvent = (token: string, slug: string) => call<{ ok: true }>("org_delete_event", { p_token: token, p_slug: slug });
 export const orgSeats = (token: string, slug: string, performance: string) => call<{ seats: SeatRow[] }>("org_seats", { p_token: token, p_slug: slug, p_perf: performance });
 export const orgSetSeats = (token: string, slug: string, performance: string, seats: string[], state: SeatState) =>
-  call<{ ok: true }>("org_set_seats", { p_token: token, p_slug: slug, p_perf: performance, p_seats: seats, p_state: state });
+  call<{ ok: true; changed: string[]; skipped: string[] }>("org_set_seats", { p_token: token, p_slug: slug, p_perf: performance, p_seats: seats, p_state: state });

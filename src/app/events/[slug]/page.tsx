@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { EVENTS, fmtDate, fmtTime, gbp } from "@/lib/data";
+import { fmtDate, fmtTime, gbp } from "@/lib/data";
 import { findEvent } from "@/lib/events-server";
 import { BookingCard } from "@/components/booking-card";
 import { AvatarStack, Chip, Photo } from "@/components/ui";
@@ -8,9 +8,8 @@ import { IAccess, IChevronLeft, IChevronRight, IClock, IPhone, IPin, IShield, IT
 import { BackButton, EventActions, LineupCarousel, ReadMore, StickyBar, TicketCta } from "./event-client";
 import { Offers } from "@/components/offers";
 
-export function generateStaticParams() {
-  return EVENTS.map((e) => ({ slug: e.slug }));
-}
+// Read from the database on every visit, so dashboard edits show straight away
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const e = await findEvent((await params).slug);

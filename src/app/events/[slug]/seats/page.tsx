@@ -1,11 +1,9 @@
 import { notFound } from "next/navigation";
-import { EVENTS } from "@/lib/data";
 import { findEvent } from "@/lib/events-server";
 import { SeatPicker } from "./seat-picker";
 
-export function generateStaticParams() {
-  return EVENTS.filter((e) => e.seating === "reserved").map((e) => ({ slug: e.slug }));
-}
+// Read from the database on every visit, so dashboard edits show straight away
+export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Choose seats", robots: { index: false } };
 

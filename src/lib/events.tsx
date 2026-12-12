@@ -1,8 +1,8 @@
 "use client";
 
-/** Built-in events plus the ones the owner put on sale in the dashboard (loaded from Supabase once per visit). */
+/** Events from the database (built-in ones included), with the copy in the website code used until it loads or if it can't. */
 import { createContext, useContext, useEffect, useState } from "react";
-import { DbEvent, EVENTS, EventItem, dbToEvent } from "@/lib/data";
+import { DbEvent, EVENTS, EventItem, mergeEvents } from "@/lib/data";
 import { supabase } from "@/lib/supabase";
 
 const EventsCtx = createContext<{ events: EventItem[]; ready: boolean }>({ events: EVENTS, ready: false });
@@ -11,8 +11,7 @@ export function EventsProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState({ events: EVENTS, ready: false });
   useEffect(() => {
     supabase.rpc("public_events").then(({ data }) => {
-      const extra = ((data as DbEvent[] | null) ?? []).filter((d) => !EVENTS.some((e) => e.slug === d.slug)).map(dbToEvent);
-      setState({ events: [...EVENTS, ...extra], ready: true });
+      setState({ events: mergeEvents((data as DbEvent[] | null) ?? []), ready: true });
     }, () => setState((s) => ({ ...s, ready: true })));
   }, []);
   return <EventsCtx.Provider value={state}>{children}</EventsCtx.Provider>;

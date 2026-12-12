@@ -619,6 +619,8 @@ export type DbEvent = {
   slug: string; title: string; subtitle: string; category: string; city: string; venue: string; address: string;
   starts_at: string; seating: "reserved" | "general"; price_pence: number; vip_price_pence: number | null; capacity: number;
   organiser: string; description: string; image: string; on_sale?: boolean; organiser_id?: string | null; seat_map?: SeatMap | null;
+  /** Built into the website: `details` holds its full design (poster, line-up, prices, venue plan). */
+  builtin?: boolean; details?: EventItem | null;
 };
 
 /* ---------- Seat layouts designed in the dashboards ---------- */
@@ -665,6 +667,17 @@ export function compileSeatMap(map: SeatMap) {
 }
 
 export function dbToEvent(d: DbEvent): EventItem {
+  // Built-in event: keep its design, take the parts that can be edited in a dashboard from the database
+  if (d.details) {
+    const base = d.details;
+    return {
+      ...base,
+      title: d.title, subtitle: d.subtitle || undefined, category: d.category, city: d.city, venue: d.venue,
+      address: d.address || base.address, startsAt: new Date(d.starts_at).toISOString(),
+      description: d.description || base.description, cover: d.image || base.cover,
+      host: { ...base.host, name: d.organiser || base.host.name }, onSale: !!d.on_sale,
+    };
+  }
   if (d.seating === "reserved" && d.seat_map?.sections?.length) {
     const { counts } = compileSeatMap(d.seat_map);
     const base = dbToEvent({ ...d, seat_map: null, vip_price_pence: null });
@@ -723,3 +736,12 @@ export const fmtTime = (iso: string) =>
 
 /** City shown first: where the first open (on-sale) event is happening. */
 export const DEFAULT_CITY = EVENTS.find((e) => e.onSale)?.city ?? "London";
+
+/** Built-in events (database version when there is one, else the copy in the code), then the other dashboard events. */
+export function mergeEvents(rows: DbEvent[]): EventItem[] {
+  const bySlug = new Map(rows.map((d) => [d.slug, d]));
+  return [
+    ...EVENTS.map((e) => (bySlug.has(e.slug) ? dbToEvent(bySlug.get(e.slug)!) : e)),
+    ...rows.filter((d) => !EVENTS.some((e) => e.slug === d.slug)).map(dbToEvent),
+  ];
+}

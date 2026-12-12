@@ -6,15 +6,15 @@
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
-import { DbEvent, EVENTS, EventItem, buildLayout, fmtDate, fmtTime, gbp, performancesFor } from "@/lib/data";
-import type { ApiError, Booking, Res, SeatRow, SeatState } from "@/lib/admin-api";
+import { DbEvent, EventItem, buildLayout, dbToEvent, fmtDate, fmtTime, gbp, performancesFor } from "@/lib/data";
+import type { ApiError, Booking, Perm, Res, SeatRow, SeatState } from "@/lib/admin-api";
 import { SeatDesigner } from "@/components/seat-designer";
 
 export type DashApi = {
   saveEvent: (e: DbEvent) => Promise<Res<unknown>>;
   deleteEvent: (slug: string) => Promise<Res<unknown>>;
   seats: (slug: string, perf: string) => Promise<Res<{ seats: SeatRow[] }>>;
-  setSeats: (slug: string, perf: string, seats: string[], state: SeatState) => Promise<Res<unknown>>;
+  setSeats: (slug: string, perf: string, seats: string[], state: SeatState) => Promise<Res<{ changed?: string[]; skipped?: string[] }>>;
   /** Headers that prove who is uploading an image (owner PIN or organiser token). */
   uploadAuth: Record<string, string>;
 };
@@ -30,7 +30,11 @@ async function uploadImage(blob: Blob, auth: Record<string, string>): Promise<st
 }
 const blobToDataUrl = (b: Blob) => new Promise<string>((res, rej) => { const f = new FileReader(); f.onload = () => res(String(f.result)); f.onerror = rej; f.readAsDataURL(b); });
 
-export const money = (p: number) => (p ? gbp(p) : "£0");
+export const money = (p: number | null) => (p == null ? "—" : p ? gbp(p) : "£0");
+/** What this login may do on an event. `undefined` access map = the owner, who may do everything. */
+export type Access = Record<string, Perm[]> | undefined;
+export const can = (access: Access, slug: string, perm: Perm) => !access || !!access[slug]?.includes(perm);
+const live = (b: Booking) => b.status !== "cancelled";
 export const errorText = (e: ApiError, m?: string) =>
   e === "locked" ? "Too many tries. Please wait 15 minutes and try again."
   : e === "pin" ? "Wrong PIN."
@@ -82,22 +86,26 @@ export function Stat({ label, value, note }: { label: string; value: string; not
 
 /* ---------- Overview ---------- */
 
-export function Overview({ bookings, events, dbCount, eventName }: { bookings: Booking[]; events: EventItem[]; dbCount: number; eventName: (s: string) => string }) {
-  const revenue = bookings.reduce((n, b) => n + b.total_pence, 0);
+export function Overview({ bookings: all, events, dbCount, eventName }: { bookings: Booking[]; events: EventItem[]; dbCount: number; eventName: (s: string) => string }) {
+  // Cancelled bookings don't count towards money or tickets
+  const bookings = all.filter(live);
+  const cancelled = all.length - bookings.length;
+  const seesMoney = bookings.every((b) => b.total_pence != null);
+  const revenue = seesMoney ? bookings.reduce((n, b) => n + (b.total_pence ?? 0), 0) : null;
   const tickets = bookings.reduce((n, b) => n + b.quantity, 0);
   const today = new Date().toDateString();
   const todays = bookings.filter((b) => new Date(b.created_at).toDateString() === today);
   const bySlug = new Map<string, { revenue: number; tickets: number }>();
   bookings.forEach((b) => {
     const x = bySlug.get(b.event_slug) ?? { revenue: 0, tickets: 0 };
-    bySlug.set(b.event_slug, { revenue: x.revenue + b.total_pence, tickets: x.tickets + b.quantity });
+    bySlug.set(b.event_slug, { revenue: x.revenue + (b.total_pence ?? 0), tickets: x.tickets + b.quantity });
   });
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label="Money taken" value={money(revenue)} note={`${money(todays.reduce((n, b) => n + b.total_pence, 0))} today`} />
+        <Stat label="Money taken" value={money(revenue)} note={seesMoney ? `${money(todays.reduce((n, b) => n + (b.total_pence ?? 0), 0))} today · no card payments yet` : "Not shown for this login"} />
         <Stat label="Tickets sold" value={String(tickets)} note={`${todays.reduce((n, b) => n + b.quantity, 0)} today`} />
-        <Stat label="Orders" value={String(bookings.length)} />
+        <Stat label="Orders" value={String(bookings.length)} note={cancelled ? `${cancelled} cancelled` : undefined} />
         <Stat label="Events" value={String(events.length)} note={`${dbCount} made here`} />
       </div>
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
@@ -108,7 +116,7 @@ export function Overview({ bookings, events, dbCount, eventName }: { bookings: B
               {[...bySlug].sort((a, b) => b[1].revenue - a[1].revenue).map(([slug, v]) => (
                 <li key={slug} className="flex items-center justify-between gap-3 py-3 text-[14px]">
                   <span className="min-w-0 truncate">{eventName(slug)}</span>
-                  <span className="num shrink-0 text-fg-2">{v.tickets} tickets · {money(v.revenue)}</span>
+                  <span className="num shrink-0 text-fg-2">{v.tickets} tickets{seesMoney && ` · ${money(v.revenue)}`}</span>
                 </li>
               ))}
             </ul>
@@ -144,6 +152,8 @@ type Draft = {
   slug?: string; title: string; subtitle: string; category: string; city: string; venue: string; address: string;
   date: string; time: string; seating: "reserved" | "general"; price: string; vipPrice: string; capacity: string;
   organiser: string; description: string; image: string; onSale: boolean;
+  /** builtin: prices and seats come from the event's own design. granted: an organiser editing an event Brittix gave them (text only). */
+  limited?: "builtin" | "granted";
   /** Seats and prices come from a designed seat layout */
   mapped?: { capacity: number; price_pence: number };
 };
@@ -182,11 +192,15 @@ function shrinkImage(file: File): Promise<Blob> {
   });
 }
 
-export function Events({ api, dbEvents, reload, showBuiltIn, managed = [], defaultOrganiser = "", ownerOf }: {
-  api: DashApi; dbEvents: DbEvent[]; reload: () => Promise<void>; showBuiltIn?: boolean; defaultOrganiser?: string; ownerOf?: (e: DbEvent) => string;
-  /** Built-in events this organiser manages (programme details shown read-only) */
+export function Events({ api, dbEvents, reload, managed = [], defaultOrganiser = "", ownerOf, access, me }: {
+  api: DashApi; dbEvents: DbEvent[]; reload: () => Promise<void>; defaultOrganiser?: string; ownerOf?: (e: DbEvent) => string;
+  /** Built-in events this organiser manages (full programme details shown) */
   managed?: EventItem[];
+  /** Organiser dashboards: permissions per event, and the organiser's id (their own events allow everything) */
+  access?: Access; me?: string;
 }) {
+  const isOwner = !access;
+  const mine = (e: DbEvent) => isOwner || (!!me && e.organiser_id === me);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
@@ -197,6 +211,7 @@ export function Events({ api, dbEvents, reload, showBuiltIn, managed = [], defau
       slug: e.slug, title: e.title, subtitle: e.subtitle, category: e.category, city: e.city, venue: e.venue, address: e.address,
       date, time, seating: e.seating, price: String(e.price_pence / 100), vipPrice: e.vip_price_pence != null ? String(e.vip_price_pence / 100) : "",
       capacity: String(e.capacity), organiser: e.organiser, description: e.description, image: e.image, onSale: !!e.on_sale,
+      limited: !mine(e) ? "granted" : e.builtin ? "builtin" : undefined,
       mapped: e.seat_map?.sections?.length ? { capacity: e.capacity, price_pence: e.price_pence } : undefined,
     });
     setMsg("");
@@ -213,7 +228,7 @@ export function Events({ api, dbEvents, reload, showBuiltIn, managed = [], defau
 
   const save = async () => {
     if (!draft) return;
-    const usesMap = !!draft.mapped && draft.seating === "reserved";
+    const usesMap = (!!draft.mapped && draft.seating === "reserved") || !!draft.limited;
     if (!draft.title.trim() || !draft.city.trim() || !draft.venue.trim() || !draft.date || (!usesMap && draft.price === "")) return setMsg("Add a title, city, venue, date and price.");
     if (!draft.slug && dbEvents.some((e) => e.slug === toRow(draft).slug)) return setMsg("An event with this name, city and year already exists.");
     setSaving(true);
@@ -234,7 +249,7 @@ export function Events({ api, dbEvents, reload, showBuiltIn, managed = [], defau
   const remove = async (e: DbEvent) => {
     if (!confirm(`Delete "${e.title}"? Bookings already made are kept.`)) return;
     const r = await api.deleteEvent(e.slug);
-    if (!r.ok) setMsg(errorText(r.error));
+    if (!r.ok) setMsg(errorText(r.error, r.message));
     reload();
   };
 
@@ -251,41 +266,38 @@ export function Events({ api, dbEvents, reload, showBuiltIn, managed = [], defau
       {managed.map((e) => <Programme key={e.slug} e={e} />)}
 
       <div className="card overflow-hidden rounded-[22px]">
-        <p className="border-b border-hair px-5 py-4 text-[16px] font-semibold">{ownerOf ? "Events made in dashboards" : managed.length ? "Other events you make" : "Your events"}</p>
+        <p className="border-b border-hair px-5 py-4 text-[16px] font-semibold">{isOwner ? "All events" : "Your events"}</p>
         {dbEvents.length === 0 ? <p className="px-5 py-5 text-[14px] text-fg-3">No events yet. Press “New event” to make one.</p> : (
           <ul className="divide-y divide-white/8">
-            {dbEvents.map((e) => (
+            {dbEvents.map((e) => {
+              const ev = dbToEvent(e);
+              const off = e.builtin ? "Coming soon" : "Hidden";
+              return (
               <li key={e.slug} className="flex flex-wrap items-center gap-4 px-5 py-4">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={e.image || "/photos/sm/party-arena.jpg"} alt="" className="h-14 w-14 shrink-0 rounded-[14px] object-cover" />
+                <img src={ev.thumb ?? (e.image || "/photos/sm/party-arena.jpg")} alt="" className="h-14 w-14 shrink-0 rounded-[14px] object-cover" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[15px] font-medium">{e.title} {e.subtitle}{ownerOf && <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 align-middle text-[11.5px] font-normal text-fg-2">{ownerOf(e)}</span>}</p>
-                  <p className="num truncate text-[12.5px] text-fg-3">{fmtDate(e.starts_at, { weekday: "short", day: "numeric", month: "short", year: "numeric" })} · {fmtTime(e.starts_at)} · {e.venue}, {e.city} · {e.seating === "reserved" ? "Seated" : "Standing"} · {money(e.price_pence)}</p>
+                  <p className="truncate text-[15px] font-medium">{e.title} {e.subtitle}
+                    {e.builtin && <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 align-middle text-[11.5px] font-normal text-fg-2">Built-in</span>}
+                    {ownerOf && <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 align-middle text-[11.5px] font-normal text-fg-2">{ownerOf(e)}</span>}</p>
+                  <p className="num truncate text-[12.5px] text-fg-3">{fmtDate(e.starts_at, { weekday: "short", day: "numeric", month: "short", year: "numeric" })} · {fmtTime(e.starts_at)} · {e.venue}, {e.city} · {e.seating === "reserved" ? "Seated" : "Standing"} · from {money(Math.min(...ev.tiers.map((t) => t.pricePence)))}</p>
                 </div>
-                <button type="button" onClick={() => toggle(e)} aria-pressed={!!e.on_sale}
-                  className={clsx("rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold", e.on_sale ? "bg-track text-track-fg" : "bg-white/10 text-fg-3")}>
-                  {e.on_sale ? "On sale" : "Hidden"}
-                </button>
-                {e.on_sale && <a href={`/events/${e.slug}`} target="_blank" rel="noreferrer" className="text-[13px] underline">View</a>}
-                <button type="button" onClick={() => edit(e)} className="rounded-full bg-tint px-3.5 py-1.5 text-[13px] hover:bg-tint-2">Edit</button>
-                <button type="button" onClick={() => remove(e)} className="rounded-full px-3 py-1.5 text-[13px] text-flame-2 hover:bg-flame/10">Delete</button>
+                {mine(e) ? (
+                  <button type="button" onClick={() => toggle(e)} aria-pressed={!!e.on_sale}
+                    className={clsx("rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold", e.on_sale ? "bg-track text-track-fg" : "bg-white/10 text-fg-3")}>
+                    {e.on_sale ? "On sale" : off}
+                  </button>
+                ) : <span className={clsx("rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold", e.on_sale ? "bg-track text-track-fg" : "bg-white/10 text-fg-3")}>{e.on_sale ? "On sale" : off}</span>}
+                {(e.on_sale || e.builtin) && <a href={`/events/${e.slug}`} target="_blank" rel="noreferrer" className="text-[13px] underline">View</a>}
+                {(mine(e) || can(access, e.slug, "edit_details")) && <button type="button" onClick={() => edit(e)} className="rounded-full bg-tint px-3.5 py-1.5 text-[13px] hover:bg-tint-2">Edit</button>}
+                {mine(e) && !e.builtin && <button type="button" onClick={() => remove(e)} className="rounded-full px-3 py-1.5 text-[13px] text-flame-2 hover:bg-flame/10">Delete</button>}
               </li>
-            ))}
+              );
+            })}
           </ul>
         )}
       </div>
 
-      {showBuiltIn && <div className="card overflow-hidden rounded-[22px]">
-        <p className="border-b border-hair px-5 py-4 text-[16px] font-semibold">Built-in events <span className="text-[13px] font-normal text-fg-3">(part of the website code)</span></p>
-        <ul className="divide-y divide-white/8">
-          {EVENTS.map((e) => (
-            <li key={e.slug} className="flex items-center gap-4 px-5 py-3">
-              <p className="min-w-0 flex-1 truncate text-[14px]">{e.title} {e.subtitle}</p>
-              <span className="num shrink-0 text-[12.5px] text-fg-3">{fmtDate(e.startsAt)} · {e.onSale ? "On sale" : "Coming soon"}</span>
-            </li>
-          ))}
-        </ul>
-      </div>}
     </div>
   );
 }
@@ -350,15 +362,22 @@ function EventForm({ upload, draft, setDraft, save, saving, msg, cancel }: { upl
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Field label="Title *"><input className={inputCls} value={draft.title} onChange={(e) => set("title", e.target.value)} placeholder="Magic Star Night" /></Field>
         <Field label="Subtitle"><input className={inputCls} value={draft.subtitle} onChange={(e) => set("subtitle", e.target.value)} placeholder="Family Entertainment Show" /></Field>
+        {draft.limited !== "granted" && <>
         <Field label="Category">
-          <select className={inputCls} value={draft.category} onChange={(e) => set("category", e.target.value)}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select>
+          <select className={inputCls} value={draft.category} onChange={(e) => set("category", e.target.value)}>{[...new Set([draft.category, ...CATEGORIES])].map((c) => <option key={c}>{c}</option>)}</select>
         </Field>
         <Field label="Organiser"><input className={inputCls} value={draft.organiser} onChange={(e) => set("organiser", e.target.value)} placeholder="Brittix" /></Field>
+        </>}
         <Field label="Venue *"><input className={inputCls} value={draft.venue} onChange={(e) => set("venue", e.target.value)} placeholder="The Quad Theatre" /></Field>
         <Field label="City *"><input className={inputCls} value={draft.city} onChange={(e) => set("city", e.target.value)} placeholder="Plymouth" /></Field>
         <Field label="Address" className="md:col-span-2"><input className={inputCls} value={draft.address} onChange={(e) => set("address", e.target.value)} placeholder="Street, postcode" /></Field>
         <Field label="Date *"><input type="date" className={inputCls} value={draft.date} onChange={(e) => set("date", e.target.value)} /></Field>
         <Field label="Start time (UK) *"><input type="time" className={inputCls} value={draft.time} onChange={(e) => set("time", e.target.value)} /></Field>
+        {draft.limited ? (
+          <p className="self-end rounded-[16px] bg-tint px-4 py-3 text-[13.5px] text-fg-2 md:col-span-2">
+            Ticket prices and seats for this event come from its venue plan, so they aren&apos;t changed here.{draft.limited === "granted" && " Ask Brittix to change them."}
+          </p>
+        ) : <>
         <Field label="Tickets">
           <select className={inputCls} value={draft.seating} onChange={(e) => set("seating", e.target.value as Draft["seating"])}>
             <option value="reserved">Seated (seat map)</option>
@@ -376,6 +395,7 @@ function EventForm({ upload, draft, setDraft, save, saving, msg, cancel }: { upl
         {draft.seating === "reserved" && !draft.mapped && (
           <Field label="VIP price £ (front 2 rows, optional)"><input type="number" min={0} step="0.01" className={inputCls} value={draft.vipPrice} onChange={(e) => set("vipPrice", e.target.value)} placeholder="Leave empty for no VIP" /></Field>
         )}
+        </>}
         <Field label="Description" className="md:col-span-2">
           <textarea className={clsx(inputCls, "h-28 py-3")} value={draft.description} onChange={(e) => set("description", e.target.value)} placeholder="What's the event about?" />
         </Field>
@@ -400,10 +420,10 @@ function EventForm({ upload, draft, setDraft, save, saving, msg, cancel }: { upl
           </div>
         </Field>
       </div>
-      <label className="flex items-center gap-3 text-[15px]">
+      {draft.limited !== "granted" && <label className="flex items-center gap-3 text-[15px]">
         <input type="checkbox" checked={draft.onSale} onChange={(e) => set("onSale", e.target.checked)} className="h-5 w-5 accent-[#ff5a24]" />
-        On sale (show it on the website)
-      </label>
+        {draft.limited === "builtin" ? "On sale (off shows it as coming soon)" : "On sale (show it on the website)"}
+      </label>}
       {msg && <p role="alert" className="text-[14px] text-flame-2">{msg}</p>}
       <button type="submit" disabled={saving || imgBusy} className="h-12 w-full rounded-full bg-flame text-[15px] font-semibold text-white hover:bg-flame-2 disabled:opacity-50">{saving ? "Saving…" : "Save event"}</button>
     </form>
@@ -425,7 +445,7 @@ const SEAT_LABELS: Record<SeatView, string> = {
   free: "Available", plan: "Sold before Brittix", customer: "Sold to a customer", owner: "Marked sold by hand", held: "Held at checkout", opened: "Opened by hand",
 };
 
-export function Seats({ api, events, dbEvents = [], reload }: { api: DashApi; events: EventItem[]; dbEvents?: DbEvent[]; reload?: () => Promise<void> }) {
+export function Seats({ api, events, dbEvents = [], reload, access }: { api: DashApi; events: EventItem[]; dbEvents?: DbEvent[]; reload?: () => Promise<void>; access?: Access }) {
   const [slug, setSlug] = useState(events[0]?.slug ?? "");
   const [designing, setDesigning] = useState(false);
   const event = events.find((e) => e.slug === slug) ?? events[0];
@@ -446,7 +466,9 @@ export function Seats({ api, events, dbEvents = [], reload }: { api: DashApi; ev
   useEffect(() => { setPicked(new Set()); setMsg(""); load(); }, [load]);
 
   if (!event) return <p className="text-fg-3">No seated events yet. Make one in Events and choose “Seated”.</p>;
-  const dbEvent = dbEvents.find((e) => e.slug === event.slug);
+  // Layouts are designed only for dashboard-made events; built-in events keep their venue plan
+  const dbEvent = dbEvents.find((e) => e.slug === event.slug && !e.builtin && can(access, e.slug, "manage_layout"));
+  const canChange = can(access, event.slug, "block_seats");
 
   if (designing && dbEvent) {
     return (
@@ -478,13 +500,14 @@ export function Seats({ api, events, dbEvents = [], reload }: { api: DashApi; ev
   const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const apply = async (state: "sold" | "open" | "reset") => {
     const ids = [...picked];
-    const customers = ids.filter((id) => view(id, false) === "customer");
-    if (customers.length && state !== "sold" && !confirm(`${customers.join(", ")} ${customers.length > 1 ? "were" : "was"} bought by a customer. Make ${customers.length > 1 ? "them" : "it"} available anyway? Their booking stays in Customers.`)) return;
     setBusy(true);
     const r = await api.setSeats(event.slug, perf, ids, state);
     setBusy(false);
-    if (!r.ok) return setMsg(errorText(r.error));
-    setMsg(`${ids.length} seat${ids.length > 1 ? "s" : ""} ${state === "sold" ? "marked sold" : state === "open" ? "made available" : "reset to the venue plan"}.`);
+    if (!r.ok) return setMsg(errorText(r.error, r.message));
+    // Seats a customer bought or is paying for right now are never changed by hand
+    const done = r.data.changed?.length ?? ids.length, skipped = r.data.skipped ?? [];
+    setMsg(`${done} seat${done === 1 ? "" : "s"} ${state === "sold" ? "marked sold" : state === "open" ? "made available" : "reset to the venue plan"}.` +
+      (skipped.length ? ` Not changed: ${skipped.join(", ")} (bought by a customer or held at checkout).` : ""));
     setPicked(new Set());
     load();
   };
@@ -503,7 +526,7 @@ export function Seats({ api, events, dbEvents = [], reload }: { api: DashApi; ev
             {perfs.map((p) => <option key={p} value={p}>{fmtDate(p, { weekday: "short", day: "numeric", month: "short" })} · {fmtTime(p)}</option>)}
           </select>
         </Field>
-        {dbEvent ? (
+        {dbEvent && !dbEvent.builtin ? (
           <button type="button" onClick={() => setDesigning(true)} className="h-12 rounded-full bg-white px-5 text-[14px] font-semibold text-[#111] hover:bg-white/90">Design seat layout</button>
         ) : <p className="pb-3 text-[12.5px] text-fg-3">Venue plan built into the site</p>}
       </div>
@@ -535,7 +558,7 @@ export function Seats({ api, events, dbEvents = [], reload }: { api: DashApi; ev
                       const v = view(s.id, s.state !== "available");
                       const r = byId.get(s.id);
                       return (
-                        <button key={s.id} type="button" onClick={() => toggle(s.id)} aria-pressed={picked.has(s.id)}
+                        <button key={s.id} type="button" onClick={() => canChange && toggle(s.id)} aria-pressed={picked.has(s.id)}
                           title={`${s.id} · ${SEAT_LABELS[v]}${r?.name ? ` · ${r.name} (${r.email})` : ""}`}
                           className={clsx("num grid h-7 w-7 shrink-0 place-items-center rounded-[7px] text-[9.5px] transition-transform", SEAT_COLORS[v], picked.has(s.id) && "scale-110 ring-2 ring-white ring-offset-2 ring-offset-[#14143a]")}>
                           {s.number}
@@ -552,7 +575,7 @@ export function Seats({ api, events, dbEvents = [], reload }: { api: DashApi; ev
 
       {msg && <p className="text-[14px] text-track-fg">{msg}</p>}
 
-      <div className="sticky bottom-24 z-10 rounded-[22px] bg-[#1b1b55]/95 p-4 shadow-2xl backdrop-blur md:bottom-6">
+      {!canChange ? <p className="text-[13px] text-fg-3">This login can see the seats but not change them.</p> : <div className="sticky bottom-24 z-10 rounded-[22px] bg-[#1b1b55]/95 p-4 shadow-2xl backdrop-blur md:bottom-6">
         <p className="text-[14px]">{picked.size ? <><b>{picked.size}</b> selected: <span className="num text-fg-2">{[...picked].join(", ")}</span></> : <span className="text-fg-3">Tap seats to select them.</span>}</p>
         {pickedInfo.length > 0 && (
           <ul className="mt-2 space-y-1 text-[13px] text-fg-2">
@@ -565,23 +588,33 @@ export function Seats({ api, events, dbEvents = [], reload }: { api: DashApi; ev
           <button type="button" disabled={!picked.size || busy} onClick={() => apply("reset")} className="rounded-full bg-tint px-4 py-2.5 text-[14px] disabled:opacity-40">Reset to venue plan</button>
           {picked.size > 0 && <button type="button" onClick={() => setPicked(new Set())} className="px-3 py-2.5 text-[14px] text-fg-3">Clear</button>}
         </div>
-      </div>
+      </div>}
     </div>
   );
 }
 
 /* ---------- Customers ---------- */
 
-export function Customers({ bookings, eventName }: { bookings: Booking[]; eventName: (s: string) => string }) {
+const PAYMENT: Record<NonNullable<Booking["payment_status"]>, string> = { none: "No payment taken", pending: "Payment pending", paid: "Paid", refunded: "Refunded" };
+
+export function Customers({ bookings, eventName, access, onCancel }: {
+  bookings: Booking[]; eventName: (s: string) => string; access?: Access;
+  /** Owner only: cancel a booking (frees its seats) */
+  onCancel?: (b: Booking) => Promise<void>;
+}) {
   const [q, setQ] = useState("");
+  const [show, setShow] = useState<"all" | "confirmed" | "cancelled">("all");
   const list = bookings.filter((b) => {
     const t = q.trim().toLowerCase();
+    if (show !== "all" && (b.status ?? "confirmed") !== show) return false;
     return !t || [b.name, b.email, b.ref, eventName(b.event_slug), b.seats.join(" ")].some((x) => x.toLowerCase().includes(t));
   });
+  // The list only holds what this login may see; download needs its own permission on every event in it
+  const canDownload = list.every((b) => can(access, b.event_slug, "download_attendees"));
   const download = () => {
     const cell = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
-    const head = ["Booking ref", "Name", "Email", "Event", "Show", "Seats / tickets", "Quantity", "Total £", "Booked at"];
-    const lines = list.map((b) => [b.ref, b.name, b.email, eventName(b.event_slug), `${fmtDate(b.performance)} ${fmtTime(b.performance)}`, b.seats.length ? b.seats.join(" ") : b.label, b.quantity, (b.total_pence / 100).toFixed(2), new Date(b.created_at).toLocaleString("en-GB", { timeZone: "Europe/London" })].map(cell).join(","));
+    const head = ["Booking ref", "Name", "Email", "Event", "Show", "Seats / tickets", "Quantity", "Total £", "Status", "Payment", "Booked at"];
+    const lines = list.map((b) => [b.ref, b.name, b.email, eventName(b.event_slug), `${fmtDate(b.performance)} ${fmtTime(b.performance)}`, b.seats.length ? b.seats.join(" ") : b.label, b.quantity, b.total_pence == null ? "" : (b.total_pence / 100).toFixed(2), b.status ?? "confirmed", PAYMENT[b.payment_status ?? "none"], new Date(b.created_at).toLocaleString("en-GB", { timeZone: "Europe/London" })].map(cell).join(","));
     const blob = new Blob([[head.map(cell).join(","), ...lines].join("\n")], { type: "text/csv" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -593,7 +626,10 @@ export function Customers({ bookings, eventName }: { bookings: Booking[]; eventN
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <input className={clsx(inputCls, "max-w-md flex-1")} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email, seat or booking ref" />
-        <button type="button" onClick={download} disabled={!list.length} className="rounded-full bg-tint px-4 py-3 text-[14px] hover:bg-tint-2 disabled:opacity-40">Download CSV</button>
+        <select className={clsx(inputCls, "w-auto")} value={show} onChange={(e) => setShow(e.target.value as typeof show)} aria-label="Booking status">
+          <option value="all">All bookings</option><option value="confirmed">Confirmed</option><option value="cancelled">Cancelled</option>
+        </select>
+        {canDownload && <button type="button" onClick={download} disabled={!list.length} className="rounded-full bg-tint px-4 py-3 text-[14px] hover:bg-tint-2 disabled:opacity-40">Download CSV</button>}
         <span className="num text-[13px] text-fg-3">{list.length} of {bookings.length}</span>
       </div>
       <div className="card no-scrollbar overflow-x-auto rounded-[22px]">
@@ -601,20 +637,25 @@ export function Customers({ bookings, eventName }: { bookings: Booking[]; eventN
           <table className="w-full min-w-[860px] text-left text-[13.5px]">
             <thead className="label">
               <tr className="border-b border-hair">
-                {["Name", "Email", "Event", "Show", "Seats", "Total", "Ref", "Booked"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}
+                {["Name", "Email", "Event", "Show", "Seats", "Total", "Status", "Ref", "Booked", ...(onCancel ? [""] : [])].map((h, i) => <th key={i} className="px-4 py-3 font-semibold">{h}</th>)}
               </tr>
             </thead>
             <tbody className="divide-y divide-white/8">
               {list.map((b) => (
-                <tr key={b.ref}>
+                <tr key={b.ref} className={clsx(b.status === "cancelled" && "opacity-55")}>
                   <td className="px-4 py-3 font-medium">{b.name}</td>
-                  <td className="px-4 py-3"><a href={`mailto:${b.email}`} className="underline decoration-white/30">{b.email}</a></td>
+                  <td className="px-4 py-3">{b.email ? <a href={`mailto:${b.email}`} className="underline decoration-white/30">{b.email}</a> : <span className="text-fg-3">Hidden</span>}</td>
                   <td className="max-w-[220px] truncate px-4 py-3">{eventName(b.event_slug)}</td>
                   <td className="num whitespace-nowrap px-4 py-3">{fmtDate(b.performance, { day: "numeric", month: "short" })} · {fmtTime(b.performance)}</td>
                   <td className="num px-4 py-3">{b.seats.length ? b.seats.join(", ") : b.label}</td>
                   <td className="num px-4 py-3">{money(b.total_pence)}</td>
+                  <td className="whitespace-nowrap px-4 py-3">
+                    <span className={clsx("rounded-full px-2.5 py-1 text-[12px] font-semibold", b.status === "cancelled" ? "bg-flame/15 text-flame-2" : "bg-track text-track-fg")}>{b.status === "cancelled" ? "Cancelled" : "Confirmed"}</span>
+                    <span className="mt-1 block text-[11.5px] text-fg-3">{PAYMENT[b.payment_status ?? "none"]}</span>
+                  </td>
                   <td className="num whitespace-nowrap px-4 py-3 text-fg-3">{b.ref}</td>
                   <td className="num whitespace-nowrap px-4 py-3 text-fg-3">{new Date(b.created_at).toLocaleString("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</td>
+                  {onCancel && <td className="px-4 py-3">{b.status !== "cancelled" && <button type="button" onClick={() => onCancel(b)} className="whitespace-nowrap rounded-full px-3 py-1.5 text-[12.5px] text-flame-2 hover:bg-flame/10">Cancel</button>}</td>}
                 </tr>
               ))}
             </tbody>

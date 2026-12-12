@@ -6,8 +6,8 @@
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
-import { DbEvent, EVENTS, EventItem, dbToEvent } from "@/lib/data";
-import type { Booking, Organiser } from "@/lib/admin-api";
+import { DbEvent, EventItem, dbToEvent } from "@/lib/data";
+import type { Booking, Organiser, Perm } from "@/lib/admin-api";
 import { orgDeleteEvent, orgLogin, orgLogout, orgMe, orgOverview, orgSaveEvent, orgSeats, orgSetSeats, orgSignup } from "@/lib/org-api";
 import { Customers, DashApi, DashboardFrame, Events, Field, Overview, Seats, errorText, inputCls } from "@/components/dashboard";
 
@@ -128,7 +128,7 @@ function Dashboard({ token, me, onSignOut }: { token: string; me: Organiser; onS
   const [tab, setTab] = useState<Tab>("overview");
   const [dbEvents, setDbEvents] = useState<DbEvent[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
-  const [granted, setGranted] = useState<string[]>([]);
+  const [access, setAccess] = useState<Record<string, Perm[]>>({});
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
 
@@ -140,7 +140,7 @@ function Dashboard({ token, me, onSignOut }: { token: string; me: Organiser; onS
     }
     setError("");
     setDbEvents(r.data.events);
-    setGranted(r.data.granted ?? []);
+    setAccess(r.data.access ?? {});
     setBookings(r.data.bookings);
     setLoaded(true);
   }, [token, onSignOut]);
@@ -159,9 +159,10 @@ function Dashboard({ token, me, onSignOut }: { token: string; me: Organiser; onS
     uploadAuth: { "x-org-token": token },
   }), [token]);
 
-  // Built-in events Brittix gave this organiser (e.g. Magic Star Night), then the ones they made
-  const managed = useMemo(() => EVENTS.filter((e) => granted.includes(e.slug)), [granted]);
-  const events = useMemo<EventItem[]>(() => [...managed, ...dbEvents.map(dbToEvent)], [managed, dbEvents]);
+  // Every event this login can see: ones Brittix gave them (e.g. Magic Star Night) and ones they made.
+  // `access` says what they may do on each; Supabase checks it again on every call.
+  const events = useMemo<EventItem[]>(() => dbEvents.map(dbToEvent), [dbEvents]);
+  const managed = useMemo(() => dbEvents.filter((e) => e.organiser_id !== me.id).map(dbToEvent), [dbEvents, me.id]);
   const eventName = (slug: string) => {
     const e = events.find((x) => x.slug === slug);
     return e ? `${e.title}${e.subtitle ? ` ${e.subtitle}` : ""}` : slug;
@@ -169,10 +170,10 @@ function Dashboard({ token, me, onSignOut }: { token: string; me: Organiser; onS
 
   return (
     <DashboardFrame label={me.company || me.name} title="Your dashboard" tabs={TABS} tab={tab} setTab={setTab} onSignOut={onSignOut} signOutLabel="Log out" error={error} loaded={loaded}>
-      {tab === "overview" && <Overview bookings={bookings} events={events} dbCount={dbEvents.length} eventName={eventName} />}
-      {tab === "events" && <Events api={api} dbEvents={dbEvents} reload={reload} managed={managed} defaultOrganiser={me.company || me.name} />}
-      {tab === "seats" && <Seats api={api} events={events.filter((e) => e.seating === "reserved")} dbEvents={dbEvents} reload={reload} />}
-      {tab === "customers" && <Customers bookings={bookings} eventName={eventName} />}
+      {tab === "overview" && <Overview bookings={bookings} events={events} dbCount={dbEvents.filter((e) => e.organiser_id === me.id).length} eventName={eventName} />}
+      {tab === "events" && <Events api={api} dbEvents={dbEvents} reload={reload} managed={managed} defaultOrganiser={me.company || me.name} access={access} me={me.id} />}
+      {tab === "seats" && <Seats api={api} events={events.filter((e) => e.seating === "reserved")} dbEvents={dbEvents} reload={reload} access={access} />}
+      {tab === "customers" && <Customers bookings={bookings} eventName={eventName} access={access} />}
     </DashboardFrame>
   );
 }

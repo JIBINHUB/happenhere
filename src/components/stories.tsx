@@ -10,6 +10,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import clsx from "clsx";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useEvents } from "@/lib/events";
 import { EVENTS, EventItem, fmtDate, fmtTime, gbp } from "@/lib/data";
 import { ComingSoon, isSoon } from "./coming-soon";
 import { Photo } from "./ui";
@@ -23,7 +24,8 @@ const STORY_MS = 6000;
 export const STATUS = ["10 Jan", "Live now", "Live now", "Live now", "Tonight", "Tomorrow", "This week"];
 
 export function StoriesRow() {
-  const stories = EVENTS;
+  // Built-in events, with any changes made in a dashboard
+  const stories = useEvents().slice(0, EVENTS.length);
   const [choices, setChoices] = useState<Record<string, Choice>>({});
   const [seen, setSeen] = useState<Record<string, boolean>>({});
   const [openAt, setOpenAt] = useState<number | null>(null);
