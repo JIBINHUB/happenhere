@@ -17,5 +17,7 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  // Event images uploaded in the dashboards
+  "r2_buckets": [{ "binding": "IMAGES", "bucket_name": "brittix-images" }],
   "observability": { "enabled": true }
 }

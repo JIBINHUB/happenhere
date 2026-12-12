@@ -615,7 +615,7 @@ export function performancesFor(e: Pick<EventItem, "startsAt" | "singleShow">): 
 export type DbEvent = {
   slug: string; title: string; subtitle: string; category: string; city: string; venue: string; address: string;
   starts_at: string; seating: "reserved" | "general"; price_pence: number; vip_price_pence: number | null; capacity: number;
-  organiser: string; description: string; image: string; on_sale?: boolean;
+  organiser: string; description: string; image: string; on_sale?: boolean; organiser_id?: string | null;
 };
 
 export function dbToEvent(d: DbEvent): EventItem {
