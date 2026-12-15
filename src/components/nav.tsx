@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 import clsx from "clsx";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "./wordmark-paths";
-import { IChart, IUser, IHome, IMegaphone, IParty, ISearch } from "./icons";
+import { IChart, IUser, IHome, IMegaphone, IParty, ISearch, ITicket } from "./icons";
+import { useBooking } from "@/lib/booking";
 
 const NAV = [
   { href: "/", label: "Home", icon: IHome },
@@ -54,6 +55,25 @@ function isImmersive(path: string) {
   );
 }
 
+/**
+ * Quick ticket: when the visitor has an upcoming booking, one tap opens its QR code, ready for the
+ * door. Hidden when there's nothing coming up (the profile is in the bottom menu).
+ */
+function QuickTicket() {
+  const { tickets } = useBooking();
+  const now = Date.now() - 6 * 3_600_000;
+  const next = tickets
+    .filter((t) => new Date(t.performance).getTime() >= now)
+    .sort((a, b) => +new Date(a.performance) - +new Date(b.performance))[0];
+  if (!next) return null;
+  return (
+    <Link href={`/tickets/${next.ref}`} aria-label="Show my next ticket" title="Your next ticket" className="soft-btn relative grid h-[52px] w-[52px] place-items-center rounded-full">
+      <ITicket size={23} />
+      <span aria-hidden className="absolute right-[11px] top-[11px] h-2.5 w-2.5 rounded-full bg-[#ff5ac0] shadow-[0_0_10px_#ff5ac0] ring-2 ring-[#16154a] motion-safe:animate-pulse" />
+    </Link>
+  );
+}
+
 /** App-style header: round logo button + page title, bell pill with count, search circle. */
 export function Nav() {
   const path = usePathname();
@@ -68,10 +88,7 @@ export function Nav() {
           {title !== "Home" && <p className="hidden truncate text-[20px] font-medium tracking-[-0.03em] sm:block">{title}</p>}
         </div>
         <div className="flex items-center gap-2">
-          {/* account: organisers and staff log in here */}
-          <Link href="/tickets" aria-label="Your profile and tickets" className="soft-btn grid h-[52px] w-[52px] place-items-center rounded-full">
-            <IUser size={22} />
-          </Link>
+          <QuickTicket />
           <Link href="/discover" aria-label="Search events" className="soft-btn grid h-[52px] w-[52px] place-items-center rounded-full">
             <ISearch size={22} />
           </Link>
