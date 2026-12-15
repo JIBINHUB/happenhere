@@ -12,7 +12,7 @@ export type BookingDraft = {
   performance: string; // ISO
   seats: { id: string; tierId: string; pricePence: number }[];
   gaQty?: { tierId: string; qty: number; pricePence: number }[];
-  /** Supabase hold for the chosen seats (8 minutes). */
+  /** Supabase hold for the chosen seats (3 minutes). */
   holdToken?: string;
   heldUntil?: number;
 };
@@ -72,6 +72,23 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
   };
 
   return <BookingCtx.Provider value={{ draft, setDraft, tickets, addTicket }}>{children}</BookingCtx.Provider>;
+}
+
+/**
+ * One hold token for the whole visit (this browser tab), so choosing seats again replaces the
+ * visitor's earlier hold instead of locking their first seats. A new one starts after each booking.
+ */
+export function holdToken(): string {
+  try {
+    let t = sessionStorage.getItem("bx.holdToken");
+    if (!t) { t = crypto.randomUUID(); sessionStorage.setItem("bx.holdToken", t); }
+    return t;
+  } catch {
+    return crypto.randomUUID();
+  }
+}
+export function newHoldToken() {
+  try { sessionStorage.removeItem("bx.holdToken"); } catch {}
 }
 
 export function useBooking() {

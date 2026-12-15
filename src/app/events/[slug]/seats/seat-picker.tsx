@@ -3,7 +3,7 @@
 /**
  * District-style 2D seat selection.
  * Sold seats come from the venue plan plus live Supabase bookings and holds; "Pay" holds the
- * chosen seats in Supabase for 8 minutes before checkout.
+ * chosen seats in Supabase for 3 minutes before checkout (one hold per visitor).
  */
 import { DrawIcon } from "@/components/sky-icon";
 import { withTransition } from "@/components/page-transitions";
@@ -13,7 +13,7 @@ import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
 import { EventItem, Seat, SeatSection, buildLayout, fmtDate, fmtTime, gbp, performancesFor } from "@/lib/data";
-import { useBooking } from "@/lib/booking";
+import { holdToken, useBooking } from "@/lib/booking";
 import { fetchOverrides, holdSeats } from "@/lib/seats-api";
 import { IAccess, IArrowLeft, IZoomIn, IZoomOut, IWheelchair } from "@/components/icons";
 import { Pill } from "@/components/ui";
@@ -48,14 +48,14 @@ export function SeatPicker({ event }: { event: EventItem }) {
   const days = Array.from(new Set(performances.map((p) => p.slice(0, 10))));
 
   const [perf, setPerf] = useState(performances[0]);
-  // Seats sold or held through Brittix (Supabase), refreshed every 15 seconds
+  // Seats sold or held by other people (Supabase), refreshed every 10 seconds; this visitor's own hold shows as free
   const [taken, setTaken] = useState<Set<string>>(new Set());
   const [opened, setOpened] = useState<Set<string>>(new Set()); // seats the owner made available again
   useEffect(() => {
     let live = true;
-    const load = () => fetchOverrides(event.slug, perf).then((o) => { if (live) { setTaken(o.sold); setOpened(o.open); } }).catch(() => {});
+    const load = () => fetchOverrides(event.slug, perf, holdToken()).then((o) => { if (live) { setTaken(o.sold); setOpened(o.open); } }).catch(() => {});
     load();
-    const id = setInterval(load, 15000);
+    const id = setInterval(load, 10000);
     return () => { live = false; clearInterval(id); };
   }, [event.slug, perf]);
   const layout = useMemo(() => {
@@ -67,12 +67,10 @@ export function SeatPicker({ event }: { event: EventItem }) {
     }));
   }, [baseLayout, taken, opened]);
   const [holding, setHolding] = useState(false);
-  const [qtyPlain, setQty] = useState(2);
-  // Age-priced events: how many of each ticket type; VIP seats come from the VIP rows, the rest from the stalls
-  const [counts, setCounts] = useState<Record<string, number>>({ vip: 0, adult: 0, child: 0 });
-  const qty = ages ? Object.values(counts).reduce((a, b) => a + b, 0) : qtyPlain;
-  // Age-priced events: the "adult" sections take adult and child tickets; every other section (VIP, VVIP…) its own
-  const quotaFor = (section: SeatSection) => (!ages ? qty : section.tierId === "adult" ? (counts.adult ?? 0) + (counts.child ?? 0) : counts[section.tierId] ?? 0);
+  // BookMyShow-style: choose how many seats first, then pick them anywhere on the map (each section has its own price)
+  const [qty, setQty] = useState(2);
+  // Age-priced events: stalls seats are adult price unless marked as children after picking
+  const [kids, setKids] = useState(0);
   const [askQty, setAskQty] = useState(true);
   const [zoom, setZoom] = useState(1);
   // The map opens fitted to the screen width; zoom multiplies that fit. The sizer takes the scaled size,
@@ -118,10 +116,12 @@ export function SeatPicker({ event }: { event: EventItem }) {
   const [announce, setAnnounce] = useState("");
 
   const pickedIds = new Set(picked.map((p) => p.id));
-  // Stalls seats are priced by the ticket counts: adults first, then children
+  // Stalls seats are adult price; the last ones picked become child tickets when marked as children
+  const stalls = ages ? picked.filter((p) => p.section === "adult").length : 0;
+  const children = Math.min(kids, stalls);
   const priced: Picked[] = (() => {
-    if (!ages) return picked;
-    let adults = counts.adult ?? 0;
+    if (!ages || !tierById.child) return picked;
+    let adults = stalls - children;
     return picked.map((p) => {
       if (p.section !== "adult") return p;
       const tierId = adults-- > 0 ? "adult" : "child";
@@ -133,7 +133,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
   const onSeat = (section: SeatSection, rowSeats: Seat[], index: number) => {
     const tierId = section.tierId;
     const price = tierById[tierId].pricePence;
-    const quota = quotaFor(section);
+    const quota = qty;
     const seat = rowSeats[index];
     if (!seat || seat.state !== "available") return;
 
@@ -144,13 +144,8 @@ export function SeatPicker({ event }: { event: EventItem }) {
       return;
     }
 
-    if (quota === 0) {
-      setAnnounce(`Add ${tierById[tierId].name} tickets to choose these seats`);
-      setAskQty(true);
-      return;
-    }
-    const mine = ages ? picked.filter((p) => p.section === tierId) : picked;
-    const others = ages ? picked.filter((p) => p.section !== tierId) : [];
+    const mine = picked;
+    const others: Picked[] = [];
     const start = mine.length >= quota ? [] : mine;
     const need = quota - start.length;
     const block: Picked[] = [];
@@ -167,9 +162,11 @@ export function SeatPicker({ event }: { event: EventItem }) {
   const proceed = async () => {
     if (holding) return;
     setHolding(true);
-    const token = crypto.randomUUID();
+    const token = holdToken();
+    let heldUntil = 0;
     try {
-      const gone = await holdSeats(event.slug, perf, priced.map((p) => p.id), token);
+      const { taken: gone, heldUntil: until } = await holdSeats(event.slug, perf, priced.map((p) => p.id), token);
+      heldUntil = until;
       if (gone.length) {
         // Someone else got there first: show those seats as sold and let the visitor pick again
         setTaken((t) => new Set([...t, ...gone]));
@@ -184,7 +181,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
       setHolding(false);
       return;
     }
-    setDraft({ eventSlug: event.slug, performance: perf, seats: priced.map(({ id, tierId, pricePence }) => ({ id, tierId, pricePence })), holdToken: token, heldUntil: Date.now() + 8 * 60 * 1000 });
+    setDraft({ eventSlug: event.slug, performance: perf, seats: priced.map(({ id, tierId, pricePence }) => ({ id, tierId, pricePence })), holdToken: token, heldUntil });
     withTransition(() => router.push("/checkout"));
   };
   const [holdError, setHoldError] = useState("");
@@ -414,6 +411,14 @@ export function SeatPicker({ event }: { event: EventItem }) {
           <AnimatePresence initial={false}>
             {picked.length > 0 && (
               <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                {ages && tierById.child && stalls > 0 && (
+                  <div className="mb-3 flex items-center justify-center gap-3 text-[13.5px]">
+                    <span className="text-fg-2">Children ({tierById.child.note ?? "child"}) · <span className="num">{gbp(tierById.child.pricePence)}</span></span>
+                    <button type="button" aria-label="One less child" disabled={!children} onClick={() => setKids(children - 1)} className="grid h-8 w-8 place-items-center rounded-full border border-hair disabled:opacity-30">−</button>
+                    <span className="num w-4 text-center" aria-live="polite">{children}</span>
+                    <button type="button" aria-label="One more child" disabled={children >= stalls} onClick={() => setKids(children + 1)} className="grid h-8 w-8 place-items-center rounded-full border border-hair disabled:opacity-30">+</button>
+                  </div>
+                )}
                 <Pill onClick={proceed} variant="flame" size="lg" disabled={picked.length !== qty || holding} className="w-full">
                   {holding ? "Holding your seats…" : picked.length === qty ? (
                     <>Pay <span className="num">{gbp(total)}</span></>
@@ -456,47 +461,31 @@ export function SeatPicker({ event }: { event: EventItem }) {
                 >
                   <DrawIcon id={qtyIcon(qty).id} strokes={qtyIcon(qty).strokes} size={84} weight={1.3} />
                 </motion.div>
-                {ages ? (
-                  <ul className="mx-auto max-w-[340px] space-y-2 text-left">
-                    {event.tiers.map((t) => {
-                      const n = counts[t.id] ?? 0;
-                      return (
-                      <li key={t.id} className="flex items-center gap-3 rounded-[18px] border border-hair px-4 py-3">
-                        <div className="min-w-0 flex-1">
-                          <p className="text-[15px] font-semibold">{t.name} <span className="num font-normal text-fg-2">· {gbp(t.pricePence)}</span></p>
-                          {t.note && <p className="text-[12px] text-fg-3">{t.note}</p>}
-                        </div>
-                        <button type="button" aria-label={`One less ${t.name}`} disabled={!n} onClick={() => setCounts({ ...counts, [t.id]: Math.max(0, n - 1) })} className="grid h-9 w-9 place-items-center rounded-full border border-hair text-[18px] disabled:opacity-30">−</button>
-                        <span className="num w-5 text-center text-[16px]" aria-live="polite">{n}</span>
-                        <button type="button" aria-label={`One more ${t.name}`} disabled={qty >= 10 || n >= t.remaining} onClick={() => setCounts({ ...counts, [t.id]: n + 1 })} className="grid h-9 w-9 place-items-center rounded-full border border-hair text-[18px] disabled:opacity-30">+</button>
-                      </li>
-                      );
-                    })}
-                  </ul>
-                ) : (
                 <div className="mx-auto grid max-w-[300px] grid-cols-5 justify-items-center gap-2">
                   {Array.from({ length: 10 }, (_, k) => k + 1).map((n) => (
                     <button
                       key={n}
                       onClick={() => setQty(n)}
                       aria-pressed={qty === n}
+                      aria-label={`${n} ${n === 1 ? "seat" : "seats"}`}
                       className={clsx("num grid h-10 w-10 place-items-center rounded-full text-[15px] transition-colors", qty === n ? "bg-flame text-white" : "hover:bg-tint-2")}
                     >
                       {n}
                     </button>
                   ))}
                 </div>
-                )}
-                {!ages && <div className="mt-6 grid grid-cols-3 gap-2 border-t border-hair pt-5">
+                {/* Sections and prices, for information (like BookMyShow) */}
+                <div className={clsx("mt-6 grid gap-2 border-t border-hair pt-5", event.tiers.length >= 3 ? "grid-cols-3" : "grid-cols-2")}>
                   {event.tiers.map((t) => (
                     <div key={t.id}>
                       <p className="label text-[10px]">{t.name}</p>
                       <p className="num mt-1 text-[14px]">{gbp(t.pricePence)}</p>
-                      <p className={clsx("mt-0.5 text-[11px]", t.remaining < 30 ? "text-flame-2" : "text-track-fg")}>{t.remaining < 30 ? "Filling fast" : "Available"}</p>
+                      {t.note && <p className="mt-0.5 text-[10.5px] leading-tight text-fg-3">{t.note}</p>}
+                      <p className={clsx("mt-0.5 text-[11px]", t.remaining <= 0 ? "text-fg-3" : t.remaining < 30 ? "text-flame-2" : "text-track-fg")}>{t.remaining <= 0 ? "Sold out" : t.remaining < 30 ? "Filling fast" : "Available"}</p>
                     </div>
                   ))}
-                </div>}
-                <Pill onClick={() => { setAskQty(false); setPicked((p) => (ages ? [] : p.slice(0, qty))); }} disabled={qty === 0} variant="flame" size="lg" className="mt-6 w-full">
+                </div>
+                <Pill onClick={() => { setAskQty(false); setPicked((p) => p.slice(0, qty)); }} disabled={qty === 0} variant="flame" size="lg" className="mt-6 w-full">
                   Select seats
                 </Pill>
               </div>

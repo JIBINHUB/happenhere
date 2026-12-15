@@ -7,19 +7,31 @@ export async function fetchTaken(slug: string, performance: string): Promise<Set
   return new Set((data as string[] | null) ?? []);
 }
 
-/** Hold seats for 8 minutes. Returns the seats someone else already has (empty means all held). */
-/** Live seat changes: sold or held seats, and seats the owner opened up again. */
-export async function fetchOverrides(slug: string, performance: string): Promise<{ sold: Set<string>; open: Set<string> }> {
-  const { data, error } = await supabase.rpc("seat_overrides", { p_slug: slug, p_perf: performance });
+/** How long a seat hold lasts (the database decides; this is only for the first paint of the timer). */
+export const HOLD_SECONDS = 3 * 60;
+
+/** Live seat changes: sold or held seats, and seats the owner opened up again. This visitor's own hold stays open to them. */
+export async function fetchOverrides(slug: string, performance: string, token: string): Promise<{ sold: Set<string>; open: Set<string> }> {
+  const { data, error } = await supabase.rpc("seat_states", { p_slug: slug, p_perf: performance, p_token: token });
   if (error) throw error;
   const rows = (data as { seat_id: string; state: string }[] | null) ?? [];
   return { sold: new Set(rows.filter((r) => r.state === "sold").map((r) => r.seat_id)), open: new Set(rows.filter((r) => r.state === "open").map((r) => r.seat_id)) };
 }
 
-export async function holdSeats(slug: string, performance: string, seats: string[], token: string): Promise<string[]> {
-  const { data, error } = await supabase.rpc("hold_seats", { p_slug: slug, p_perf: performance, p_seats: seats, p_token: token });
+/**
+ * Hold seats for this visitor for 3 minutes; their earlier hold is let go first.
+ * Returns the seats someone else already has (empty = all held) and when the hold ends, timed by the database clock.
+ */
+export async function holdSeats(slug: string, performance: string, seats: string[], token: string): Promise<{ taken: string[]; heldUntil: number }> {
+  const { data, error } = await supabase.rpc("hold_seats_v2", { p_slug: slug, p_perf: performance, p_seats: seats, p_token: token });
   if (error) throw error;
-  return (data as string[] | null) ?? [];
+  const r = (data as { taken: string[] | null; seconds: number } | null) ?? { taken: [], seconds: 0 };
+  return { taken: r.taken ?? [], heldUntil: Date.now() + r.seconds * 1000 };
+}
+
+/** Let go of this visitor's seat hold now. */
+export async function releaseHold(token: string) {
+  await supabase.rpc("release_hold", { p_token: token });
 }
 
 export async function confirmBooking(b: {
