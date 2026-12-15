@@ -238,8 +238,8 @@ export function printTicket(t: TicketInfo, navigate: () => void) {
   root.innerHTML = `
     <div data-bg style="position:absolute;inset:0;background:rgb(11 11 43/.9)"></div>
     ${fly("opacity:0")}${fly("opacity:0")}${fly("")}
-    <svg data-zip width="180" height="180" viewBox="0 0 120 120" fill="none" style="position:absolute;left:50%;top:50%;margin:-132px 0 0 -90px;overflow:visible" aria-hidden="true">
-      <g stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity="0">
+    <svg data-zip width="180" height="180" viewBox="0 0 120 120" fill="none" style="opacity:0;position:absolute;left:50%;top:50%;margin:-132px 0 0 -90px;overflow:visible" aria-hidden="true">
+      <g stroke="#fff" stroke-width="2.4" stroke-linecap="round">
         <path d="M22 70l-9 7"/><path d="M28 86l-10 3"/><path d="M92 40l9-7"/><path d="M100 54l10-2"/>
       </g>
     </svg>
@@ -255,51 +255,69 @@ export function printTicket(t: TicketInfo, navigate: () => void) {
   const bg = q<HTMLElement>("data-bg"), before = q<HTMLElement>("data-before");
   const [trail2, trail1, main] = [...root.querySelectorAll<HTMLElement>("[data-fly]")];
   const icon = main.querySelector<SVGSVGElement>("[data-icon]")!;
-  const D = 3300; // the whole flight
+  const D = 3600; // the whole flight
   const k = D / 2100; // keeps the smaller steps in time with the slower flight
   const vw = Math.min(window.innerWidth, 900) / 100, vh = window.innerHeight / 100;
-  const at = (x: number, y: number, s: number, r: number) => `translate(${(x * vw).toFixed(0)}px, ${(y * vh).toFixed(0)}px) rotate(${r}deg) scale(${s})`;
-  const flight: Keyframe[] = [
-    { offset: 0, transform: at(0, 0, 1, 0), easing: "ease-in" },
-    { offset: 0.07, transform: at(0, 2, 0.7, -14), easing: "cubic-bezier(.2,.7,.3,1)" }, // wind up
-    { offset: 0.2, transform: at(0, -4, 2.3, 6), easing: "ease-in" }, // zooms toward you
-    { offset: 0.31, transform: at(-34, 26, 0.55, -70), easing: "ease-in-out" }, // whoosh down-left
-    { offset: 0.45, transform: at(30, -26, 0.5, 50), easing: "ease-in-out" }, // big arc up-right
-    { offset: 0.58, transform: at(-18, -34, 0.62, -25), easing: "ease-in-out" }, // swoops across the top
-    { offset: 0.7, transform: at(0, -9, 1.08, -30), easing: "cubic-bezier(.5,0,.8,.4)" }, // comes down
-    { offset: 0.77, transform: at(0, 0, 1, -28), easing: "cubic-bezier(.2,.8,.3,1)" }, // lands, tilted
-    { offset: 0.85, transform: at(0, -1.6, 1, 14), easing: "ease-in-out" }, // hops and rocks forward
-    { offset: 0.93, transform: at(0, 0, 1, -5), easing: "ease-in-out" },
-    { offset: 1, transform: at(0, 0, 1, 0) },
+  // Path traced from the reference, frame by frame: [offset, x(vw), y(vh), scale, turn(deg), side(1 front / -1 back), easing]
+  const path: [number, number, number, number, number, number, string][] = [
+    [0, 0, 0, 1, 0, 1, "ease-in"],
+    [0.07, 0, -3, 0.22, -12, -1, "ease-in-out"], // flips away, tiny and far off (back showing)
+    [0.13, 0, -2, 0.4, 6, -0.3, "ease-in"], // spinning back round
+    [0.2, 0, 2, 1.4, 0, 1, "ease-in"], // front again, rushing at you
+    [0.27, 0, 34, 4.2, 0, 1, "linear"], // huge, sweeping past the bottom of the screen
+    [0.3, 0, 90, 5, 0, 1, "step-end"],
+    [0.31, 0, -4, 0.18, 30, 1, "ease-out"], // pops back in, tiny, in the middle
+    [0.38, -26, 14, 0.55, -40, 1, "ease-in-out"], // tumbles left and down
+    [0.44, 18, -30, 0.55, 55, -1, "ease-in-out"], // arcs up to the top right
+    [0.5, 32, -6, 0.6, 170, -1, "ease-in-out"], // right side, upright
+    [0.55, 14, 22, 0.58, 40, 1, "ease-in-out"], // lower right
+    [0.6, -4, -8, 0.7, -20, -1, "ease-in-out"], // through the middle
+    [0.65, -28, -30, 0.55, -60, 1, "ease-in-out"], // top left
+    [0.7, -36, -4, 0.55, -105, 1, "ease-in-out"], // far left
+    [0.75, -10, -26, 0.62, -160, -1, "ease-in-out"], // over the top
+    [0.8, 0, -14, 1.3, -12, 1, "cubic-bezier(.5,0,.8,.4)"], // drops straight down
+    [0.85, 0, 0, 1.6, -30, 1, "cubic-bezier(.2,.8,.3,1)"], // lands big and tilted
+    [0.91, 0, -3, 1.6, 6, 1, "ease-in-out"], // rocks upright
+    [0.96, 0, 0, 1, 18, 1, "ease-in-out"], // shrinks and leans back
+    [1, 0, 0, 1, 0, 1, "ease"],
   ];
+  const tf = (x: number, y: number, s: number, r: number, side: number) =>
+    `translate(${(x * vw).toFixed(0)}px, ${(y * vh).toFixed(0)}px) rotate(${r}deg) scale(${(s * side).toFixed(3)}, ${s})`;
+  const flight: Keyframe[] = path.map(([offset, x, y, s, r, side, easing]) => ({ offset, transform: tf(x, y, s, r, side), easing }));
+  const shown: Keyframe[] = [{ offset: 0, opacity: 1 }, { offset: 0.295, opacity: 1 }, { offset: 0.3, opacity: 0 }, { offset: 0.31, opacity: 0 }, { offset: 0.315, opacity: 1 }, { offset: 1, opacity: 1 }];
+  // the back of the ticket is lilac, so every flip reads
+  const side: Keyframe[] = path.map(([offset, , , , , sd]) => ({ offset, fill: sd < 0 ? "#c9c2ff" : "#ffffff" }));
   main.animate(flight, { duration: D, fill: "forwards" });
-  // motion trails follow during the flight only
+  main.animate(shown, { duration: D, fill: "forwards" });
+  main.querySelectorAll("[data-shape]").forEach((el) => el.animate(side, { duration: D, fill: "forwards" }));
+  // motion trails follow while it tumbles round the screen
   [trail1, trail2].forEach((el, i) => {
     el.animate(flight, { duration: D, delay: 60 * (i + 1), fill: "forwards" });
+    el.querySelectorAll("[data-shape]").forEach((sh) => sh.animate(side, { duration: D, delay: 60 * (i + 1), fill: "forwards" }));
     el.animate(
-      [{ opacity: 0 }, { opacity: 0, offset: 0.18 }, { opacity: i ? 0.14 : 0.3, offset: 0.24 }, { opacity: i ? 0.14 : 0.3, offset: 0.64 }, { opacity: 0, offset: 0.72 }, { opacity: 0 }],
+      [{ opacity: 0 }, { opacity: 0, offset: 0.33 }, { opacity: i ? 0.14 : 0.3, offset: 0.37 }, { opacity: i ? 0.14 : 0.3, offset: 0.74 }, { opacity: 0, offset: 0.79 }, { opacity: 0 }],
       { duration: D, fill: "forwards" },
     );
   });
-  // curls while flying, flattens a little on the swoop, then bends fully into a seat on landing
-  bendTo(root, 0, 0.45, 300 * k, D * 0.22);
-  bendTo(root, 0.45, 0.25, 260 * k, D * 0.5);
-  bendTo(root, 0.25, 1, 520 * k, D * 0.7, springy);
+  // flat while it flips and rushes past, curled while it tumbles, then bends fully into a seat as it lands
+  bendTo(root, 0, 0.6, 220 * k, D * 0.31);
+  bendTo(root, 0.6, 0.35, 260 * k, D * 0.75);
+  bendTo(root, 0.35, 1, 420 * k, D * 0.8, springy);
   // legs pop out with speed lines; the shadow spreads
   const pop = "cubic-bezier(0.34, 1.6, 0.64, 1)";
   main.querySelectorAll<SVGPathElement>("[data-legs] path").forEach((l, i) =>
-    l.animate([{ transform: "scale(0)" }, { transform: "scale(1)" }], { duration: 260 * k, delay: D * 0.79 + (i % 2) * 60 * k, easing: pop, fill: "forwards" }),
+    l.animate([{ transform: "scale(0)" }, { transform: "scale(1)" }], { duration: 260 * k, delay: D * 0.85 + (i % 2) * 60 * k, easing: pop, fill: "forwards" }),
   );
-  q<SVGGElement>("data-zip").querySelector("g")!.animate(
-    [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1)", offset: 0.3 }, { opacity: 0, transform: "scale(1.25)" }],
-    { duration: 420 * k, delay: D * 0.78, easing: "ease-out", fill: "forwards" },
+  q<SVGSVGElement>("data-zip").animate(
+    [{ opacity: 0, transform: "rotate(-30deg) scale(1.2)" }, { opacity: 1, transform: "rotate(-30deg) scale(1.6)", offset: 0.3 }, { opacity: 0, transform: "rotate(-30deg) scale(1.9)" }],
+    { duration: 420 * k, delay: D * 0.85, easing: "ease-out", fill: "forwards" },
   );
-  main.querySelector("[data-shadow]")!.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 420 * k, delay: D * 0.8, easing: EASE, fill: "forwards" });
+  main.querySelector("[data-shadow]")!.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 420 * k, delay: D * 0.89, easing: EASE, fill: "forwards" });
   // words: "Seats" drops in, then "on hold" slides up beside it
   before.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: 60, fill: "forwards" });
-  q<HTMLElement>("data-w1").animate([{ opacity: 0, transform: "translateY(-18px)" }, { opacity: 1, transform: "translateY(3px)", offset: 0.7 }, { opacity: 1, transform: "translateY(0)" }], { duration: 380, delay: D * 0.86, easing: "ease-out", fill: "forwards" });
-  q<HTMLElement>("data-w2").animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "translateY(0)" }], { duration: 340, delay: D * 0.86 + 160, easing: EASE, fill: "forwards" });
-  q<HTMLElement>("data-sub").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: D * 0.86 + 300, fill: "forwards" });
+  q<HTMLElement>("data-w1").animate([{ opacity: 0, transform: "translateY(-18px)" }, { opacity: 1, transform: "translateY(3px)", offset: 0.7 }, { opacity: 1, transform: "translateY(0)" }], { duration: 380, delay: D * 0.93, easing: "ease-out", fill: "forwards" });
+  q<HTMLElement>("data-w2").animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "translateY(0)" }], { duration: 340, delay: D * 0.93 + 160, easing: EASE, fill: "forwards" });
+  q<HTMLElement>("data-sub").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: D * 0.93 + 300, fill: "forwards" });
 
   window.setTimeout(navigate, D + 250);
 
