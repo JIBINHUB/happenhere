@@ -204,7 +204,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
   return (
     <div className="relative mx-auto flex min-h-dvh max-w-[1100px] flex-col">
       {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-hair bg-ink/85 ">
+      <header className="sticky top-0 z-30 isolate before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:border-b before:border-white/10 before:bg-[rgb(6_6_18/.42)] before:backdrop-blur-xl before:backdrop-saturate-150 before:content-['']">
         <div className="flex items-center gap-3 px-4 py-3">
           <Link
             href={`/events/${event.slug}`}
@@ -420,7 +420,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
       {/* Pay pressed: the picked seats breathe on the map while they're held (see .bx-holding) */}
 
       {/* Bottom bar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-hair bg-ink/90 ">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[rgb(6_6_18/.42)] backdrop-blur-xl backdrop-saturate-150">
         <div className="mx-auto max-w-[1100px] px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3">
           <ul className="no-scrollbar mb-3 flex justify-center gap-5 overflow-x-auto text-[12px] text-fg-2">
             <Legend kind="available">Available</Legend>

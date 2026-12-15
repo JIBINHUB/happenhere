@@ -1,7 +1,7 @@
 import Link from "next/link";
 import clsx from "clsx";
 import { ComingSoon, isSoon } from "./coming-soon";
-import { AVATARS, EventItem, fmtDate, fmtTime, gbp } from "@/lib/data";
+import { AVATARS, EventItem, fmtDate, fmtTime, gbp, img } from "@/lib/data";
 import { Photo } from "./ui";
 import { IArrowRight, ICalendar, IClock } from "./icons";
 
@@ -101,7 +101,7 @@ export function EventCard({ e, className }: { e: EventItem; className?: string }
         <div inert className="h-full">
           <FeaturedCard e={e} className="h-full" />
         </div>
-        <ComingSoon title={e.title} />
+        <ComingSoon title={e.title} image={img(e.thumb ?? e.cover, 1000)} />
       </div>
     );
   return <FeaturedCard e={e} className={clsx("aspect-[4/5.2]", className)} />;

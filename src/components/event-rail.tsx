@@ -14,7 +14,7 @@ import { useRouter } from "next/navigation";
 import { flyPoster } from "./flow-motion";
 import { useWarm } from "./page-transitions";
 import { AnimatePresence, motion } from "motion/react";
-import { EVENTS, EventItem, fmtDate, fmtTime, gbp, DEFAULT_CITY } from "@/lib/data";
+import { EVENTS, EventItem, fmtDate, fmtTime, gbp, DEFAULT_CITY, img } from "@/lib/data";
 import { useEvents } from "@/lib/events";
 import { fromPrice } from "./event-card";
 import { FollowButton } from "./follow-button";
@@ -100,7 +100,7 @@ export function EventRail({ match }: { match: (e: EventItem) => boolean }) {
           <li key={e.slug} className="relative aspect-[3/4.2] w-[272px] shrink-0 snap-start overflow-hidden rounded-[30px] bg-ink-2 md:w-[296px]">
             <Photo id={e.thumb ?? e.cover} alt="" w={640} h={900} className="absolute inset-0 h-full w-full transition-transform duration-700 hover:scale-[1.03]" />
             <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/.25)_0%,transparent_28%,transparent_52%,rgb(0_0_0/.6)_74%,rgb(0_0_0/.92)_100%)]" />
-            {isSoon(e) && <ComingSoon title={e.title} />}
+            {isSoon(e) && <ComingSoon title={e.title} image={img(e.thumb ?? e.cover, 640)} />}
             {!isSoon(e) && <Link href={`/events/${e.slug}`} className="absolute inset-0" aria-label={`${e.title}${e.subtitle ? ` ${e.subtitle}` : ""}, ${fmtDate(e.startsAt, { day: "numeric", month: "long" })}`} />}
 
             {/* host */}
@@ -258,7 +258,7 @@ export function PopularRow() {
             return (
               <li key={x.slug} className="w-[244px] shrink-0 snap-center md:w-[300px]">
                 <div className="relative overflow-hidden rounded-[28px] will-change-transform" style={{ transform: "scale(calc(1 - var(--t, 0) * 0.17))", opacity: "calc(1 - var(--t, 0) * 0.4)" }}>
-                  {isSoon(x) && <ComingSoon size="lg" title={x.title} className="pointer-events-none" />}
+                  {isSoon(x) && <ComingSoon size="lg" title={x.title} image={img(x.thumb ?? x.cover, 640)} className="pointer-events-none" />}
                   <Link
                     href={`/events/${x.slug}`}
                     data-no-transition="true"

@@ -6,6 +6,7 @@
 import clsx from "clsx";
 import type { EventItem } from "@/lib/data";
 import { Wordmark } from "./nav";
+import { FrostVeil } from "./frost-veil";
 
 /** Only events marked on sale open; everything else shows as coming soon. */
 export const isSoon = (e: EventItem) => !e.onSale;
@@ -22,7 +23,7 @@ function SoonMark({ sm }: { sm: boolean }) {
   );
 }
 
-export function ComingSoon({ size = "md", title, className }: { size?: "sm" | "md" | "lg"; title?: string; className?: string }) {
+export function ComingSoon({ size = "md", title, image, className }: { size?: "sm" | "md" | "lg"; title?: string; image?: string; className?: string }) {
   const sm = size === "sm";
   return (
     <div
@@ -35,7 +36,10 @@ export function ComingSoon({ size = "md", title, className }: { size?: "sm" | "m
     >
       {/* the blur layer reaches past the card so its edges and corners blur fully, then gets clipped */}
       <span aria-hidden className={clsx("absolute bg-[rgb(8_6_24/.55)]", sm ? "-inset-5 backdrop-blur-[14px]" : "-inset-10 backdrop-blur-[22px]")} />
-      <div className="relative flex flex-col items-center">
+      {/* frosted glass over the poster: frost creeps in from the edges and melts under a finger or the mouse */}
+      {image && <FrostVeil image={image} small={sm} />}
+      {image && <span aria-hidden className="pointer-events-none absolute inset-0 bg-[rgb(8_6_24/.18)]" />}
+      <div className="pointer-events-none relative flex flex-col items-center">
         <Wordmark className={clsx("w-auto text-white", sm ? "h-[11px]" : size === "lg" ? "h-[22px]" : "h-[18px]")} />
         <span className={clsx("block h-px bg-white/30", sm ? "my-1.5 w-5" : "my-3 w-8")} aria-hidden />
         {title && (
@@ -51,7 +55,7 @@ export function ComingSoon({ size = "md", title, className }: { size?: "sm" | "m
       </div>
       {/* story bubbles are too small for it: just the logo and name there */}
       {!sm && (
-        <div className={clsx("absolute inset-x-0", size === "lg" ? "bottom-10" : "bottom-7")}>
+        <div className={clsx("pointer-events-none absolute inset-x-0", size === "lg" ? "bottom-10" : "bottom-7")}>
           <SoonMark sm={sm} />
         </div>
       )}

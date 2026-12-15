@@ -11,7 +11,7 @@ import Link from "next/link";
 import clsx from "clsx";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEvents } from "@/lib/events";
-import { EVENTS, EventItem, fmtDate, fmtTime, gbp } from "@/lib/data";
+import { EVENTS, EventItem, fmtDate, fmtTime, gbp, img } from "@/lib/data";
 import { ComingSoon, isSoon } from "./coming-soon";
 import { Photo } from "./ui";
 import { ICheck, IClock, IPin, IVerified, IX } from "./icons";
@@ -106,7 +106,7 @@ export function StoriesRow() {
                   </span>
                 )}
                 <span className="absolute inset-x-2 bottom-2 line-clamp-2 text-[11.5px] font-semibold leading-tight text-white">{e.title}</span>
-                {isSoon(e) && <ComingSoon size="sm" title={e.title} />}
+                {isSoon(e) && <ComingSoon size="sm" title={e.title} image={img(e.thumb ?? e.cover, 260)} />}
               </button>
             </li>
           );

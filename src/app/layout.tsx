@@ -45,7 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }} />
       </head>
       <body className="min-h-dvh">
-        <div className="bx-sky" aria-hidden><div><div className="bx-frost"><FrostGradient angle={180} color="#2f6bff" depth={2.2} spread={0.42} /></div></div></div>
+        <div className="bx-sky" aria-hidden><div><div className="bx-frost"><FrostGradient angle={180} color="#2f6bff" lightColor="#7f9cff" depth={2.2} spread={0.42} /></div></div></div>
         <Splash />
         <EdgeFades />
         <PageTransitions />
