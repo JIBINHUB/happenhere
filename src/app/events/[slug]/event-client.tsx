@@ -80,13 +80,7 @@ export function TicketCta({ event, fromPence, scarce }: { event: EventItem; from
               {fromPence === 0 ? "Free" : gbp(fromPence)} {fromPence > 0 && <span className="text-[13px] font-normal text-fg-3">/ person</span>}
             </p>
             {scarce && (
-              <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] py-0.5 pl-1.5 pr-2.5 text-[11.5px] font-semibold shadow-[inset_0_0_0_1px_rgb(255_255_255/.1)]">
-                <span className="relative grid h-2 w-2 place-items-center" aria-hidden>
-                  <span className="absolute inset-0 animate-ping rounded-full bg-[#f012b4]/60" />
-                  <span className="h-1.5 w-1.5 rounded-full bg-[linear-gradient(135deg,#c79bff,#f012b4)]" />
-                </span>
-                <span className="bg-[linear-gradient(100deg,#c79bff,#ff7ad1_55%,#ffb27a)] bg-clip-text text-transparent">{scarce}</span>
-              </p>
+              <p className="bx-shimmer mt-1 text-[12px] font-semibold tracking-[0.02em]">{scarce}</p>
             )}
           </div>
           <Pill onClick={go} variant="flame" size="lg" arrow>Get tickets</Pill>

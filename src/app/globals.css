@@ -348,3 +348,12 @@ html[data-flow="seats"] .bx-row { animation: bx-row-in 0.5s cubic-bezier(0.22, 1
 .bx-float { animation: bx-float 1.4s ease-in-out infinite; }
 @keyframes bx-float { 50% { transform: translateY(-6px) rotate(-2deg); } }
 @media (prefers-reduced-motion: reduce) { .bx-float { animation: none; } }
+
+/* Scarcity note: plain warm-gold text with a slow light passing across it */
+.bx-shimmer {
+  background: linear-gradient(100deg, #f5c66b 0%, #f5c66b 40%, #fff4d6 50%, #f5c66b 60%, #f5c66b 100%) 0 0 / 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: bx-shimmer 3.2s ease-in-out infinite;
+}
+@keyframes bx-shimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+@media (prefers-reduced-motion: reduce) { .bx-shimmer { animation: none; } }
