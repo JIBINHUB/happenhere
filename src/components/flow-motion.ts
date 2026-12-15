@@ -1,3 +1,4 @@
+import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "./wordmark-paths";
 "use client";
 
 /**
@@ -243,13 +244,12 @@ export function printTicket(t: TicketInfo, navigate: () => void) {
         <path d="M22 70l-9 7"/><path d="M28 86l-10 3"/><path d="M92 40l9-7"/><path d="M100 54l10-2"/>
       </g>
     </svg>
-    <div style="position:absolute;left:0;right:0;top:50%;margin-top:78px;text-align:center;height:48px">
+    <div style="position:absolute;left:0;right:0;top:50%;margin-top:78px;text-align:center;height:90px">
       <p data-before style="position:absolute;inset:0;font-size:13px;letter-spacing:.08em;color:rgb(255 255 255/.7)">Holding your seats…</p>
-      <p style="position:absolute;inset:0;font-size:26px;font-weight:700;letter-spacing:-.02em;color:#fff;white-space:nowrap">
-        <span data-w1 style="display:inline-block;opacity:0">Seats</span>
-        <span data-w2 style="display:inline-block;opacity:0;color:rgb(255 255 255/.6)">on hold</span>
-      </p>
-      <p data-sub style="position:absolute;left:0;right:0;top:32px;font-size:12px;color:rgb(255 255 255/.5);opacity:0">${t.seats.map(esc).join(" · ")} · ${esc(t.total)}</p>
+      <svg data-mark viewBox="${WORDMARK_VIEWBOX}" fill="#fff" style="position:absolute;left:50%;top:0;width:190px;margin-left:-95px;overflow:visible" aria-label="Brittix">
+        ${WORDMARK_LETTERS.map((l, i) => `<path data-l="${i}" d="${l.d}" fill-rule="evenodd" style="opacity:0"/>`).join("")}
+      </svg>
+      <p data-sub style="position:absolute;left:0;right:0;top:66px;font-size:12.5px;letter-spacing:.04em;color:rgb(255 255 255/.6);opacity:0">Seats on hold · ${t.seats.map(esc).join(" · ")} · ${esc(t.total)}</p>
     </div>`;
   const q = <T extends Element>(s: string) => root.querySelector(`[${s}]`) as T;
   const bg = q<HTMLElement>("data-bg"), before = q<HTMLElement>("data-before");
@@ -313,19 +313,27 @@ export function printTicket(t: TicketInfo, navigate: () => void) {
     { duration: 420 * k, delay: D * 0.85, easing: "ease-out", fill: "forwards" },
   );
   main.querySelector("[data-shadow]")!.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 420 * k, delay: D * 0.89, easing: EASE, fill: "forwards" });
-  // words: "Seats" drops in, then "on hold" slides up beside it
-  before.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: 60, fill: "forwards" });
-  q<HTMLElement>("data-w1").animate([{ opacity: 0, transform: "translateY(-18px)" }, { opacity: 1, transform: "translateY(3px)", offset: 0.7 }, { opacity: 1, transform: "translateY(0)" }], { duration: 380, delay: D * 0.93, easing: "ease-out", fill: "forwards" });
-  q<HTMLElement>("data-w2").animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "translateY(0)" }], { duration: 340, delay: D * 0.93 + 160, easing: EASE, fill: "forwards" });
-  q<HTMLElement>("data-sub").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: D * 0.93 + 300, fill: "forwards" });
+  // logo: "Britt" fades in grey then turns white; "ix" drops in lower and settles beside it
+  const letters = [...root.querySelectorAll<SVGPathElement>("[data-l]")];
+  const T0 = D * 0.93;
+  letters.slice(0, 5).forEach((l) =>
+    l.animate([{ opacity: 0, fill: "rgb(255 255 255 / .35)", transform: "translateY(18px)" }, { opacity: 1, fill: "rgb(255 255 255 / .45)", transform: "translateY(0)", offset: 0.5 }, { opacity: 1, fill: "#fff", transform: "translateY(0)" }], { duration: 640, delay: T0, easing: EASE, fill: "forwards" }),
+  );
+  letters.slice(5).forEach((l, i) =>
+    l.animate(
+      [{ opacity: 0, transform: "translate(40px, 60px)" }, { opacity: 1, transform: "translate(0, 26px)", offset: 0.45 }, { opacity: 1, transform: "translate(0, -8px)", offset: 0.75 }, { opacity: 1, transform: "translate(0, 0)" }],
+      { duration: 620, delay: T0 + 280 + i * 70, easing: "ease-out", fill: "forwards" },
+    ),
+  );
+  q<HTMLElement>("data-sub").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: T0 + 900, fill: "forwards" });
 
-  window.setTimeout(navigate, D + 250);
+  window.setTimeout(navigate, D + 1300);
 
-  void new Promise((r) => window.setTimeout(r, D + 300))
+  void new Promise((r) => window.setTimeout(r, D + 1350))
     .then(() => waitFor("[data-hold-target]", 3000))
     .then(async (target) => {
       flag("ticket");
-      root.querySelectorAll<HTMLElement>("[data-w1],[data-w2],[data-sub]").forEach((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" }));
+      root.querySelectorAll<Element>("[data-mark],[data-sub]").forEach((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" }));
       bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 480, delay: 100, easing: "ease-out", fill: "forwards" });
       if (target) {
         const from = icon.getBoundingClientRect();
