@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { EventItem, gbp } from "@/lib/data";
 import { useBooking } from "@/lib/booking";
+import { track } from "@/components/analytics";
 import { IBookmark, IChevronDown, IChevronLeft, IChevronRight, IHeart, IMinus, IPlus, IShare, IX } from "@/components/icons";
 import { Photo, Pill } from "@/components/ui";
 
@@ -39,6 +40,10 @@ export function TicketCta({ event, fromPence, scarce }: { event: EventItem; from
   const [qty, setQty] = useState<Record<string, number>>({});
   const total = event.tiers.reduce((s, t) => s + (qty[t.id] ?? 0) * t.pricePence, 0);
   const count = Object.values(qty).reduce((a, b) => a + b, 0);
+  // Google Analytics: someone looked at this event
+  useEffect(() => {
+    track("view_item", { currency: "GBP", value: fromPence / 100, items: [{ item_id: event.slug, item_name: event.title, item_category: event.category, price: fromPence / 100 }] });
+  }, [event.slug, event.title, event.category, fromPence]);
 
   const go = () => {
     if (event.seating === "reserved") return withTransition(() => router.push(`/events/${event.slug}/seats`));

@@ -49,7 +49,7 @@ export function Footer() {
                 <a href={filePage(a.file!)} target="_blank" rel="noopener noreferrer" data-no-transition="true" className="underline decoration-white/25 underline-offset-2">{a.name}</a> by {a.by} ({a.licence})
               </span>
             ))}
-            . Visits measured with Microsoft Clarity, no cookies.
+            . Visits measured with Microsoft Clarity and Google Analytics (analytics cookies only with your permission).
           </p>
         </details>
       </div>

@@ -8,6 +8,7 @@ import { fmtDate, fmtTime, gbp } from "@/lib/data";
 import { useEvent } from "@/lib/events";
 import { useBooking } from "@/lib/booking";
 import { confirmBooking } from "@/lib/seats-api";
+import { track } from "@/components/analytics";
 import { IArrowLeft, IShield } from "@/components/icons";
 import { MonoPill, Photo, Pill } from "@/components/ui";
 
@@ -48,6 +49,15 @@ export default function Checkout() {
     });
   }, [draft, event]);
 
+  // Google Analytics: checkout opened (once per basket)
+  const gaItems = event ? lines.map((l) => ({ item_id: event.slug, item_name: event.title, item_variant: l.name, price: l.unit / 100, quantity: l.qty })) : [];
+  const gaValue = lines.reduce((s, l) => s + l.qty * l.unit, 0) / 100;
+  const gaKey = event && lines.length ? `${event.slug}|${draft?.performance}|${gaValue}` : "";
+  useEffect(() => {
+    if (gaKey) track("begin_checkout", { currency: "GBP", value: gaValue, items: gaItems });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gaKey]);
+
   if (draft && !event && !ready) return <div className="py-32 text-center text-fg-3">Loading…</div>;
   if (!draft || !event) {
     return (
@@ -80,6 +90,7 @@ export default function Checkout() {
       setPaying(false);
       return;
     }
+    track("purchase", { transaction_id: ref, currency: "GBP", value: total / 100, items: lines.map((l) => ({ item_id: event.slug, item_name: event.title, item_variant: l.name, price: l.unit / 100, quantity: l.qty })) });
     addTicket({ ref, eventSlug: event.slug, performance: draft.performance, seats, label, totalPence: total, name: name.trim() });
     setDraft(null);
     withTransition(() => router.push(`/tickets/${ref}`));
