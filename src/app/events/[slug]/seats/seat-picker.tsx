@@ -425,8 +425,8 @@ export function SeatPicker({ event }: { event: EventItem }) {
       <AnimatePresence>
         {holding && (
           <motion.div className="fixed inset-0 z-[60] grid place-items-center bg-[#0b0b2b]/90" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} role="status" aria-live="polite">
-            <div className="bx-float absolute left-1/2 top-1/2 -ml-[60px] -mt-[88px] h-[120px] w-[120px] [&>svg]:block" dangerouslySetInnerHTML={{ __html: seatTicketSvg("h") }} />
-            <p className="absolute inset-x-0 top-1/2 mt-[52px] text-center text-[13px] tracking-[0.08em] text-white/70">Holding your seats…</p>
+            <div className="bx-float absolute left-1/2 top-1/2 -ml-[90px] -mt-[132px] h-[180px] w-[180px] [&>svg]:block" dangerouslySetInnerHTML={{ __html: seatTicketSvg("h") }} />
+            <p className="absolute inset-x-0 top-1/2 mt-[78px] text-center text-[13px] tracking-[0.08em] text-white/70">Holding your seats…</p>
           </motion.div>
         )}
       </AnimatePresence>

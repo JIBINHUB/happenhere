@@ -198,7 +198,7 @@ export function seatTicketSvg(_id: string) {
   const flat = pathOf(0);
   const leg = (l: (typeof FINAL.legs)[number], o: Pt, op: number) =>
     `<path d="M${l.top[0] + o[0]} ${l.top[1] + o[1]}L${l.foot[0] + o[0]} ${l.foot[1] + o[1]}" stroke="rgb(255 255 255/${op})" stroke-width="3.2" stroke-linecap="round" style="transform-box:view-box;transform-origin:${l.top[0] + o[0]}px ${l.top[1] + o[1]}px;transform:scale(0)"/>`;
-  return `<svg data-icon width="120" height="120" viewBox="0 0 120 120" fill="none" style="overflow:visible" aria-hidden="true">
+  return `<svg data-icon width="180" height="180" viewBox="0 0 120 120" fill="none" style="overflow:visible" aria-hidden="true">
     <g transform="translate(${FINAL.dx.toFixed(2)} ${FINAL.dy.toFixed(2)})">
       <ellipse data-shadow cx="${FINAL.cx}" cy="${FINAL.floor + 1}" rx="40" ry="4.5" fill="rgb(255 255 255/.12)" style="transform-box:view-box;transform-origin:${FINAL.cx}px ${FINAL.floor}px;transform:scaleX(0)"/>
       <g data-legs>${FINAL.legs.map((l) => leg(l, [9, -4], 0.45)).join("")}${FINAL.legs.map((l) => leg(l, [0, 0], 1)).join("")}</g>
@@ -234,18 +234,18 @@ const springy = (t: number) => { const c1 = 1.6, c3 = c1 + 1; return 1 + c3 * Ma
 export function printTicket(t: TicketInfo, navigate: () => void) {
   if (calm()) return navigate();
   const root = layer();
-  const fly = (extra: string) => `<div data-fly style="position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-88px 0 0 -60px;${extra}">${seatTicketSvg("f")}</div>`;
+  const fly = (extra: string) => `<div data-fly style="position:absolute;left:50%;top:50%;width:180px;height:180px;margin:-132px 0 0 -90px;${extra}">${seatTicketSvg("f")}</div>`;
   root.innerHTML = `
     <div data-bg style="position:absolute;inset:0;background:rgb(11 11 43/.9)"></div>
     ${fly("opacity:0")}${fly("opacity:0")}${fly("")}
-    <svg data-zip width="120" height="120" viewBox="0 0 120 120" fill="none" style="position:absolute;left:50%;top:50%;margin:-88px 0 0 -60px;overflow:visible" aria-hidden="true">
+    <svg data-zip width="180" height="180" viewBox="0 0 120 120" fill="none" style="position:absolute;left:50%;top:50%;margin:-132px 0 0 -90px;overflow:visible" aria-hidden="true">
       <g stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity="0">
         <path d="M22 70l-9 7"/><path d="M28 86l-10 3"/><path d="M92 40l9-7"/><path d="M100 54l10-2"/>
       </g>
     </svg>
-    <div style="position:absolute;left:0;right:0;top:50%;margin-top:52px;text-align:center;height:48px">
+    <div style="position:absolute;left:0;right:0;top:50%;margin-top:78px;text-align:center;height:48px">
       <p data-before style="position:absolute;inset:0;font-size:13px;letter-spacing:.08em;color:rgb(255 255 255/.7)">Holding your seats…</p>
-      <p style="position:absolute;inset:0;font-size:22px;font-weight:700;letter-spacing:-.02em;color:#fff;white-space:nowrap">
+      <p style="position:absolute;inset:0;font-size:26px;font-weight:700;letter-spacing:-.02em;color:#fff;white-space:nowrap">
         <span data-w1 style="display:inline-block;opacity:0">Seats</span>
         <span data-w2 style="display:inline-block;opacity:0;color:rgb(255 255 255/.6)">on hold</span>
       </p>
@@ -255,7 +255,8 @@ export function printTicket(t: TicketInfo, navigate: () => void) {
   const bg = q<HTMLElement>("data-bg"), before = q<HTMLElement>("data-before");
   const [trail2, trail1, main] = [...root.querySelectorAll<HTMLElement>("[data-fly]")];
   const icon = main.querySelector<SVGSVGElement>("[data-icon]")!;
-  const D = 2100; // the whole flight
+  const D = 3300; // the whole flight
+  const k = D / 2100; // keeps the smaller steps in time with the slower flight
   const vw = Math.min(window.innerWidth, 900) / 100, vh = window.innerHeight / 100;
   const at = (x: number, y: number, s: number, r: number) => `translate(${(x * vw).toFixed(0)}px, ${(y * vh).toFixed(0)}px) rotate(${r}deg) scale(${s})`;
   const flight: Keyframe[] = [
@@ -274,26 +275,26 @@ export function printTicket(t: TicketInfo, navigate: () => void) {
   main.animate(flight, { duration: D, fill: "forwards" });
   // motion trails follow during the flight only
   [trail1, trail2].forEach((el, i) => {
-    el.animate(flight, { duration: D, delay: 45 * (i + 1), fill: "forwards" });
+    el.animate(flight, { duration: D, delay: 60 * (i + 1), fill: "forwards" });
     el.animate(
       [{ opacity: 0 }, { opacity: 0, offset: 0.18 }, { opacity: i ? 0.14 : 0.3, offset: 0.24 }, { opacity: i ? 0.14 : 0.3, offset: 0.64 }, { opacity: 0, offset: 0.72 }, { opacity: 0 }],
       { duration: D, fill: "forwards" },
     );
   });
   // curls while flying, flattens a little on the swoop, then bends fully into a seat on landing
-  bendTo(root, 0, 0.45, 300, D * 0.22);
-  bendTo(root, 0.45, 0.25, 260, D * 0.5);
-  bendTo(root, 0.25, 1, 520, D * 0.7, springy);
+  bendTo(root, 0, 0.45, 300 * k, D * 0.22);
+  bendTo(root, 0.45, 0.25, 260 * k, D * 0.5);
+  bendTo(root, 0.25, 1, 520 * k, D * 0.7, springy);
   // legs pop out with speed lines; the shadow spreads
   const pop = "cubic-bezier(0.34, 1.6, 0.64, 1)";
   main.querySelectorAll<SVGPathElement>("[data-legs] path").forEach((l, i) =>
-    l.animate([{ transform: "scale(0)" }, { transform: "scale(1)" }], { duration: 260, delay: D * 0.79 + (i % 2) * 60, easing: pop, fill: "forwards" }),
+    l.animate([{ transform: "scale(0)" }, { transform: "scale(1)" }], { duration: 260 * k, delay: D * 0.79 + (i % 2) * 60 * k, easing: pop, fill: "forwards" }),
   );
   q<SVGGElement>("data-zip").querySelector("g")!.animate(
     [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1)", offset: 0.3 }, { opacity: 0, transform: "scale(1.25)" }],
-    { duration: 420, delay: D * 0.78, easing: "ease-out", fill: "forwards" },
+    { duration: 420 * k, delay: D * 0.78, easing: "ease-out", fill: "forwards" },
   );
-  main.querySelector("[data-shadow]")!.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 420, delay: D * 0.8, easing: EASE, fill: "forwards" });
+  main.querySelector("[data-shadow]")!.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 420 * k, delay: D * 0.8, easing: EASE, fill: "forwards" });
   // words: "Seats" drops in, then "on hold" slides up beside it
   before.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: 60, fill: "forwards" });
   q<HTMLElement>("data-w1").animate([{ opacity: 0, transform: "translateY(-18px)" }, { opacity: 1, transform: "translateY(3px)", offset: 0.7 }, { opacity: 1, transform: "translateY(0)" }], { duration: 380, delay: D * 0.86, easing: "ease-out", fill: "forwards" });
