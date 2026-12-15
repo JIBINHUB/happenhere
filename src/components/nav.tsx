@@ -6,21 +6,21 @@ import { usePathname } from "next/navigation";
 import clsx from "clsx";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "./wordmark-paths";
-import { IChart, IUser, IHome, IMegaphone, IParty, ISearch, ITicket } from "./icons";
+import { IChart, IUser, IHome, IMegaphone, IParty, ISearch } from "./icons";
 
 const NAV = [
   { href: "/", label: "Home", icon: IHome },
   { href: "/host", label: "Party", icon: IParty },
   { href: "/make-it-happen", label: "Happen", icon: IMegaphone },
   { href: "/organise", label: "Sell", icon: IChart },
-  { href: "/tickets", label: "Tickets", icon: ITicket },
+  { href: "/tickets", label: "Profile", icon: IUser },
 ];
 
 const TITLES: [string, string][] = [
   ["/discover", "Discover"],
   ["/make-it-happen", "Make it happen"],
   ["/organise", "Sell tickets"],
-  ["/tickets", "My tickets"],
+  ["/tickets", "Profile"],
   ["/host", "Host a party"],
 ];
 
