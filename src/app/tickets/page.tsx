@@ -2,7 +2,7 @@
 
 /**
  * Your Brittix profile, laid out like a social profile: avatar, name and bio you can edit, counts,
- * highlight circles that filter by kind of night out, and tabs for tickets, nights you went to,
+ * and tabs for tickets, nights you went to,
  * parties you host, saved events and events you joined from stories.
  *
  * Customers have no account yet, so everything comes from what this browser remembers
@@ -58,7 +58,6 @@ export default function MyProfile() {
   const { tickets } = useBooking();
   const events = useEvents();
   const [tab, setTab] = useState<Tab>("tickets");
-  const [kind, setKind] = useState<string | null>(null);
   const [profile, setProfile] = useState<Profile>({ name: "", bio: "" });
   const [editing, setEditing] = useState(false);
   const [saved, setSaved] = useState<Record<string, boolean>>({});
@@ -85,14 +84,6 @@ export default function MyProfile() {
   const savedEvents = events.filter((e) => saved[e.slug]);
   const joinedEvents = events.filter((e) => choices[e.slug] === "joined");
 
-  // highlight circles: one per kind of night out across everything on the profile
-  const highlights = useMemo(() => {
-    const seen = new Map<string, EventItem>();
-    for (const e of [...mine.map((x) => x.e), ...savedEvents, ...joinedEvents]) if (!seen.has(e.category)) seen.set(e.category, e);
-    return [...seen.entries()];
-  }, [mine, savedEvents, joinedEvents]);
-
-  const keep = (e: EventItem) => !kind || e.category === kind;
   const name = profile.name.trim() || "You";
   const saveProfile = (p: Profile) => {
     setProfile(p);
@@ -156,25 +147,6 @@ export default function MyProfile() {
         </>
       )}
 
-      {/* highlights: tap one to show just that kind of night out */}
-      <div className="no-scrollbar -mx-4 mt-6 flex gap-4 overflow-x-auto px-4 sm:-mx-5 sm:px-5">
-        <Link href="/discover" className="flex w-[68px] shrink-0 flex-col items-center gap-1.5 text-center">
-          <span className="grid h-[64px] w-[64px] place-items-center rounded-full border border-dashed border-white/35 text-white/80"><IPlus size={24} /></span>
-          <span className="w-full truncate text-[11.5px] text-fg-2">Find more</span>
-        </Link>
-        {highlights.map(([cat, e]) => {
-          const on = kind === cat;
-          return (
-            <button key={cat} onClick={() => setKind(on ? null : cat)} aria-pressed={on} className="flex w-[68px] shrink-0 flex-col items-center gap-1.5 text-center">
-              <span className={clsx("rounded-full p-[2px] transition-colors", on ? "bg-[image:var(--aurora)]" : "bg-white/20")}>
-                <Photo id={e.thumb ?? e.cover} alt="" w={160} h={160} className="h-[60px] w-[60px] rounded-full ring-2 ring-[#0c0b22]" />
-              </span>
-              <span className={clsx("w-full truncate text-[11.5px]", on ? "font-semibold text-white" : "text-fg-2")}>{cat}</span>
-            </button>
-          );
-        })}
-      </div>
-
       {/* tabs: a floating glass pill, the highlight slides to the chosen one */}
       <div className="sticky top-3 z-20 mt-6">
         <div role="tablist" aria-label="Profile" className="relative grid grid-cols-5 rounded-full border border-white/12 bg-[rgb(10_9_30/.55)] p-1 shadow-[0_16px_40px_-18px_rgb(0_0_0/.8)] backdrop-blur-xl">
@@ -198,14 +170,14 @@ export default function MyProfile() {
       <div className="mt-4">
         {tab === "tickets" && (
           <Grid empty={<Empty icon={<ITicket size={30} />} title="No tickets yet" text="Book a night out and your tickets with QR codes show up here." href="/discover" cta="Find an event" />}>
-            {upcoming.filter(({ e }) => keep(e)).map(({ t, e }) => (
+            {upcoming.map(({ t, e }) => (
               <Tile key={t.ref} href={`/tickets/${t.ref}`} e={e} badge={countdown(t.performance)} foot={`${fmtTime(t.performance)} · ${t.seats.length ? t.seats.join(", ") : t.label}`} stub />
             ))}
           </Grid>
         )}
         {tab === "went" && (
           <Grid tall empty={<Empty icon={<IClock size={30} />} title="No nights out yet" text="Events you've been to are kept here, like a scrapbook." href="/discover" cta="Find an event" />}>
-            {went.filter(({ e }) => keep(e)).map(({ t, e }) => (
+            {went.map(({ t, e }) => (
               <Tile key={t.ref} href={`/events/${e.slug}`} e={e} tall badge={<><ICheck size={12} /> Went</>} foot={fmtDate(t.performance, { day: "numeric", month: "short", year: "numeric" })} />
             ))}
           </Grid>
@@ -234,14 +206,14 @@ export default function MyProfile() {
         )}
         {tab === "saved" && (
           <Grid empty={<Empty icon={<IBookmark size={30} />} title="Nothing saved" text="Tap the bookmark on any event to keep it here for later." href="/" cta="Browse events" />}>
-            {savedEvents.filter(keep).map((e) => (
+            {savedEvents.map((e) => (
               <Tile key={e.slug} href={`/events/${e.slug}`} e={e} badge={countdown(e.startsAt)} foot={e.city} />
             ))}
           </Grid>
         )}
         {tab === "joined" && (
           <Grid empty={<Empty icon={<IRepost size={30} />} title="No joined events" text="Events you join from stories on the home page show up here." href="/" cta="Watch stories" />}>
-            {joinedEvents.filter(keep).map((e) => (
+            {joinedEvents.map((e) => (
               <Tile key={e.slug} href={`/events/${e.slug}`} e={e} badge={<><IRepost size={12} /> Joined</>} foot={fmtDate(e.startsAt, { day: "numeric", month: "short" })} />
             ))}
           </Grid>
