@@ -5,6 +5,8 @@ import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 initOpenNextCloudflareForDev();
 
 const nextConfig: NextConfig = {
+  // Keep pages you've just seen for a moment, so Back and re-opening an event are instant
+  experimental: { staleTimes: { dynamic: 30, static: 180 } },
   images: {
     // Unsplash placeholder photography for the demo. Replace with licensed R2-hosted assets before launch.
     remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],

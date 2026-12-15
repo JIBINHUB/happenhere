@@ -21,8 +21,46 @@ let entering: Dir | null = null; // touch devices: direction of the page about t
 
 const isTouch = () => window.matchMedia("(pointer: coarse)").matches;
 
+/* A thin brand-coloured line across the top while the next page loads (only shows if it takes a moment) */
+let bar: HTMLDivElement | null = null;
+let barTimer = 0;
+export function startProgress() {
+  if (typeof document === "undefined") return;
+  window.clearTimeout(barTimer);
+  barTimer = window.setTimeout(() => {
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.className = "bx-progress";
+      bar.setAttribute("aria-hidden", "true");
+      document.body.appendChild(bar);
+    }
+    bar.dataset.state = "run";
+  }, 120);
+}
+export function endProgress() {
+  window.clearTimeout(barTimer);
+  if (!bar || bar.dataset.state !== "run") return;
+  bar.dataset.state = "done";
+}
+
+/* Start fetching a page as soon as a finger or mouse lands on its link, so it opens instantly */
+const warmed = new Set<string>();
+function warm(router: ReturnType<typeof useRouter>, href: string) {
+  if (warmed.has(href)) return;
+  warmed.add(href);
+  window.setTimeout(() => warmed.delete(href), 30_000);
+  try {
+    (router.prefetch as (h: string, o?: { kind: string }) => void)(href, { kind: "full" });
+  } catch {}
+}
+export function useWarm() {
+  const router = useRouter();
+  return (href: string) => warm(router, href);
+}
+
 export function withTransition(navigate: () => void, dir: Dir = "forward") {
   const doc = document as VTDocument;
+  startProgress();
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return navigate();
   if (isTouch()) {
     entering = dir;
@@ -35,7 +73,7 @@ export function withTransition(navigate: () => void, dir: Dir = "forward") {
   const t = doc.startViewTransition(
     () =>
       new Promise<void>((resolve) => {
-        const timer = setTimeout(() => done?.(), 2500); // never hold the screen on a slow page
+        const timer = setTimeout(() => done?.(), 1200); // never hold the screen on a slow page: the loading screen takes over
         done = () => {
           clearTimeout(timer);
           done = null;
@@ -87,6 +125,7 @@ export function PageTransitions() {
   // The new page has rendered: let the animation run (after Next has reset the scroll)
   useEffect(() => {
     currentPath = path;
+    endProgress();
     if (!done) return;
     const t = setTimeout(() => done?.(), 40);
     return () => clearTimeout(t);
@@ -100,6 +139,7 @@ export function PageTransitions() {
       const url = new URL(a.href);
       if (url.origin !== location.origin || url.pathname === location.pathname) return;
       e.preventDefault(); // Next's <Link> sees this and leaves the navigation to us
+      startProgress();
       const to = url.pathname + url.search + url.hash;
       // Like an app: a link to the page you just came from steps back instead of stacking a copy,
       // so the phone's back button never lands on the page you left (seat picker, ticket, request...)
@@ -117,11 +157,26 @@ export function PageTransitions() {
       const state = e.state;
       withTransition(() => window.dispatchEvent(new PopStateEvent("popstate", { state })), "back");
     };
+    // Warm the page behind a link on hover (mouse) or the moment a finger touches it
+    const internal = (t: EventTarget | null) => {
+      const a = (t as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || a.target === "_blank") return null;
+      const url = new URL(a.href);
+      return url.origin === location.origin && url.pathname !== location.pathname ? url.pathname + url.search : null;
+    };
+    const onIntent = (e: Event) => {
+      const href = internal(e.target);
+      if (href) warm(router, href);
+    };
     // capture phase so we run before React's handlers
+    window.addEventListener("pointerover", onIntent, { capture: true, passive: true });
+    window.addEventListener("touchstart", onIntent, { capture: true, passive: true });
     window.addEventListener("click", onClick, true);
     window.addEventListener("popstate", onPop, true);
     return () => {
       window.removeEventListener("click", onClick, true);
+      window.removeEventListener("pointerover", onIntent, true);
+      window.removeEventListener("touchstart", onIntent, true);
       window.removeEventListener("popstate", onPop, true);
     };
   }, [router]);

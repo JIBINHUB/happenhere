@@ -1,6 +1,6 @@
 "use client";
 
-import { canGoBack, withTransition } from "@/components/page-transitions";
+import { canGoBack, useWarm, withTransition } from "@/components/page-transitions";
 import { circleOpen } from "@/components/flow-motion";
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
@@ -39,6 +39,14 @@ export function TicketCta({ event, fromPence, scarce }: { event: EventItem; from
   const { setDraft } = useBooking();
   const [open, setOpen] = useState(false);
   const [qty, setQty] = useState<Record<string, number>>({});
+  // Seated events: load the seat map in the background so "Get tickets" opens it straight away
+  const warm = useWarm();
+  useEffect(() => {
+    if (event.seating !== "reserved") return;
+    const t = window.setTimeout(() => warm(`/events/${event.slug}/seats`), 800);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [event.slug, event.seating]);
   const total = event.tiers.reduce((s, t) => s + (qty[t.id] ?? 0) * t.pricePence, 0);
   const count = Object.values(qty).reduce((a, b) => a + b, 0);
   // Google Analytics: someone looked at this event

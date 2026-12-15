@@ -12,6 +12,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { flyPoster } from "./flow-motion";
+import { useWarm } from "./page-transitions";
 import { AnimatePresence, motion } from "motion/react";
 import { EVENTS, EventItem, fmtDate, fmtTime, gbp, DEFAULT_CITY } from "@/lib/data";
 import { useEvents } from "@/lib/events";
@@ -159,6 +160,7 @@ export function PopularRow() {
   );
   const sc = useRef<HTMLUListElement>(null);
   const router = useRouter();
+  const warm = useWarm();
   const [active, setActive] = useState(0);
   // Open an event: its poster lifts off the carousel and flies into the event page
   const open = (i: number) => {
@@ -240,6 +242,16 @@ export function PopularRow() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [events]);
 
+  // Load the event in the middle ahead of time, so tapping it opens instantly
+  const activeSlug = events[active]?.slug;
+  const activeOpen = events[active] && !isSoon(events[active]);
+  useEffect(() => {
+    if (!activeSlug || !activeOpen) return;
+    const t = window.setTimeout(() => warm(`/events/${activeSlug}`), 400);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeSlug, activeOpen]);
+
   if (!events.length) return <p className="py-14 text-center text-[14px] text-fg-3">No popular events in {city} yet.</p>;
   const e = events[Math.min(active, events.length - 1)];
   const title = `${e.title}${e.subtitle ? ` ${e.subtitle}` : ""}`;
@@ -258,24 +270,24 @@ export function PopularRow() {
             <div key={x.slug} ref={(n) => { backs.current[i] = n; }} className="absolute inset-0 overflow-hidden" style={{ zIndex: i + 1, visibility: i === 0 ? "visible" : "hidden" }}>
               <div className="absolute inset-0 will-change-transform" style={{ transform: "scale(1.08)" }}>
                 <Photo id={x.thumb ?? x.cover} alt="" w={400} h={400} className="absolute left-1/2 top-[8%] h-[80%] w-[70%] -translate-x-1/2 rounded-full opacity-70 blur-[70px] saturate-[1.6]" />
-                <p
-                  className="absolute inset-x-0 top-[7%] whitespace-nowrap text-center font-black leading-none tracking-[-0.04em] text-transparent [-webkit-text-stroke:1.5px_rgb(255_255_255/.22)]"
-                  style={{ fontSize: `min(200px, ${(92 / (0.64 * Math.max(5, name.length))).toFixed(2)}cqw)` }}
-                >
-                  {name}
-                </p>
-                <p
-                  className="absolute inset-x-0 top-[7%] whitespace-nowrap text-center font-black leading-none tracking-[-0.04em] text-transparent [-webkit-text-stroke:1.5px_rgb(240_18_180/.5)] [mask-image:linear-gradient(180deg,#000,transparent_60%)] blur-[6px]"
-                  style={{ fontSize: `min(200px, ${(92 / (0.64 * Math.max(5, name.length))).toFixed(2)}cqw)` }}
-                >
-                  {name}
-                </p>
+                <div className="absolute inset-x-0 top-[6%] overflow-hidden">
+                  <div className="bx-marquee flex w-max">
+                    {[0, 1].map((k) => (
+                      <p key={k} className="relative shrink-0 whitespace-nowrap pr-[0.5em] font-black leading-none tracking-[-0.04em] text-[clamp(84px,15cqw,190px)] text-transparent [-webkit-text-stroke:1.5px_rgb(255_255_255/.24)]">
+                        {name} <span className="align-middle text-[0.4em] [-webkit-text-stroke:1.5px_rgb(240_18_180/.6)]">✦</span> {name} <span className="align-middle text-[0.4em] [-webkit-text-stroke:1.5px_rgb(255_154_94/.6)]">✦</span>
+                      </p>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           );
         })}
-        {/* fine grain of light lines, like a cinema screen */}
-        <div className="absolute inset-0 z-[999] opacity-40 [background:repeating-linear-gradient(180deg,rgb(255_255_255/.035)_0_1px,transparent_1px_4px)]" />
+        {/* two spotlights sweeping slowly onto the centre poster */}
+        <div className="bx-beam absolute left-[22%] top-[-8%] z-[998] h-[95%] w-[34%] origin-top [--r:-14deg]" />
+        <div className="bx-beam absolute right-[22%] top-[-8%] z-[998] h-[95%] w-[34%] origin-top [--r:14deg] [animation-delay:-3s]" />
+        {/* glossy stage floor the posters stand on */}
+        <div className="absolute inset-x-[10%] top-[64%] z-[997] h-[22%] rounded-[50%] bg-[radial-gradient(closest-side,rgb(240_18_180/.28),rgb(123_47_247/.12)_55%,transparent)] blur-md md:top-[66%]" />
       </div>
 
       <div className="relative z-10 pt-6 md:pt-10">
@@ -283,14 +295,14 @@ export function PopularRow() {
           ref={sc}
           onScroll={onScroll}
           aria-label="Popular events"
-          className="edge-fade no-scrollbar relative -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-[calc(50%-122px)] py-3 md:mx-0 md:gap-5 md:px-[calc(50%-150px)]"
+          className="edge-fade no-scrollbar relative -mx-5 flex snap-x snap-mandatory gap-1 overflow-x-auto overscroll-x-contain px-[calc(50%-122px)] pb-[110px] pt-3 [perspective:1100px] md:mx-0 md:gap-2 md:px-[calc(50%-150px)]"
         >
           {events.map((x, i) => {
             const on = i === active;
             const label = `${x.title}${x.subtitle ? ` ${x.subtitle}` : ""}`;
             return (
               <li key={x.slug} className="w-[244px] shrink-0 snap-center md:w-[300px]">
-                <div className={`relative overflow-hidden rounded-[28px] will-change-transform transition-shadow duration-500 ${on ? "shadow-[0_30px_60px_-12px_rgb(0_0_0/.7),0_0_0_1.5px_rgb(255_255_255/.22)]" : "shadow-[0_16px_30px_-10px_rgb(0_0_0/.6)]"}`} style={{ transform: "translateY(calc(var(--t, 0) * 34px)) scale(calc(1 - var(--t, 0) * 0.16)) rotate(calc(var(--s, 0) * 2.5deg))", opacity: "calc(1 - var(--t, 0) * 0.35)" }}>
+                <div className={`bx-reflect relative rounded-[28px] will-change-transform transition-shadow duration-500 ${on ? "shadow-[0_30px_70px_-14px_rgb(240_18_180/.45),0_0_0_1.5px_rgb(255_255_255/.25)]" : "shadow-[0_16px_30px_-10px_rgb(0_0_0/.6)]"}`} style={{ transform: "rotateY(calc(var(--s, 0) * -32deg)) translateZ(calc(var(--t, 0) * -90px)) scale(calc(1 - var(--t, 0) * 0.08))", opacity: "calc(1 - var(--t, 0) * 0.3)", filter: "brightness(calc(1 - var(--t, 0) * 0.35))" }}>
                   {isSoon(x) && <ComingSoon size="lg" title={x.title} className="pointer-events-none" />}
                   <Link
                     href={`/events/${x.slug}`}
@@ -332,7 +344,7 @@ export function PopularRow() {
       </div>
 
       {/* Info sheet under the poster: title, chips, rating-style "going" count and Book tickets */}
-      <div className="relative z-10 mx-auto mt-4 max-w-[400px] px-1" aria-live="polite">
+      <div className="relative z-10 mx-auto -mt-[84px] max-w-[400px] px-1" aria-live="polite">
         <div className="liquid-glass overflow-hidden rounded-[28px] px-5 pb-5 pt-4 text-center">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
