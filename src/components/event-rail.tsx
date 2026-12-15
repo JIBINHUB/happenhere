@@ -181,15 +181,29 @@ export function PopularRow() {
   // Every card scales and fades in step with its distance from the centre while you scroll
   // (CSS variable per card, written in a frame callback — no React re-render per pixel).
   const frame = useRef(0);
+  const backs = useRef<(HTMLDivElement | null)[]>([]);
   const sync = () => {
     const el = sc.current;
     if (!el) return;
+    // Backdrop wipe: the next event's picture slides in from the right edge as you swipe (like a page turn)
+    const kids = el.children as HTMLCollectionOf<HTMLElement>;
+    const step = kids.length > 1 ? kids[1].offsetLeft - kids[0].offsetLeft : 1;
+    const pos = step > 0 ? el.scrollLeft / step : 0;
+    backs.current.forEach((b, i) => {
+      if (!b) return;
+      const d = i - pos;
+      if (d <= -1 || d >= 1) { b.style.visibility = "hidden"; return; }
+      b.style.visibility = "visible";
+      b.style.clipPath = d > 0 ? `inset(0 0 0 ${(d * 100).toFixed(2)}%)` : "inset(0)";
+      b.firstElementChild?.setAttribute("style", `transform: translateX(${(d * 18).toFixed(2)}%) scale(${(1.08 - Math.min(0.08, Math.abs(d) * 0.08)).toFixed(3)})`);
+    });
     const mid = el.scrollLeft + el.clientWidth / 2;
     let best = 0;
     let bestD = Infinity;
     (Array.from(el.children) as HTMLElement[]).forEach((c, i) => {
       const dist = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid);
       c.style.setProperty("--t", Math.min(1, dist / (c.offsetWidth + 16)).toFixed(3));
+      c.style.setProperty("--s", Math.max(-1, Math.min(1, (c.offsetLeft + c.offsetWidth / 2 - mid) / (c.offsetWidth + 16))).toFixed(3));
       if (dist < bestD) [best, bestD] = [i, dist];
     });
     setActive(best);
@@ -222,8 +236,21 @@ export function PopularRow() {
   const arrow = "liquid-glass mouse-only absolute top-1/2 h-11 w-11 -translate-y-1/2 place-items-center rounded-full disabled:opacity-30";
 
   return (
-    <div>
-      <div className="relative">
+    <div className="relative">
+      {/* Backdrop: the active event's picture fills the stage and wipes to the next one as you swipe */}
+      <div aria-hidden className="pointer-events-none absolute isolate z-0 inset-x-[-20px] -top-4 h-[560px] overflow-hidden [mask-image:linear-gradient(180deg,#000_55%,transparent)] md:inset-x-0 md:h-[600px] md:rounded-t-[36px]">
+        {events.map((x, i) => (
+          <div key={x.slug} ref={(n) => { backs.current[i] = n; }} className="absolute inset-0 overflow-hidden" style={{ zIndex: i, visibility: i === 0 ? "visible" : "hidden" }}>
+            <div className="absolute inset-0 will-change-transform" style={{ transform: "scale(1.08)" }}>
+              <Photo id={x.cover} alt="" w={900} h={900} className={`h-full w-full ${isSoon(x) ? "blur-xl brightness-50" : "blur-[2px] brightness-[.72] saturate-[1.15]"}`} />
+            </div>
+          </div>
+        ))}
+        {/* blend into the page: brand glow at the top, our navy at the bottom */}
+        <div className="absolute inset-0 z-[999] bg-[radial-gradient(120%_70%_at_50%_0%,rgb(255_90_36/.18),transparent_60%),linear-gradient(180deg,rgb(11_11_43/.35)_0%,transparent_30%,rgb(11_11_43/.5)_70%,rgb(11_11_43/.8)_100%)]" />
+      </div>
+
+      <div className="relative z-10 pt-6 md:pt-10">
         <ul
           ref={sc}
           onScroll={onScroll}
@@ -235,7 +262,7 @@ export function PopularRow() {
             const label = `${x.title}${x.subtitle ? ` ${x.subtitle}` : ""}`;
             return (
               <li key={x.slug} className="w-[244px] shrink-0 snap-center md:w-[300px]">
-                <div className="relative overflow-hidden rounded-[28px] will-change-transform" style={{ transform: "scale(calc(1 - var(--t, 0) * 0.17))", opacity: "calc(1 - var(--t, 0) * 0.4)" }}>
+                <div className={`relative overflow-hidden rounded-[28px] will-change-transform transition-shadow duration-500 ${on ? "shadow-[0_30px_60px_-12px_rgb(0_0_0/.7),0_0_0_1.5px_rgb(255_255_255/.22)]" : "shadow-[0_16px_30px_-10px_rgb(0_0_0/.6)]"}`} style={{ transform: "translateY(calc(var(--t, 0) * 34px)) scale(calc(1 - var(--t, 0) * 0.16)) rotate(calc(var(--s, 0) * 2.5deg))", opacity: "calc(1 - var(--t, 0) * 0.35)" }}>
                   {isSoon(x) && <ComingSoon size="lg" title={x.title} className="pointer-events-none" />}
                   <Link
                     href={`/events/${x.slug}`}
@@ -277,27 +304,48 @@ export function PopularRow() {
         </button>
       </div>
 
-      <div className="mx-auto mt-3 max-w-[560px] px-2 text-center" aria-live="polite">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={e.slug}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-          >
-        {isSoon(e) ? (
-          <h3 className="line-clamp-2 min-h-[2.4em] text-[22px] font-semibold leading-[1.2] tracking-[-0.02em] text-white/80 md:min-h-0 md:text-[26px]">{title}</h3>
-        ) : (
-          <Link href={`/events/${e.slug}`} className="block">
-            <h3 className="line-clamp-2 min-h-[2.4em] text-[22px] font-semibold leading-[1.2] tracking-[-0.02em] md:min-h-0 md:text-[26px]">{title}</h3>
-          </Link>
-        )}
-        <p className={`mt-2 text-[14px] text-white/60 md:text-[15px] ${isSoon(e) ? "invisible" : ""}`}>
-          {fmtDate(e.startsAt, { weekday: "short", day: "numeric", month: "short" })}, {fmtTime(e.startsAt)} <span className="mx-0.5">•</span> {e.venue}, {e.city}
-        </p>
-          </motion.div>
-        </AnimatePresence>
+      {/* Info sheet under the poster: title, chips, rating-style "going" count and Book tickets */}
+      <div className="relative z-10 mx-auto mt-4 max-w-[400px] px-1" aria-live="polite">
+        <div className="liquid-glass overflow-hidden rounded-[28px] px-5 pb-5 pt-4 text-center">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={e.slug}
+              initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={{ opacity: 0, y: -10, filter: "blur(6px)" }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {isSoon(e) ? (
+                <h3 className="line-clamp-2 text-[21px] font-semibold leading-[1.2] tracking-[-0.02em] text-white/80">{title}</h3>
+              ) : (
+                <Link href={`/events/${e.slug}`} className="block">
+                  <h3 className="line-clamp-2 text-[21px] font-semibold leading-[1.2] tracking-[-0.02em]">{title}</h3>
+                </Link>
+              )}
+              <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+                {[e.category, ...(isSoon(e) ? [] : [e.city])].filter(Boolean).map((t) => (
+                  <span key={t} className="rounded-full border border-white/15 px-2.5 py-0.5 text-[11.5px] text-white/75">{t}</span>
+                ))}
+              </div>
+              {isSoon(e) ? (
+                <p className="mt-3 text-[13px] uppercase tracking-[0.24em] text-white/55">Coming soon</p>
+              ) : (
+                <>
+                  <p className="mt-3 text-[13.5px] text-white/65">
+                    {fmtDate(e.startsAt, { weekday: "short", day: "numeric", month: "short" })} · {fmtTime(e.startsAt)} <span className="mx-0.5">•</span> {e.venue}
+                  </p>
+                  <Link
+                    href={`/events/${e.slug}`}
+                    className="mt-4 flex h-12 items-center justify-between rounded-full bg-[linear-gradient(100deg,#f7b32b,#ff5a24_45%,#f012b4)] pl-5 pr-1.5 text-[15px] font-semibold text-white shadow-[0_10px_30px_rgb(255_90_36/.35)] transition-transform active:scale-[0.98]"
+                  >
+                    <span>Book tickets</span>
+                    <span className="num rounded-full bg-black/25 px-3 py-1.5 text-[13px]">{fromPrice(e) === 0 ? "Free" : <>From {gbp(fromPrice(e))}</>}</span>
+                  </Link>
+                </>
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </div>
 
       {/* dots: the current one stretches, near ones are bigger than far ones */}
