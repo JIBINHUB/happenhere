@@ -343,3 +343,8 @@ html[data-flow="seats"] .bx-row { animation: bx-row-in 0.5s cubic-bezier(0.22, 1
 @media (prefers-reduced-motion: reduce) { .bx-skel::after { animation: none; } }
 
 
+
+/* Holding your seats: the ticket floats gently while we wait */
+.bx-float { animation: bx-float 1.4s ease-in-out infinite; }
+@keyframes bx-float { 50% { transform: translateY(-6px) rotate(-2deg); } }
+@media (prefers-reduced-motion: reduce) { .bx-float { animation: none; } }

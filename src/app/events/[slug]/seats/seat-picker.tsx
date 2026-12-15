@@ -7,7 +7,7 @@
  */
 import { DrawIcon } from "@/components/sky-icon";
 import { withTransition } from "@/components/page-transitions";
-import { printTicket } from "@/components/flow-motion";
+import { printTicket, seatTicketSvg } from "@/components/flow-motion";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -426,8 +426,8 @@ export function SeatPicker({ event }: { event: EventItem }) {
         {holding && (
           <motion.div className="fixed inset-0 z-[60] grid place-items-center bg-[#0b0b2b]/90" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} role="status" aria-live="polite">
             <div className="flex flex-col items-center gap-4">
-              <span className="bx-spin h-14 w-14 rounded-full" aria-hidden />
-              <p className="text-[13px] tracking-[0.08em] text-white/70">Holding your seats…</p>
+              <div className="bx-float [&>svg]:block" dangerouslySetInnerHTML={{ __html: seatTicketSvg("h") }} />
+              <p className="h-10 w-[280px] text-center text-[13px] tracking-[0.08em] text-white/70">Holding your seats…</p>
             </div>
           </motion.div>
         )}
