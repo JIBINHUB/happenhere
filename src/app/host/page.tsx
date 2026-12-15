@@ -5,6 +5,7 @@ import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
 import { PHOTOS } from "@/lib/data";
 import { encodeInvite } from "@/lib/invite-link";
+import { addParty, removeParty } from "@/lib/parties";
 import { SAMPLE_PARTY } from "@/lib/sample-party";
 import { PlaceMap } from "@/components/place-map";
 import { Chip, Photo, Pill } from "@/components/ui";
@@ -181,6 +182,7 @@ export default function HostParty() {
                 <Pill href={`${INVITE_PATH}${hash}`} variant="ghost">Open guest view</Pill>
                 <Pill variant="ghost" onClick={() => setDone(false)}>Edit details</Pill>
               </div>
+              <ListNearby d={d} />
               <div className="mt-8 grid grid-cols-4 gap-2 text-center">
                 {[["Going", 0], ["Maybe", 0], ["Can't", 0], ["Pending", 0]].map(([l, n]) => (
                   <div key={l} className="rounded-[22px] bg-tint py-4">
@@ -224,5 +226,63 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
         <span className={clsx("absolute top-1 h-5 w-5 rounded-full bg-white transition-transform", checked ? "translate-x-6" : "translate-x-1")} />
       </span>
     </button>
+  );
+}
+
+/**
+ * "Show on Brittix": lists the party (area only, never the exact spot) in Parties near you, where
+ * people can love it. The host can take it down again from here.
+ */
+function ListNearby({ d }: { d: PartyDraft }) {
+  const key = `bx.listed.${encodeInvite({ ...d, place: "" })}`;
+  const [id, setId] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    try { setId(localStorage.getItem(key)); } catch {}
+  }, [key]);
+  const ready = d.title.trim().length > 0 && d.area.trim().length > 1 && /^\d{4}-\d{2}-\d{2}$/.test(d.date);
+  const list = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      const hash = encodeInvite({ ...d, place: "", approval: true });
+      const newId = await addParty({ title: d.title.trim(), kind: d.type, area: d.area.trim(), date: d.date, time: d.time, cover: d.cover, theme: d.theme, hash });
+      setId(newId);
+      try { localStorage.setItem(key, newId); } catch {}
+    } catch (e) {
+      setError(e instanceof Error && e.message ? e.message : "Couldn't list it, try again");
+    } finally {
+      setBusy(false);
+    }
+  };
+  const unlist = async () => {
+    if (!id) return;
+    setBusy(true);
+    try {
+      await removeParty(id);
+      setId(null);
+      try { localStorage.removeItem(key); } catch {}
+    } catch {
+      setError("Couldn't take it down, try again");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-white/10 bg-white/[0.04] p-4">
+      <div className="min-w-0">
+        <p className="text-[15px] font-semibold">{id ? "Listed on Brittix ✨" : "Show it to people nearby?"}</p>
+        <p className="mt-0.5 text-[13px] text-fg-2">
+          {id ? `People around ${d.area} can see and love it. Only the area shows, never the address.` : `Lists it in Parties near you around ${d.area || "your area"}. Only the area shows, never the address.`}
+        </p>
+        {error && <p className="mt-1 text-[12.5px] text-flame-2">{error}</p>}
+      </div>
+      {id ? (
+        <Pill variant="ghost" onClick={unlist} disabled={busy}>{busy ? "Removing…" : "Take it down"}</Pill>
+      ) : (
+        <Pill variant="white" onClick={list} disabled={busy || !ready}>{busy ? "Listing…" : "Show on Brittix"}</Pill>
+      )}
+    </div>
   );
 }

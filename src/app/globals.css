@@ -359,7 +359,31 @@ html[data-flow="seats"] .bx-row { animation: bx-row-in 0.5s cubic-bezier(0.22, 1
 @keyframes bx-shimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
 @media (prefers-reduced-motion: reduce) { .bx-shimmer { animation: none; } }
 
-
-/* Surprise me button: sparkles whirl before a random event opens */
-.bx-surprise-spin { animation: bx-surprise-spin 0.65s cubic-bezier(0.5, 0, 0.2, 1) both; }
-@keyframes bx-surprise-spin { 0% { transform: rotate(0) scale(1); } 40% { transform: rotate(200deg) scale(1.35); filter: drop-shadow(0 0 6px #ff9ad5); } 100% { transform: rotate(360deg) scale(1); } }
+/* Parties near you popup: a party ticket with side notches at the tear line */
+.bx-party-ticket {
+  --notch: 115px; /* distance of the notches from the bottom */
+  border-radius: 34px;
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgb(123 47 247 / .35), transparent 60%),
+    radial-gradient(80% 40% at 100% 100%, rgb(240 18 180 / .22), transparent 70%),
+    linear-gradient(180deg, rgb(20 16 56 / .96), rgb(10 9 32 / .97));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), 0 40px 90px -30px rgb(0 0 0 / .9);
+  -webkit-mask: radial-gradient(circle 15px at 0 calc(100% - var(--notch)), #0000 98%, #000) 0 0 / 51% 100% no-repeat,
+                radial-gradient(circle 15px at 100% calc(100% - var(--notch)), #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+          mask: radial-gradient(circle 15px at 0 calc(100% - var(--notch)), #0000 98%, #000) 0 0 / 51% 100% no-repeat,
+                radial-gradient(circle 15px at 100% calc(100% - var(--notch)), #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+  scrollbar-width: none;
+}
+.bx-party-aura {
+  background: conic-gradient(from var(--bx-a, 0deg), #7b2ff7, #f012b4, #ff5a24, #2f6bff, #7b2ff7);
+  animation: bx-aura 8s linear infinite;
+}
+@property --bx-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes bx-aura { to { --bx-a: 360deg; } }
+.bx-party-cta { background: linear-gradient(100deg, #7b2ff7, #f012b4 55%, #ff5a24); background-size: 200% 100%; animation: bx-cta 5s ease-in-out infinite alternate; }
+@keyframes bx-cta { to { background-position: 100% 0; } }
+.bx-confetti { animation: bx-confetti 6s ease-in-out infinite; opacity: .8; }
+@keyframes bx-confetti { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(10px) rotate(160deg); opacity: .35; } }
+.bx-love-burst { animation: bx-love-burst .6s ease-out forwards; box-shadow: 0 0 0 0 #ff5ac0; }
+@keyframes bx-love-burst { to { box-shadow: 0 0 0 18px rgb(255 90 192 / 0); } }
+@media (prefers-reduced-motion: reduce) { .bx-party-aura, .bx-party-cta, .bx-confetti { animation: none; } }

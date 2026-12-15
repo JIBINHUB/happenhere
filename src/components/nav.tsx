@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useId, useRef } from "react";
+import { usePathname } from "next/navigation";
 import clsx from "clsx";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "./wordmark-paths";
 import { IChart, IUser, IHome, IMegaphone, IParty, ISearch } from "./icons";
-import { useEvents } from "@/lib/events";
+import { PartiesNear } from "./parties-near";
 
 const NAV = [
   { href: "/", label: "Home", icon: IHome },
@@ -55,42 +55,6 @@ function isImmersive(path: string) {
   );
 }
 
-/**
- * Surprise me: the sparkles spin, then a random event that's on sale opens.
- * Never the one you're already looking at.
- */
-function SurpriseMe() {
-  const events = useEvents();
-  const router = useRouter();
-  const path = usePathname();
-  const [spin, setSpin] = useState(false);
-  const pick = () => {
-    const pool = events.filter((e) => e.onSale && !path.startsWith(`/events/${e.slug}`));
-    if (!pool.length || spin) return;
-    const e = pool[Math.floor(Math.random() * pool.length)];
-    setSpin(true);
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.setTimeout(() => {
-      setSpin(false);
-      router.push(`/events/${e.slug}`);
-    }, calm ? 0 : 650);
-  };
-  return (
-    <button onClick={pick} aria-label="Surprise me with an event" title="Surprise me" className="soft-btn group relative grid h-[52px] w-[52px] place-items-center rounded-full">
-      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden className={clsx("transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110", spin && "bx-surprise-spin")}>
-        <defs>
-          <linearGradient id="bx-surprise" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#7cc6f6" /><stop offset=".45" stopColor="#c9a8ff" /><stop offset="1" stopColor="#ff9ad5" />
-          </linearGradient>
-        </defs>
-        <path d="M11 3.5c.5 3.6 2.4 5.5 6 6-3.6.5-5.5 2.4-6 6-.5-3.6-2.4-5.5-6-6 3.6-.5 5.5-2.4 6-6z" fill="url(#bx-surprise)" />
-        <path d="M18.5 14.5c.25 1.6 1 2.35 2.5 2.5-1.5.15-2.25.9-2.5 2.5-.25-1.6-1-2.35-2.5-2.5 1.5-.15 2.25-.9 2.5-2.5z" fill="#ff9ad5" />
-        <circle cx="5" cy="18.5" r="1.1" fill="#7cc6f6" />
-      </svg>
-    </button>
-  );
-}
-
 /** App-style header: round logo button + page title, bell pill with count, search circle. */
 export function Nav() {
   const path = usePathname();
@@ -105,7 +69,7 @@ export function Nav() {
           {title !== "Home" && <p className="hidden truncate text-[20px] font-medium tracking-[-0.03em] sm:block">{title}</p>}
         </div>
         <div className="flex items-center gap-2">
-          <SurpriseMe />
+          <PartiesNear />
           <Link href="/discover" aria-label="Search events" className="soft-btn grid h-[52px] w-[52px] place-items-center rounded-full">
             <ISearch size={22} />
           </Link>
