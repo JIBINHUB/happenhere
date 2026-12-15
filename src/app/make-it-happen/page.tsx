@@ -3,7 +3,11 @@ import { DemoBadge, Pill } from "@/components/ui";
 import { RequestForm } from "./request-form";
 import { RequestList } from "./request-list";
 
-export const metadata: Metadata = { title: "Make events happen", description: "Request the events your community wants. Vote on dates and budgets. Verified organisers send proposals." };
+export const metadata: Metadata = {
+  title: "Make it happen: request the events your town is missing",
+  description: "Want a show, a gig or a festival near you? Ask for it, rally your friends to vote on dates and budgets, and verified UK organisers send proposals to make it real.",
+  alternates: { canonical: "/make-it-happen" },
+};
 
 const HOW = [
   ["Ask", "Request the event you want in your city."],

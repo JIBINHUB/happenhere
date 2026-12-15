@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { fmtDate, fmtTime, gbp } from "@/lib/data";
 import { findEvent } from "@/lib/events-server";
+import { eventJsonLd, eventMetadata } from "@/lib/seo";
+import { toSlug } from "@/lib/people";
+import Link from "next/link";
 import { BookingCard } from "@/components/booking-card";
 import { AvatarStack, Chip, Photo } from "@/components/ui";
 import { IAccess, IChevronLeft, IChevronRight, IClock, IPhone, IPin, IShield, ITicket, IUser, IVerified } from "@/components/icons";
@@ -14,7 +17,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const e = await findEvent((await params).slug);
   if (!e) return {};
-  return { title: `${e.title} ${e.subtitle ?? ""}`.trim(), description: e.description.slice(0, 155), alternates: { canonical: `/events/${e.slug}` } };
+  return eventMetadata(e);
 }
 
 export default async function EventPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -25,17 +28,8 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   const scarce = [...live].sort((a, b) => a.remaining - b.remaining)[0];
   const lineup = e.lineup ?? [{ name: e.host.name, photo: e.host.avatar }];
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Event",
-    name: `${e.title} ${e.subtitle ?? ""}`.trim(),
-    startDate: e.startsAt,
-    eventStatus: "https://schema.org/EventScheduled",
-    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    location: { "@type": "Place", name: e.venue, address: e.address },
-    organizer: { "@type": "Organization", name: e.host.name },
-    offers: e.tiers.map((t) => ({ "@type": "Offer", name: t.name, price: (t.pricePence / 100).toFixed(2), priceCurrency: "GBP", availability: t.remaining ? "https://schema.org/InStock" : "https://schema.org/SoldOut" })),
-  };
+  // Google's event data (date, UK address, prices, line-up) so it can show in Google's event listings
+  const jsonLd = eventJsonLd(e);
 
   const fullTitle = `${e.title} ${e.subtitle ?? ""}`.trim();
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${e.venue}, ${e.address}`)}`;
@@ -96,7 +90,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             {e.subtitle && <span className="text-fg/70"> {e.subtitle}</span>}
           </h1>
           <p className="mt-2 flex items-center gap-1.5 text-[14px] text-fg-2">
-            by {e.host.name}
+            by <Link href={`/organisers/${toSlug(e.host.name)}`} className="underline decoration-white/25 underline-offset-2 hover:text-white">{e.host.name}</Link>
             {e.host.verified && <IVerified size={15} className="text-flame" />}
           </p>
           <p className="num mt-2 text-[15px] font-semibold">
@@ -154,6 +148,15 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         <section className="mt-8" aria-labelledby="lineup">
           <h2 id="lineup" className="text-[19px] font-semibold tracking-[-0.02em]">Who&rsquo;s taking the stage</h2>
           <LineupCarousel artists={lineup} />
+          {e.lineup?.length ? (
+            <p className="mt-3 text-[13.5px] text-fg-3">
+              More about{" "}
+              {e.lineup.map((a, i) => (
+                <span key={a.name}>{i > 0 && (i === e.lineup!.length - 1 ? " and " : ", ")}<Link href={`/performers/${toSlug(a.name)}`} className="text-fg-2 underline decoration-white/25 underline-offset-2 hover:text-white">{a.name}</Link></span>
+              ))}
+              {" "}· <Link href={`/whats-on/${toSlug(e.city)}`} className="text-fg-2 underline decoration-white/25 underline-offset-2 hover:text-white">What&rsquo;s on in {e.city}</Link>
+            </p>
+          ) : null}
         </section>
 
         {/* ABOUT */}

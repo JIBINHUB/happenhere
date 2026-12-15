@@ -4,16 +4,30 @@ import { PageTransitions } from "@/components/page-transitions";
 import { EdgeFades } from "@/components/edge-fades";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { SITE, siteJsonLd } from "@/lib/seo";
 import { Nav, BottomNav } from "@/components/nav";
 import { Footer } from "@/components/footer";
 import { BookingProvider } from "@/lib/booking";
 import { EventsProvider } from "@/lib/events";
 
 
+const DESCRIPTION =
+  "Discover UK events, host free private parties, sell tickets with zero initial platform commission, and make the events your community wants actually happen.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
   title: { default: "Brittix — Don't just discover events. Make them happen.", template: "%s · Brittix" },
-  description:
-    "Discover UK events, host free private parties, sell tickets with zero initial platform commission, and make the events your community wants actually happen.",
+  description: DESCRIPTION,
+  applicationName: "Brittix",
+  keywords: ["UK events", "event tickets UK", "things to do near me", "gigs", "comedy", "cinema nights", "festivals", "community events", "sell tickets", "host a party", "Brittix"],
+  openGraph: {
+    type: "website", siteName: "Brittix", locale: "en_GB", url: SITE,
+    title: "Brittix — Don't just discover events. Make them happen.",
+    description: DESCRIPTION,
+    images: [{ url: "/photos/party-arena.jpg", alt: "A crowd under the lights at a Brittix event" }],
+  },
+  twitter: { card: "summary_large_image", title: "Brittix — Don't just discover events. Make them happen.", description: DESCRIPTION, images: ["/photos/party-arena.jpg"] },
+  other: { "geo.region": "GB", "geo.placename": "United Kingdom" },
 };
 
 export const viewport: Viewport = { themeColor: "#09090b", width: "device-width", initialScale: 1 };
@@ -27,6 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }} />
       </head>
       <body className="min-h-dvh">
         <div className="bx-sky" aria-hidden><div /></div>

@@ -13,16 +13,16 @@ export function Footer() {
           </p>
         </div>
         {[
-          { h: "Platform", l: [["Discover events", "/discover"], ["Host a party", "/host"], ["Sell tickets", "/organise"], ["Make it happen", "/make-it-happen"]] },
+          { h: "Platform", l: [["Discover events", "/discover"], ["What's on near you", "/whats-on"], ["Host a party", "/host"], ["Sell tickets", "/organise"], ["Make it happen", "/make-it-happen"]] },
           { h: "Account", l: [["My tickets", "/tickets"], ["Sign in", "/onboarding"]] },
-          { h: "Legal", l: [["Privacy & cookies", "/privacy"]] },
+          { h: "Legal", l: [["Privacy & cookies", "/privacy"], ["Sitemap", "/sitemap"]] },
         ].map((c) => (
           <div key={c.h}>
             <p className="label mb-4">{c.h}</p>
             <ul className="space-y-2.5 text-[14px] text-fg-2">
               {c.l.map(([t, h]) => (
                 <li key={t}>
-                  <Link href={h} className="hover:text-fg">{t}</Link>
+                  {h.endsWith(".xml") ? <a href={h} data-no-transition="true" className="hover:text-fg">{t}</a> : <Link href={h} className="hover:text-fg">{t}</Link>}
                 </li>
               ))}
             </ul>

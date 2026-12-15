@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { EVENTS, PHOTOS, REQUESTS, gbp } from "@/lib/data";
 import { AvatarStack, DemoBadge, Photo, Pill, SectionHead, SeeAll } from "@/components/ui";
@@ -16,6 +17,12 @@ const PILLARS = [
   { href: "/organise", icon: IChart, strip: "Keep it all, 0% fee", title: "Sell tickets", meta: "Seats | General admission", hype: "Zero Brittix commission", photo: PHOTOS.stage },
   { href: "/make-it-happen", icon: IMegaphone, strip: "Ask for it", title: "Make it happen", meta: "Request | Vote | Offer", hype: `${REQUESTS[0].interested}+ are hyped!`, photo: PHOTOS.band },
 ];
+
+export const metadata: Metadata = {
+  title: { absolute: "Brittix — UK events & tickets. Don't just discover events. Make them happen." },
+  description: "Find what's on near you across the UK: gigs, comedy, cult cinema, festivals, family shows and food nights. Pick your own seats, host a free party, or sell tickets with zero initial Brittix commission.",
+  alternates: { canonical: "/" },
+};
 
 export default function Home() {
   const req = REQUESTS[0];

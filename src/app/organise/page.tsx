@@ -5,7 +5,11 @@ import { DemoBadge, MonoPill, Photo, Pill } from "@/components/ui";
 import { SoonButton } from "@/components/soon-button";
 import { ISun } from "@/components/icons";
 
-export const metadata: Metadata = { title: "Sell tickets", description: "Sell general admission and reserved-seat tickets with zero initial Brittix platform commission." };
+export const metadata: Metadata = {
+  title: "Sell event tickets in the UK with zero Brittix commission",
+  description: "Promoters and community organisers: sell reserved-seat and general admission tickets, design your own seat plan (VIP, VVIP and more), and watch sales live. Zero initial Brittix platform commission.",
+  alternates: { canonical: "/organise" },
+};
 
 export default function Organise() {
   const ev = EVENTS[0];

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { CookieSettings } from "@/components/analytics";
 
-export const metadata: Metadata = { title: "Privacy & cookies", description: "What this Brittix preview site records and stores." };
+export const metadata: Metadata = { title: "Privacy & cookies", description: "What Brittix records and stores, the cookies we use, and how to change your choice.", alternates: { canonical: "/privacy" } };
 
 const SECTIONS: { h: string; p: string; settings?: boolean }[] = [
   { h: "This is a preview", p: "Brittix is a design preview. Events, prices, bookings and votes shown here are demonstrations, and no payment is taken." },

@@ -6,6 +6,7 @@ import { EVENTS, fmtDate, fmtTime } from "@/lib/data";
 import { ITicket } from "./icons";
 
 import { STARS, type Artist } from "@/lib/artists";
+import { toSlug } from "@/lib/people";
 
 // Acts on Brittix events, after the big names. The headliner leads.
 const HUES = ["from-[#f012b4] to-[#7b2ff7]", "from-[#ff9a5e] to-[#f012b4]", "from-[#2f8cff] to-[#14b8a6]"];
@@ -111,12 +112,12 @@ export function Artists() {
   );
 }
 
-/** The card body: Brittix acts open their event; big names open the official announcement. */
+/** The card body: Brittix acts open their event; big names open their Brittix artist page (tour date, venue, official tickets). */
 function CardLink({ a, children }: { a: Artist; children: React.ReactNode }) {
   const cls = "block rounded-[24px] border border-white/10 bg-[#1b1a2e]/85 px-3 pb-4 pt-[74px] text-center transition-colors hover:border-white/25";
   return a.href ? (
     <Link href={a.href} aria-label={`${a.name}: get tickets`} className={cls}>{children}</Link>
   ) : (
-    <a href={a.source} target="_blank" rel="noopener noreferrer" data-no-transition="true" aria-label={`${a.name}: official announcement`} className={cls}>{children}</a>
+    <Link href={`/performers/${toSlug(a.name)}`} aria-label={`${a.name}: UK tour dates and tickets`} className={cls}>{children}</Link>
   );
 }
