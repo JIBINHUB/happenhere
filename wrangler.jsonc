@@ -15,7 +15,9 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
     "directory": ".open-next/assets",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
+    // serve files like google00abfe6c86033f95.html as-is (Search Console checks it), without redirecting to /name
+    "html_handling": "none"
   },
   // Event images uploaded in the dashboards
   "r2_buckets": [{ "binding": "IMAGES", "bucket_name": "brittix-images" }],
