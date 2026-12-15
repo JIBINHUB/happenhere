@@ -292,12 +292,12 @@ html[data-nosplash] .bx-splash { display: none; }
 
 /* Booking flow (see components/flow-motion.ts) -------------------------------------------- */
 /* Event page after a poster flight: the details rise up one after another, the ticket bar slides in */
-html[data-flow="poster"] .bx-sheet > * { animation: bx-sheet-in 0.62s cubic-bezier(0.22, 1, 0.36, 1) both; }
-html[data-flow="poster"] .bx-sheet > *:nth-child(1) { animation-delay: 0.12s; }
-html[data-flow="poster"] .bx-sheet > *:nth-child(2) { animation-delay: 0.2s; }
-html[data-flow="poster"] .bx-sheet > *:nth-child(3) { animation-delay: 0.28s; }
-html[data-flow="poster"] .bx-sheet > *:nth-child(4) { animation-delay: 0.36s; }
-html[data-flow="poster"] .bx-sheet > *:nth-child(n + 5) { animation-delay: 0.44s; }
+html[data-flow="poster"] .bx-sheet > *, html[data-flow="ticket"] .bx-sheet > *:not([data-ticket-target]) { animation: bx-sheet-in 0.62s cubic-bezier(0.22, 1, 0.36, 1) both; }
+html[data-flow="poster"] .bx-sheet > *:nth-child(1), html[data-flow="ticket"] .bx-sheet > *:nth-child(1) { animation-delay: 0.12s; }
+html[data-flow="poster"] .bx-sheet > *:nth-child(2), html[data-flow="ticket"] .bx-sheet > *:nth-child(2) { animation-delay: 0.2s; }
+html[data-flow="poster"] .bx-sheet > *:nth-child(3), html[data-flow="ticket"] .bx-sheet > *:nth-child(3) { animation-delay: 0.28s; }
+html[data-flow="poster"] .bx-sheet > *:nth-child(4), html[data-flow="ticket"] .bx-sheet > *:nth-child(4) { animation-delay: 0.36s; }
+html[data-flow="poster"] .bx-sheet > *:nth-child(n + 5), html[data-flow="ticket"] .bx-sheet > *:nth-child(n + 5) { animation-delay: 0.44s; }
 html[data-flow="poster"] .bx-cta { animation: bx-cta-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both; }
 @keyframes bx-sheet-in { from { opacity: 0; transform: translateY(46px); } }
 @keyframes bx-cta-in { from { opacity: 0; transform: translateY(100%); } }
@@ -357,3 +357,4 @@ html[data-flow="seats"] .bx-row { animation: bx-row-in 0.5s cubic-bezier(0.22, 1
 .bx-marquee { animation: bx-marquee 38s linear infinite; }
 @keyframes bx-marquee { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .bx-beam, .bx-marquee { animation: none; } }
+

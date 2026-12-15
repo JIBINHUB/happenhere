@@ -7,12 +7,13 @@
  */
 import { DrawIcon } from "@/components/sky-icon";
 import { withTransition } from "@/components/page-transitions";
+import { printTicket } from "@/components/flow-motion";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
-import { EventItem, Seat, SeatSection, buildLayout, fmtDate, fmtTime, gbp, performancesFor } from "@/lib/data";
+import { EventItem, Seat, SeatSection, buildLayout, fmtDate, fmtTime, gbp, img, performancesFor } from "@/lib/data";
 import { holdToken, useBooking } from "@/lib/booking";
 import { fetchOverrides, holdSeats } from "@/lib/seats-api";
 import { IAccess, IArrowLeft, IZoomIn, IZoomOut, IWheelchair } from "@/components/icons";
@@ -187,7 +188,18 @@ export function SeatPicker({ event }: { event: EventItem }) {
       return;
     }
     setDraft({ eventSlug: event.slug, performance: perf, seats: priced.map(({ id, tierId, pricePence }) => ({ id, tierId, pricePence })), holdToken: token, heldUntil });
-    withTransition(() => router.push("/checkout"));
+    // Your ticket prints out, gets stamped "Seats held" and flies into the Review page
+    printTicket(
+      {
+        image: img(event.thumb ?? event.cover, 300),
+        title: `${event.title}${event.subtitle ? ` ${event.subtitle}` : ""}`,
+        when: `${fmtDate(perf, { weekday: "short", day: "numeric", month: "short" })} · ${fmtTime(perf)}`,
+        venue: `${event.venue}, ${event.city}`,
+        seats: priced.map((p) => p.id),
+        total: gbp(total),
+      },
+      () => router.push("/checkout"),
+    );
   };
   const [holdError, setHoldError] = useState("");
   const rowIndex = useRef(0);

@@ -120,7 +120,7 @@ export default function Checkout() {
   const steps = ["Seats", "Details", "Pay"];
 
   return (
-    <div className="mx-auto max-w-[560px] px-5 pb-44 pt-6">
+    <div className="bx-sheet mx-auto max-w-[560px] px-5 pb-44 pt-6">
       {/* Header + progress */}
       <div className="flex items-center gap-3">
         <button onClick={() => withTransition(() => router.back(), "back")} aria-label="Back" className="grid h-10 w-10 place-items-center rounded-full hover:bg-tint-2"><IArrowLeft /></button>
@@ -132,11 +132,11 @@ export default function Checkout() {
           const now = seated ? i === 1 : i === 0;
           return (
             <li key={st} className="flex flex-1 items-center gap-2" aria-current={now ? "step" : undefined}>
-              <span className={clsx("grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold", done ? "bg-track text-track-fg" : now ? "bg-[linear-gradient(135deg,#f7b32b,#ff5a24_55%,#f012b4)] text-white" : "border border-white/15 text-white/45")}>
+              <span className={clsx("grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold", done ? "bg-white/15 text-white" : now ? "bg-[linear-gradient(135deg,#f7b32b,#ff5a24_55%,#f012b4)] text-white" : "border border-white/15 text-white/45")}>
                 {done ? <ICheck size={13} /> : i + 1}
               </span>
               <span className={clsx("text-[12.5px]", now ? "font-semibold text-white" : "text-white/50")}>{st}</span>
-              {i < arr.length - 1 && <span className={clsx("h-px flex-1", done ? "bg-track-fg/50" : "bg-white/12")} />}
+              {i < arr.length - 1 && <span className={clsx("h-px flex-1", done ? "bg-white/40" : "bg-white/12")} />}
             </li>
           );
         })}
@@ -150,9 +150,9 @@ export default function Checkout() {
               <IClock size={17} />
             </span>
             <p className="min-w-0 flex-1 text-[13.5px] leading-snug">
-              {expired ? <>Time&rsquo;s up. Your seats were released; they may still be free.</> : <>Seats held for you · <span className={clsx("num font-semibold", urgent && "text-flame-2")}>{mm}:{ss}</span></>}
+              {expired ? <>Time&rsquo;s up. Your seats were released; they may still be free.</> : <>Seats held for you · <span className="num font-semibold">{mm}:{ss}</span></>}
             </p>
-            {!expired && <span className="num rounded-full bg-black/30 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-track-fg">On hold</span>}
+            {!expired && <span className="num rounded-full bg-black/30 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-white/80">On hold</span>}
           </div>
           <div className="h-1 bg-white/10" aria-hidden>
             <div className="h-full bg-[linear-gradient(90deg,#f7b32b,#ff5a24_50%,#f012b4)] transition-[width] duration-1000 ease-linear" style={{ width: `${pct * 100}%` }} />
@@ -161,18 +161,18 @@ export default function Checkout() {
       )}
 
       {/* The ticket */}
-      <section className="relative mt-4 drop-shadow-[0_24px_48px_rgb(0_0_0/.35)]" aria-label="Your tickets">
+      <section data-ticket-target className="relative mt-4 drop-shadow-[0_24px_48px_rgb(0_0_0/.35)]" aria-label="Your tickets">
         <div className="relative overflow-hidden rounded-t-[22px] bg-[linear-gradient(160deg,#1d1b4f,#14123a_60%,#0f0d2e)] p-5">
           <Photo id={event.thumb ?? event.cover} alt="" w={500} h={300} className="pointer-events-none absolute inset-0 h-full w-full scale-110 opacity-20 blur-2xl" />
           <div className="relative flex gap-4">
             <Photo id={event.thumb ?? event.cover} alt="" w={300} h={420} className="aspect-[5/7] w-[88px] shrink-0 rounded-[14px] border border-white/10" />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-flame-2">{event.category}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/55">{event.category}</p>
                 <span className="num rounded-full bg-white/10 px-2 py-0.5 text-[10.5px] font-semibold text-white/80">{days === 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`}</span>
               </div>
               <p className="mt-1 text-[18px] font-semibold leading-tight tracking-[-0.02em]">{event.title}{event.subtitle && <span className="text-fg-2"> {event.subtitle}</span>}</p>
-              <p className="mt-1 flex items-center gap-1 text-[12.5px] text-fg-3">by {event.host.name}{event.host.verified && <IVerified size={13} className="text-flame" />}</p>
+              <p className="mt-1 flex items-center gap-1 text-[12.5px] text-fg-3">by {event.host.name}{event.host.verified && <IVerified size={13} className="text-white/80" />}</p>
             </div>
           </div>
 
@@ -242,7 +242,7 @@ export default function Checkout() {
               </li>
             ))}
             <li className="flex items-center justify-between border-t border-white/10 pt-3 text-[13px] text-fg-2">
-              <span>Booking fee</span><span className="font-semibold text-track-fg">Free</span>
+              <span>Booking fee</span><span className="font-semibold text-white">Free</span>
             </li>
             <li className="flex items-center justify-between text-[13px] text-fg-2">
               <span>VAT</span><span>Included</span>
@@ -261,7 +261,7 @@ export default function Checkout() {
       {/* Offers on this event */}
       {!!event.offers?.length && (
         <section className="mt-6" aria-labelledby="co-offers">
-          <h2 id="co-offers" className="flex items-center gap-2 text-[15px] font-semibold"><ITag size={16} className="text-flame-2" /> Offers on this event</h2>
+          <h2 id="co-offers" className="flex items-center gap-2 text-[15px] font-semibold"><ITag size={16} className="text-white/60" /> Offers on this event</h2>
           <ul className="no-scrollbar -mx-5 mt-3 flex gap-2.5 overflow-x-auto px-5">
             {event.offers.map((o) => (
               <li key={o.title} className="w-[200px] shrink-0 rounded-[16px] border border-dashed border-white/20 bg-white/[0.04] px-3.5 py-3">
@@ -293,7 +293,7 @@ export default function Checkout() {
             <p className="text-[13.5px] font-semibold">M-ticket · no printing needed</p>
             <p className="text-[11.5px] text-fg-3">Show the QR code on your phone at the door{ticketCount > 1 ? `; one QR code per person (${ticketCount})` : ""}.</p>
           </div>
-          <ICheck size={16} className="text-track-fg" />
+          <ICheck size={16} className="text-white/70" />
         </div>
 
         <label className="mt-4 flex items-start gap-3 text-[13px] text-fg-2">
