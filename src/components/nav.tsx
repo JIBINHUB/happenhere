@@ -69,7 +69,7 @@ export function Nav() {
         </div>
         <div className="flex items-center gap-2">
           {/* account: organisers and staff log in here */}
-          <Link href="/login" aria-label="Account and login" className="soft-btn grid h-[52px] w-[52px] place-items-center rounded-full">
+          <Link href="/tickets" aria-label="Your profile and tickets" className="soft-btn grid h-[52px] w-[52px] place-items-center rounded-full">
             <IUser size={22} />
           </Link>
           <Link href="/discover" aria-label="Search events" className="soft-btn grid h-[52px] w-[52px] place-items-center rounded-full">

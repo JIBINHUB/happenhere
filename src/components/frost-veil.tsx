@@ -25,16 +25,20 @@ const release = () => {
 
 /** Dark violet ice so the white "Coming soon" text stays readable. */
 const LOOK: FrostOptions = {
-  frost: 0.22,
-  strength: 1.1,
+  frost: 0.24,
+  strength: 1.05,
+  contrast: 2.4,
   tintThin: [0.16, 0.14, 0.34],
   tintThick: [0.3, 0.27, 0.55],
   tintStrength: 0.42,
-  brightness: 0.78,
+  brightness: 0.8,
   saturation: 0.9,
-  haze: 0.85,
-  highlight: 0.12,
-  highlightStrength: 0.45,
+  haze: 0.95,
+  // smooth, soft frost: almost no glitter, gentle refraction
+  highlight: 0.03,
+  highlightStrength: 0.25,
+  refraction: 0.55,
+  detail: 1.1,
   meltRadius: 0.3,
   refreeze: 2.5,
 };
@@ -94,7 +98,7 @@ export function FrostVeil({ image, small }: { image: string; small?: boolean }) 
       const canvas = canvasRef.current!;
       instance = createFrost(
         { output: canvas, paint, onReady: () => host!.classList.add("is-ready") },
-        { ...LOOK, textureScale: small ? 0.7 : 1.4, introDuration: reduce ? 0 : first ? 2.4 : 0.9, quality: small ? 0.5 : 0.8 },
+        { ...LOOK, textureScale: small ? 1.4 : 2.6, introDuration: reduce ? 0 : first ? 2.4 : 0.9, quality: small ? 0.5 : 0.8 },
       );
       first = false;
       if (!instance) {

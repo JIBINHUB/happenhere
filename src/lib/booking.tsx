@@ -50,13 +50,31 @@ function save(key: string, value: unknown) {
   } catch {}
 }
 
+function loadKept(): IssuedTicket[] {
+  try {
+    return JSON.parse(localStorage.getItem("bx.tickets") ?? "[]") as IssuedTicket[];
+  } catch {
+    return [];
+  }
+}
+function keep(t: IssuedTicket[]) {
+  try {
+    localStorage.setItem("bx.tickets", JSON.stringify(t));
+  } catch {}
+}
+
 export function BookingProvider({ children }: { children: React.ReactNode }) {
   const [draft, setDraftState] = useState<BookingDraft | null>(null);
   const [tickets, setTickets] = useState<IssuedTicket[]>([]);
 
   useEffect(() => {
     setDraftState(load("hh.draft", null));
-    setTickets(load("hh.tickets", []));
+    // tickets are kept on this device (they used to vanish when the tab closed); bring over any from this tab
+    const kept = loadKept();
+    const tab = load<IssuedTicket[]>("hh.tickets", []);
+    const all = [...tab, ...kept.filter((k) => !tab.some((t) => t.ref === k.ref))];
+    setTickets(all);
+    keep(all);
   }, []);
 
   const setDraft = (d: BookingDraft | null) => {
@@ -67,6 +85,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
     setTickets((prev) => {
       const next = [t, ...prev.filter((p) => p.ref !== t.ref)];
       save("hh.tickets", next);
+      keep(next);
       return next;
     });
   };

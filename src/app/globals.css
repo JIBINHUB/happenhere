@@ -358,3 +358,8 @@ html[data-flow="seats"] .bx-row { animation: bx-row-in 0.5s cubic-bezier(0.22, 1
 }
 @keyframes bx-shimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
 @media (prefers-reduced-motion: reduce) { .bx-shimmer { animation: none; } }
+
+/* Brittix Pass on the profile: a slow light sweep across the card */
+.bx-pass-sheen { background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.09) 50%, transparent 62%); background-size: 250% 100%; animation: bx-pass-sheen 6s ease-in-out infinite; }
+@keyframes bx-pass-sheen { 0% { background-position: 130% 0; } 55%, 100% { background-position: -30% 0; } }
+@media (prefers-reduced-motion: reduce) { .bx-pass-sheen { animation: none; } }
