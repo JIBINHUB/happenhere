@@ -132,62 +132,100 @@ export type TicketInfo = { image: string; title: string; when: string; venue: st
 const esc = (t: string) => t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 /**
- * The small card shown while seats are held and once they are: a ring spins, then closes into a
- * green tick, "Seats on hold" and the seat numbers. Shared by the seat page and the hand-off below.
+ * Seats held → checkout. The seats you picked lift off the map, glide to the middle of the screen
+ * and line up; a glass pill closes around them with a green tick and "Seats on hold"; then the pill
+ * slides into the hold timer on the Review page as that page rises in.
  */
-export function holdCardHtml(seats: string[] = []) {
-  return `<div data-card style="width:min(300px,calc(100vw - 48px));border-radius:22px;padding:26px 22px 22px;text-align:center;background:#16143f;box-shadow:inset 0 0 0 1px rgb(255 255 255/.1),0 30px 60px -20px rgb(0 0 0/.7);color:#fff">
-    <svg width="56" height="56" viewBox="0 0 56 56" fill="none" style="display:block;margin:0 auto">
-      <circle cx="28" cy="28" r="24" stroke="rgb(255 255 255/.12)" stroke-width="3"/>
-      <circle data-dot cx="28" cy="28" r="24" fill="#22c55e" opacity="0" style="transform-box:fill-box;transform-origin:center;transform:scale(.6)"/>
-      <circle data-arc class="bx-hold-arc" cx="28" cy="28" r="24" stroke="#f012b4" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="28 72" style="transform-box:fill-box;transform-origin:center"/>
-      <path data-tick d="M19 28.5l6 6 12-13" pathLength="1" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1" stroke-dashoffset="1"/>
-    </svg>
-    <div style="position:relative;height:22px;margin-top:16px">
-      <p data-before style="position:absolute;inset:0;margin:0;font-size:15px;font-weight:600">Holding your seats…</p>
-      <p data-after style="position:absolute;inset:0;margin:0;font-size:15px;font-weight:600;opacity:0">Seats on hold</p>
-    </div>
-    <div data-seats style="margin-top:10px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:24px;opacity:0">${seats
-      .map((x) => `<span style="font-size:12px;font-weight:600;padding:3px 9px;border-radius:8px;background:rgb(255 255 255/.08);box-shadow:inset 0 0 0 1px rgb(255 255 255/.12)">${esc(x)}</span>`)
-      .join("")}</div>
-    <p data-note style="margin:12px 0 0;font-size:12px;color:rgb(255 255 255/.55)">Please don’t close this page</p>
-  </div>`;
-}
-
-/**
- * Seats held → checkout, kept minimal: the holding card's ring closes into a green tick, it says
- * "Seats on hold" with the seat numbers and how long they're kept, then the Review page fades in.
- */
-export function printTicket(t: TicketInfo, navigate: () => void) {
-  if (calm()) return navigate();
+export function seatsToHold(seatEls: HTMLElement[], ids: string[], navigate: () => void) {
+  if (calm() || !seatEls.length) return navigate();
   const root = layer();
-  root.innerHTML = `<div data-bg style="position:absolute;inset:0;display:grid;place-items:center;background:rgb(11 11 43/.9)">${holdCardHtml(t.seats)}</div>`;
+  const S = 38;
+  root.innerHTML = `
+    <div data-bg style="position:absolute;inset:0;background:rgb(11 11 43/0);backdrop-filter:blur(0px);-webkit-backdrop-filter:blur(0px)"></div>
+    <div data-group style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:12px">
+      <p data-top style="margin:0;font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:rgb(255 255 255/.6);opacity:0">Seats on hold</p>
+      <div data-pill style="position:relative;display:flex;align-items:center;gap:10px;height:58px;padding:0 12px 0 11px">
+        <div data-pillbg style="position:absolute;inset:0;border-radius:29px;border:1.5px solid transparent;background:linear-gradient(#211d5c,#191648) padding-box,linear-gradient(100deg,#7b2ff7,#f012b4 55%,#ff9a5e) border-box;box-shadow:0 24px 50px -18px rgb(0 0 0/.8),0 0 44px -8px rgb(240 18 180/.5);clip-path:inset(0 50% 0 50% round 29px)"></div>
+        <svg data-check width="34" height="34" viewBox="0 0 34 34" fill="none" style="position:relative;transform:scale(0)">
+          <circle cx="17" cy="17" r="17" fill="#22c55e"/>
+          <path data-tick d="M10.5 17.5l4.5 4.5 8.5-9.5" pathLength="1" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1" stroke-dashoffset="1"/>
+        </svg>
+        <div style="position:relative;display:flex;gap:6px">${ids
+          .map(
+            (id) =>
+              `<span data-seat style="display:grid;place-items:center;width:${S}px;height:${S}px;border-radius:10px;background:#ff5a24;color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.02em;box-shadow:0 8px 20px -6px rgb(255 90 36/.7)"><span data-id style="opacity:0">${esc(id)}</span></span>`,
+          )
+          .join("")}</div>
+      </div>
+      <p data-bottom style="margin:0;font-size:12px;color:rgb(255 255 255/.5);opacity:0">Held for 3 minutes · complete payment to book</p>
+    </div>`;
   const q = <T extends Element>(s: string) => root.querySelector(`[${s}]`) as T;
-  const arc = q<SVGCircleElement>("data-arc"), dot = q<SVGCircleElement>("data-dot"), tick = q<SVGPathElement>("data-tick");
-  const before = q<HTMLElement>("data-before"), after = q<HTMLElement>("data-after"), seats = q<HTMLElement>("data-seats"), note = q<HTMLElement>("data-note");
+  const bg = q<HTMLElement>("data-bg"), group = q<HTMLElement>("data-group"), pillbg = q<HTMLElement>("data-pillbg"), check = q<SVGSVGElement>("data-check");
+  const tick = q<SVGPathElement>("data-tick"), top = q<HTMLElement>("data-top"), bottom = q<HTMLElement>("data-bottom");
+  const clones = [...root.querySelectorAll<HTMLElement>("[data-seat]")];
+  const smooth = "cubic-bezier(0.65, 0, 0.35, 1)";
 
-  // the spinning arc closes into a full ring...
-  arc.classList.remove("bx-hold-arc");
-  arc.animate([{ strokeDasharray: "28 72", transform: "rotate(-90deg)" }, { strokeDasharray: "100 0", transform: "rotate(270deg)" }], { duration: 420, easing: EASE, fill: "forwards" });
-  // ...turns into a green disc with a tick
-  dot.animate([{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1)" }], { duration: 260, delay: 380, easing: "cubic-bezier(0.34, 1.5, 0.64, 1)", fill: "forwards" });
-  arc.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, delay: 420, fill: "forwards" });
-  tick.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 260, delay: 520, easing: "ease-out", fill: "forwards" });
-  before.animate([{ opacity: 1, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(-6px)" }], { duration: 200, delay: 420, fill: "forwards" });
-  after.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "translateY(0)" }], { duration: 260, delay: 480, easing: EASE, fill: "forwards" });
-  seats.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 560, fill: "forwards" });
-  note.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, delay: 420, fill: "forwards" }).finished.then(() => {
-    note.textContent = "Held for 3 minutes · complete payment to book";
-    note.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, fill: "forwards" });
+  bg.animate([{ background: "rgb(11 11 43/0)", backdropFilter: "blur(0px)" }, { background: "rgb(11 11 43/.62)", backdropFilter: "blur(10px)" }], { duration: 420, easing: "ease-out", fill: "forwards" });
+
+  // each seat lifts off the map, then glides into line in the middle
+  seatEls.forEach((el) => (el.style.visibility = "hidden"));
+  let last = 0;
+  clones.forEach((c, i) => {
+    const from = seatEls[i]?.getBoundingClientRect();
+    const to = c.getBoundingClientRect();
+    const delay = 60 + i * 55;
+    last = delay + 640;
+    if (!from || !from.width) {
+      c.animate([{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1)" }], { duration: 300, delay: delay + 300, fill: "both" });
+      return;
+    }
+    const dx = from.left + from.width / 2 - (to.left + to.width / 2), dy = from.top + from.height / 2 - (to.top + to.height / 2);
+    const s0 = from.width / to.width;
+    c.animate(
+      [
+        { transform: `translate(${dx}px, ${dy}px) scale(${s0})`, borderRadius: "8px" },
+        { transform: `translate(${dx}px, ${dy - 16}px) scale(${s0 * 1.25})`, offset: 0.22, borderRadius: "8px" },
+        { transform: "translate(0,0) scale(1)", borderRadius: "10px" },
+      ],
+      { duration: 640, delay, easing: smooth, fill: "both" },
+    );
   });
+  // the seats turn into labelled chips as the pill closes round them
+  const T = last - 120;
+  clones.forEach((c, i) => {
+    c.animate(
+      [{ background: "#ff5a24", boxShadow: "0 8px 20px -6px rgb(255 90 36/.7)" }, { background: "rgb(255 255 255/.09)", boxShadow: "inset 0 0 0 1px rgb(255 255 255/.18)" }],
+      { duration: 320, delay: T + 120 + i * 40, fill: "forwards" },
+    );
+    c.querySelector("[data-id]")!.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: T + 200 + i * 40, fill: "forwards" });
+  });
+  pillbg.animate([{ clipPath: "inset(0 50% 0 50% round 29px)" }, { clipPath: "inset(0 0% 0 0% round 29px)" }], { duration: 460, delay: T, easing: EASE, fill: "forwards" });
+  check.animate([{ transform: "scale(0)" }, { transform: "scale(1)" }], { duration: 340, delay: T + 220, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)", fill: "forwards" });
+  tick.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 260, delay: T + 400, easing: "ease-out", fill: "forwards" });
+  top.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "translateY(0)" }], { duration: 300, delay: T + 300, easing: EASE, fill: "forwards" });
+  bottom.animate([{ opacity: 0, transform: "translateY(-6px)" }, { opacity: 1, transform: "translateY(0)" }], { duration: 300, delay: T + 380, easing: EASE, fill: "forwards" });
 
-  window.setTimeout(navigate, 1150);
+  const go = T + 1150;
+  window.setTimeout(navigate, go);
 
-  void new Promise((r) => window.setTimeout(r, 1200))
-    .then(() => waitFor("[data-hold-target]", 3000))
-    .then(async () => {
+  void new Promise((r) => window.setTimeout(r, go + 60))
+    .then(() => waitFor("[data-hold-banner]", 3000))
+    .then(async (target) => {
       flag("ticket");
-      await root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: "ease-out", fill: "forwards" }).finished.catch(() => {});
+      top.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" });
+      bottom.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" });
+      bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 460, delay: 80, easing: "ease-out", fill: "forwards" });
+      const pill = q<HTMLElement>("data-pill");
+      if (target) {
+        const from = pill.getBoundingClientRect(), to = target.getBoundingClientRect();
+        const dx = to.left + to.width / 2 - (from.left + from.width / 2), dy = to.top + to.height / 2 - (from.top + from.height / 2);
+        const sc = Math.min(to.width / from.width, to.height / from.height, 1);
+        target.style.opacity = "0";
+        await pill.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: `translate(${dx}px, ${dy}px) scale(${sc})`, opacity: 0.2 }], { duration: 520, easing: EASE, fill: "forwards" }).finished.catch(() => {});
+        target.animate([{ opacity: 0, transform: "scale(.97)" }, { opacity: 1, transform: "scale(1)" }], { duration: 280, easing: "ease-out" }).finished.finally(() => { target.style.opacity = ""; });
+      }
+      await group.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" }).finished.catch(() => {});
       root.remove();
+      seatEls.forEach((el) => (el.style.visibility = ""));
     });
 }

@@ -7,7 +7,7 @@
  */
 import { DrawIcon } from "@/components/sky-icon";
 import { withTransition } from "@/components/page-transitions";
-import { holdCardHtml, printTicket } from "@/components/flow-motion";
+import { seatsToHold } from "@/components/flow-motion";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -188,16 +188,11 @@ export function SeatPicker({ event }: { event: EventItem }) {
       return;
     }
     setDraft({ eventSlug: event.slug, performance: perf, seats: priced.map(({ id, tierId, pricePence }) => ({ id, tierId, pricePence })), holdToken: token, heldUntil });
-    // Your ticket prints out, gets stamped "Seats held" and flies into the Review page
-    printTicket(
-      {
-        image: img(event.thumb ?? event.cover, 300),
-        title: `${event.title}${event.subtitle ? ` ${event.subtitle}` : ""}`,
-        when: `${fmtDate(perf, { weekday: "short", day: "numeric", month: "short" })} · ${fmtTime(perf)}`,
-        venue: `${event.venue}, ${event.city}`,
-        seats: priced.map((p) => p.id),
-        total: gbp(total),
-      },
+    // The seats you picked lift off the map and close into an "On hold" pill, which slides into the Review page
+    const ids = priced.map((p) => p.id);
+    seatsToHold(
+      ids.map((id) => document.querySelector<HTMLElement>(`[data-seat-map] [data-seat-id="${CSS.escape(id)}"]`)).filter(Boolean) as HTMLElement[],
+      ids,
       () => router.push("/checkout"),
     );
   };
@@ -267,7 +262,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
           <button aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(box && box.fit < 1 ? 1 : 0.6, +(z - (z > 1.6 ? 0.4 : 0.2)).toFixed(1)))} className="grid h-10 w-10 place-items-center border-t border-hair hover:bg-tint-2"><IZoomOut size={18} /></button>
         </div>
 
-        <div ref={scrollRef} data-seat-map className="no-scrollbar overflow-auto overscroll-x-contain px-4 pb-44 pt-8" style={{ touchAction: "pan-x pan-y" }}>
+        <div ref={scrollRef} data-seat-map data-holding={holding || undefined} className="no-scrollbar overflow-auto overscroll-x-contain px-4 pb-44 pt-8" style={{ touchAction: "pan-x pan-y" }}>
           <div className={clsx("mx-auto", !box && "invisible")} style={box ? { width: box.w * scale, height: box.h * scale } : undefined}>
           <div ref={mapRef} className={clsx("w-max origin-top-left", ready && "transition-transform duration-300 ease-[var(--ease-out-soft)]")} style={{ transform: `scale(${scale})` }}>
             {stageTop && (
@@ -421,14 +416,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
 
       <p className="sr-only" aria-live="polite">{announce}</p>
 
-      {/* Pay pressed: a small card with a spinning ring while the seats are held */}
-      <AnimatePresence>
-        {holding && (
-          <motion.div className="fixed inset-0 z-[60] grid place-items-center bg-[#0b0b2b]/90" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} role="status" aria-live="polite">
-            <div dangerouslySetInnerHTML={{ __html: holdCardHtml() }} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Pay pressed: the picked seats breathe on the map while they're held (see .bx-holding) */}
 
       {/* Bottom bar */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-hair bg-ink/90 ">
@@ -536,6 +524,7 @@ function SeatButton({ seat, selected, label, onClick }: { seat: NonNullable<Seat
       type="button"
       aria-label={label}
       aria-pressed={selected}
+      data-seat-id={seat.id}
       disabled={sold}
       onClick={onClick}
       className={clsx(

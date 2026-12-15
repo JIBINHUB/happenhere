@@ -144,7 +144,7 @@ export default function Checkout() {
 
       {/* Hold timer: slim banner with a draining bar */}
       {seated && (
-        <div className={clsx("mt-5 overflow-hidden rounded-[18px] border", expired ? "border-white/10 bg-white/[0.04]" : urgent ? "border-flame/60 bg-flame/15" : "border-white/10 bg-white/[0.05]")} role="timer" aria-label={expired ? "Seat hold expired" : `Seats held for ${mm} minutes ${ss} seconds`}>
+        <div data-hold-banner className={clsx("mt-5 overflow-hidden rounded-[18px] border", expired ? "border-white/10 bg-white/[0.04]" : urgent ? "border-flame/60 bg-flame/15" : "border-white/10 bg-white/[0.05]")} role="timer" aria-label={expired ? "Seat hold expired" : `Seats held for ${mm} minutes ${ss} seconds`}>
           <div className="flex items-center gap-3 px-4 py-3">
             <span data-hold-target className={clsx("grid h-9 w-9 shrink-0 place-items-center rounded-full", expired ? "bg-white/10" : "bg-[linear-gradient(135deg,#f7b32b,#ff5a24_55%,#f012b4)]")}>
               <IClock size={17} />
