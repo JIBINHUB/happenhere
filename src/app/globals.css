@@ -289,3 +289,41 @@ html[data-nosplash] .bx-splash { display: none; }
 @keyframes bx-shimmer { 0% { background-position: 100% 0; } 60%, 100% { background-position: 0% 0; } }
 @media (prefers-reduced-motion: reduce) { .bx-shimmer { animation: none; background-position: 50% 0; } }
 
+
+/* Booking flow (see components/flow-motion.ts) -------------------------------------------- */
+/* Event page after a poster flight: the details rise up one after another, the ticket bar slides in */
+html[data-flow="poster"] .bx-sheet > * { animation: bx-sheet-in 0.62s cubic-bezier(0.22, 1, 0.36, 1) both; }
+html[data-flow="poster"] .bx-sheet > *:nth-child(1) { animation-delay: 0.12s; }
+html[data-flow="poster"] .bx-sheet > *:nth-child(2) { animation-delay: 0.2s; }
+html[data-flow="poster"] .bx-sheet > *:nth-child(3) { animation-delay: 0.28s; }
+html[data-flow="poster"] .bx-sheet > *:nth-child(4) { animation-delay: 0.36s; }
+html[data-flow="poster"] .bx-sheet > *:nth-child(n + 5) { animation-delay: 0.44s; }
+html[data-flow="poster"] .bx-cta { animation: bx-cta-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both; }
+@keyframes bx-sheet-in { from { opacity: 0; transform: translateY(46px); } }
+@keyframes bx-cta-in { from { opacity: 0; transform: translateY(100%); } }
+
+/* Seat map after the circle opens: the poster fills the screen, folds into the stage, rows light up front to back */
+html[data-flow="seats"] .bx-screen { display: block; animation: bx-screen-fold 1s cubic-bezier(0.65, 0, 0.35, 1) 0.1s both; transform-origin: 50% 0; }
+html[data-flow="seats"] .bx-stage { animation: bx-stage-in 0.6s ease-out 0.7s both; }
+html[data-flow="seats"] .bx-row { animation: bx-row-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(0.75s + min(var(--i, 0), 18) * 0.04s); }
+@keyframes bx-screen-fold {
+  0% { opacity: 0; transform: perspective(600px) rotateX(0deg) scale(0.92); }
+  25% { opacity: 1; transform: perspective(600px) rotateX(0deg) scale(1); }
+  70% { opacity: 1; transform: perspective(600px) rotateX(55deg) scaleY(0.35); border-radius: 50% 50% 14px 14px / 30% 30% 14px 14px; }
+  100% { opacity: 0; transform: perspective(600px) rotateX(75deg) scaleY(0.08); border-radius: 50% 50% 14px 14px / 30% 30% 14px 14px; }
+}
+@keyframes bx-stage-in { from { opacity: 0; transform: translateY(-10px) scale(0.96); } }
+@keyframes bx-row-in { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
+
+/* Spinner: a brand-gradient ring */
+.bx-spin {
+  background: conic-gradient(from 0deg, transparent 0 18%, #7b2ff7 40%, #f012b4 70%, #ff9a5e 100%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  animation: bx-rot 0.8s linear infinite;
+}
+@keyframes bx-rot { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) {
+  html[data-flow] .bx-sheet > *, html[data-flow] .bx-cta, html[data-flow] .bx-row, html[data-flow] .bx-stage { animation: none !important; }
+  html[data-flow] .bx-screen { display: none !important; }
+}

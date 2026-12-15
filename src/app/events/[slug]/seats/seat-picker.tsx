@@ -16,7 +16,7 @@ import { EventItem, Seat, SeatSection, buildLayout, fmtDate, fmtTime, gbp, perfo
 import { holdToken, useBooking } from "@/lib/booking";
 import { fetchOverrides, holdSeats } from "@/lib/seats-api";
 import { IAccess, IArrowLeft, IZoomIn, IZoomOut, IWheelchair } from "@/components/icons";
-import { Pill } from "@/components/ui";
+import { Photo, Pill } from "@/components/ui";
 
 type Picked = { id: string; tierId: string; pricePence: number; section: string };
 
@@ -71,7 +71,12 @@ export function SeatPicker({ event }: { event: EventItem }) {
   const [qty, setQty] = useState(2);
   // Age-priced events: stalls seats are adult price unless marked as children after picking
   const [kids, setKids] = useState(0);
-  const [askQty, setAskQty] = useState(true);
+  // Arriving through the "Get tickets" circle: let the stage and rows play in first, then ask how many
+  const [askQty, setAskQty] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setAskQty(true), document.documentElement.dataset.flow === "seats" || document.querySelector("[data-flow-cover]") ? 1500 : 0);
+    return () => window.clearTimeout(t);
+  }, []);
   const [zoom, setZoom] = useState(1);
   // The map opens fitted to the screen width; zoom multiplies that fit. The sizer takes the scaled size,
   // so the scroll area always matches what's drawn and every seat stays reachable.
@@ -185,6 +190,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
     withTransition(() => router.push("/checkout"));
   };
   const [holdError, setHoldError] = useState("");
+  const rowIndex = useRef(0);
   useEffect(() => { if (picked.length) setHoldError(""); }, [picked.length]);
 
   return (
@@ -249,11 +255,15 @@ export function SeatPicker({ event }: { event: EventItem }) {
           <button aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(box && box.fit < 1 ? 1 : 0.6, +(z - (z > 1.6 ? 0.4 : 0.2)).toFixed(1)))} className="grid h-10 w-10 place-items-center border-t border-hair hover:bg-tint-2"><IZoomOut size={18} /></button>
         </div>
 
-        <div ref={scrollRef} className="no-scrollbar overflow-auto overscroll-x-contain px-4 pb-44 pt-8" style={{ touchAction: "pan-x pan-y" }}>
+        <div ref={scrollRef} data-seat-map className="no-scrollbar overflow-auto overscroll-x-contain px-4 pb-44 pt-8" style={{ touchAction: "pan-x pan-y" }}>
           <div className={clsx("mx-auto", !box && "invisible")} style={box ? { width: box.w * scale, height: box.h * scale } : undefined}>
           <div ref={mapRef} className={clsx("w-max origin-top-left", ready && "transition-transform duration-300 ease-[var(--ease-out-soft)]")} style={{ transform: `scale(${scale})` }}>
             {stageTop && (
-              <div className="relative mx-7 mb-12" role="img" aria-label="Stage. Seats face this way">
+              <div className="bx-stage relative mx-7 mb-12" role="img" aria-label="Stage. Seats face this way">
+                {/* Opening shot: the event poster fills the screen area, then folds down into the stage */}
+                <div className="bx-screen pointer-events-none absolute inset-x-[6%] top-[-12px] z-10 hidden h-[150px] overflow-hidden rounded-[14px]" aria-hidden>
+                  <Photo id={event.cover} alt="" w={900} h={400} className="h-full w-full" />
+                </div>
                 {/* Premium stage: a glassy raised platform with a lit, brand-coloured front lip,
                     two soft spotlights from above and a warm wash spilling onto the front rows */}
                 <svg viewBox="0 0 1000 130" preserveAspectRatio="none" className="block h-[130px] w-full overflow-visible" aria-hidden>
@@ -318,6 +328,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
                 </div>
               </div>
             )}
+            {(() => { rowIndex.current = 0; return null; })()}
             {layout.map((section) => {
               const tier = tierById[section.tierId];
               const heading = ages && section.tierId !== "vip"
@@ -331,7 +342,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
                   </div>
                   <div className="space-y-2">
                     {section.rows.map(({ row, seats, blocks }) => (
-                      <div key={row} className="flex items-center justify-center gap-2" role="group" aria-label={`Row ${row}`}>
+                      <div key={row} className="bx-row flex items-center justify-center gap-2" style={{ "--i": rowIndex.current++ } as React.CSSProperties} role="group" aria-label={`Row ${row}`}>
                         <span className="num w-5 text-center text-[11px] text-fg-3" aria-hidden>{row}</span>
                         {blocks ? (
                           <div className="flex gap-6 [--pitch:32px] md:[--pitch:36px]">
@@ -387,7 +398,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
             })}
 
             {/* Stage: one quiet band as wide as the seating, lit along its front edge */}
-            {!stageTop && <div className="mx-7 mt-12 overflow-hidden rounded-b-[18px] rounded-t-[6px] bg-white/[0.06]" role="img" aria-label="Stage">
+            {!stageTop && <div className="bx-stage mx-7 mt-12 overflow-hidden rounded-b-[18px] rounded-t-[6px] bg-white/[0.06]" role="img" aria-label="Stage">
               <div className="brand-line h-[3px]" />
               <p className="py-3 text-center text-[11px] font-semibold uppercase tracking-[0.5em] text-fg-2">Stage</p>
             </div>}
@@ -397,6 +408,18 @@ export function SeatPicker({ event }: { event: EventItem }) {
       </div>
 
       <p className="sr-only" aria-live="polite">{announce}</p>
+
+      {/* Pay pressed: the screen goes dark with a spinning brand ring while the seats are held */}
+      <AnimatePresence>
+        {holding && (
+          <motion.div className="fixed inset-0 z-[60] grid place-items-center bg-[#0b0b2b]/90" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} role="status" aria-live="polite">
+            <div className="flex flex-col items-center gap-4">
+              <span className="bx-spin h-14 w-14 rounded-full" aria-hidden />
+              <p className="text-[13px] tracking-[0.08em] text-white/70">Holding your seats…</p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Bottom bar */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-hair bg-ink/90 ">

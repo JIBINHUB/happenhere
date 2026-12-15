@@ -10,6 +10,8 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { flyPoster } from "./flow-motion";
 import { AnimatePresence, motion } from "motion/react";
 import { EVENTS, EventItem, fmtDate, fmtTime, gbp, DEFAULT_CITY } from "@/lib/data";
 import { useEvents } from "@/lib/events";
@@ -156,7 +158,15 @@ export function PopularRow() {
     [city, all],
   );
   const sc = useRef<HTMLUListElement>(null);
+  const router = useRouter();
   const [active, setActive] = useState(0);
+  // Open an event: its poster lifts off the carousel and flies into the event page
+  const open = (i: number) => {
+    const card = sc.current?.children[i]?.querySelector<HTMLElement>("a");
+    const slug = events[i]?.slug;
+    if (!card || !slug) return;
+    flyPoster(card, () => router.push(`/events/${slug}`));
+  };
   const [saved, setSaved] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
@@ -266,12 +276,11 @@ export function PopularRow() {
                   {isSoon(x) && <ComingSoon size="lg" title={x.title} className="pointer-events-none" />}
                   <Link
                     href={`/events/${x.slug}`}
-                    data-no-transition={!on}
+                    data-no-transition="true"
                     onClick={(ev) => {
-                      if (!on || isSoon(x)) {
-                        ev.preventDefault();
-                        go(i);
-                      }
+                      ev.preventDefault();
+                      if (!on || isSoon(x)) go(i);
+                      else open(i);
                     }}
                     aria-label={`${label}, ${fmtDate(x.startsAt, { day: "numeric", month: "long" })}`}
                     className="block aspect-[3/4] overflow-hidden rounded-[28px] bg-ink-2"
@@ -336,6 +345,8 @@ export function PopularRow() {
                   </p>
                   <Link
                     href={`/events/${e.slug}`}
+                    data-no-transition="true"
+                    onClick={(ev) => { ev.preventDefault(); open(active); }}
                     className="mt-4 flex h-12 items-center justify-between rounded-full bg-[linear-gradient(100deg,#f7b32b,#ff5a24_45%,#f012b4)] pl-5 pr-1.5 text-[15px] font-semibold text-white shadow-[0_10px_30px_rgb(255_90_36/.35)] transition-transform active:scale-[0.98]"
                   >
                     <span>Book tickets</span>

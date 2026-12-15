@@ -1,6 +1,7 @@
 "use client";
 
 import { canGoBack, withTransition } from "@/components/page-transitions";
+import { circleOpen } from "@/components/flow-motion";
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { useRouter } from "next/navigation";
@@ -45,8 +46,9 @@ export function TicketCta({ event, fromPence, scarce }: { event: EventItem; from
     track("view_item", { currency: "GBP", value: fromPence / 100, items: [{ item_id: event.slug, item_name: event.title, item_category: event.category, price: fromPence / 100 }] });
   }, [event.slug, event.title, event.category, fromPence]);
 
-  const go = () => {
-    if (event.seating === "reserved") return withTransition(() => router.push(`/events/${event.slug}/seats`));
+  const go = (ev?: React.MouseEvent<HTMLElement>) => {
+    // Seated events: the button grows into a dark circle that opens the seat map
+    if (event.seating === "reserved") return ev?.currentTarget ? circleOpen(ev.currentTarget, () => router.push(`/events/${event.slug}/seats`)) : withTransition(() => router.push(`/events/${event.slug}/seats`));
     setOpen(true);
   };
 
@@ -62,7 +64,7 @@ export function TicketCta({ event, fromPence, scarce }: { event: EventItem; from
 
   return (
     <>
-      <div className="fixed inset-x-0 bottom-0 z-40 lg:left-auto lg:right-8 lg:bottom-6 lg:w-[calc(50%-52px)] lg:max-w-[580px]">
+      <div className="bx-cta fixed inset-x-0 bottom-0 z-40 lg:left-auto lg:right-8 lg:bottom-6 lg:w-[calc(50%-52px)] lg:max-w-[580px]">
         <div className="flex items-center justify-between gap-4 nav-raised border-t border-line px-5 pb-[max(14px,env(safe-area-inset-bottom))] pt-3.5 lg:rounded-[22px] lg:border lg:p-3 lg:pl-6">
           <div>
             <p className="text-[11.5px] text-fg-3">from</p>

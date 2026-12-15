@@ -62,7 +62,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             <Photo id={e.cover} alt="" w={400} className="absolute inset-0 h-full w-full scale-125 object-bottom opacity-70 blur-2xl" />
             <div className="absolute inset-0 bg-[rgb(9_9_11/.35)]" />
           </div>
-        <div className="relative isolate overflow-hidden lg:mx-auto lg:max-h-[calc(100svh-124px)] lg:max-w-full lg:rounded-[24px]" style={{ aspectRatio: e.coverAspect ?? 4 / 5 }}>
+        <div data-hero-poster className="relative isolate overflow-hidden lg:mx-auto lg:max-h-[calc(100svh-124px)] lg:max-w-full lg:rounded-[24px]" style={{ aspectRatio: e.coverAspect ?? 4 / 5 }}>
           <div className="absolute inset-0 -z-10 [mask-image:linear-gradient(180deg,transparent,#000_6%,#000_96%,transparent)] lg:[mask-image:none]">
             <Photo id={e.cover} alt={`${e.title} poster`} w={1600} priority className="absolute inset-0 h-full w-full" />
             <div className="absolute inset-x-0 top-0 hidden h-28 bg-[linear-gradient(180deg,rgb(0_0_0/.45),transparent)] lg:block" />
@@ -78,7 +78,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         <div id="event-hero-end" aria-hidden />
       </div>
 
-      <div className="relative mt-4 px-5 lg:mt-0 lg:px-0">
+      <div className="bx-sheet relative mt-4 px-5 lg:mt-0 lg:px-0">
         {/* TITLE */}
         <header>
           <div className="flex flex-wrap gap-1.5">
