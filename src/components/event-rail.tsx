@@ -247,17 +247,35 @@ export function PopularRow() {
 
   return (
     <div className="relative">
-      {/* Backdrop: the active event's picture fills the stage and wipes to the next one as you swipe */}
-      <div aria-hidden className="pointer-events-none absolute isolate z-0 inset-x-[-20px] -top-4 h-[560px] overflow-hidden [mask-image:linear-gradient(180deg,#000_55%,transparent)] md:inset-x-0 md:h-[600px] md:rounded-t-[36px]">
-        {events.map((x, i) => (
-          <div key={x.slug} ref={(n) => { backs.current[i] = n; }} className="absolute inset-0 overflow-hidden" style={{ zIndex: i, visibility: i === 0 ? "visible" : "hidden" }}>
-            <div className="absolute inset-0 will-change-transform" style={{ transform: "scale(1.08)" }}>
-              <Photo id={x.cover} alt="" w={900} h={900} className={`h-full w-full ${isSoon(x) ? "blur-xl brightness-50" : "blur-[2px] brightness-[.72] saturate-[1.15]"}`} />
+      {/* Backdrop: no box. The active event's colours glow behind the posters and its name stands huge in
+          outlined letters, like a film title; both wipe to the next event as you swipe. */}
+      <div aria-hidden className="pointer-events-none absolute isolate z-0 [container-type:inline-size] inset-x-[-20px] -top-6 h-[520px] overflow-hidden [mask-image:radial-gradient(75%_62%_at_50%_42%,#000_40%,transparent_100%)] md:inset-x-[-40px] md:h-[600px]">
+        {/* brand glow underneath, so it never looks empty */}
+        <div className="absolute inset-0 bg-[radial-gradient(40%_45%_at_30%_40%,rgb(123_47_247/.35),transparent_70%),radial-gradient(40%_45%_at_72%_45%,rgb(240_18_180/.28),transparent_70%),radial-gradient(30%_30%_at_50%_15%,rgb(255_154_94/.18),transparent_70%)]" />
+        {events.map((x, i) => {
+          const name = x.title.toUpperCase();
+          return (
+            <div key={x.slug} ref={(n) => { backs.current[i] = n; }} className="absolute inset-0 overflow-hidden" style={{ zIndex: i + 1, visibility: i === 0 ? "visible" : "hidden" }}>
+              <div className="absolute inset-0 will-change-transform" style={{ transform: "scale(1.08)" }}>
+                <Photo id={x.thumb ?? x.cover} alt="" w={400} h={400} className="absolute left-1/2 top-[8%] h-[80%] w-[70%] -translate-x-1/2 rounded-full opacity-70 blur-[70px] saturate-[1.6]" />
+                <p
+                  className="absolute inset-x-0 top-[7%] whitespace-nowrap text-center font-black leading-none tracking-[-0.04em] text-transparent [-webkit-text-stroke:1.5px_rgb(255_255_255/.22)]"
+                  style={{ fontSize: `min(200px, ${(92 / (0.64 * Math.max(5, name.length))).toFixed(2)}cqw)` }}
+                >
+                  {name}
+                </p>
+                <p
+                  className="absolute inset-x-0 top-[7%] whitespace-nowrap text-center font-black leading-none tracking-[-0.04em] text-transparent [-webkit-text-stroke:1.5px_rgb(240_18_180/.5)] [mask-image:linear-gradient(180deg,#000,transparent_60%)] blur-[6px]"
+                  style={{ fontSize: `min(200px, ${(92 / (0.64 * Math.max(5, name.length))).toFixed(2)}cqw)` }}
+                >
+                  {name}
+                </p>
+              </div>
             </div>
-          </div>
-        ))}
-        {/* blend into the page: brand glow at the top, our navy at the bottom */}
-        <div className="absolute inset-0 z-[999] bg-[radial-gradient(120%_70%_at_50%_0%,rgb(255_90_36/.18),transparent_60%),linear-gradient(180deg,rgb(11_11_43/.35)_0%,transparent_30%,rgb(11_11_43/.5)_70%,rgb(11_11_43/.8)_100%)]" />
+          );
+        })}
+        {/* fine grain of light lines, like a cinema screen */}
+        <div className="absolute inset-0 z-[999] opacity-40 [background:repeating-linear-gradient(180deg,rgb(255_255_255/.035)_0_1px,transparent_1px_4px)]" />
       </div>
 
       <div className="relative z-10 pt-6 md:pt-10">
