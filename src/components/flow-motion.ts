@@ -131,30 +131,100 @@ export type TicketInfo = { image: string; title: string; when: string; venue: st
 
 const esc = (t: string) => t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-/**
- * Brittix ticket-seat: an upright ticket (notch at the top, tear line) whose lower half folds
- * forward into a seat; legs grow and it stands on a soft shadow. `id` keeps gradient ids unique.
- */
-export function seatTicketSvg(id: string) {
-  const o = (x: number, y: number) => `transform-box:view-box;transform-origin:${x}px ${y}px`;
+/* ---------- Brittix ticket-seat: a white ticket that bends in a smooth curve into a chair ---------- */
+const SEAT = { A: 48, B: 26, C: 26, h: 13, r: 5.5, a0: 78, turn: 83 };
+type Pt = [number, number];
+const rad = (d: number) => (d * Math.PI) / 180;
+
+/** Outline of the ticket bent by k (0 = flat ticket, 1 = chair), in local units starting at (0,0). */
+function bend(k: number) {
+  const { A, B, C, h, r, a0, turn } = SEAT;
+  const L = A + B + C, step = 0.5;
+  const c: Pt[] = [], ang: number[] = [];
+  let x = 0, y = 0;
+  for (let s = 0; s <= L + 1e-6; s += step) {
+    const u = Math.min(Math.max(s - A, 0), B) / B;
+    const a = rad(a0 - k * turn * u);
+    c.push([x, y]); ang.push(a);
+    x += Math.cos(a) * step; y += Math.sin(a) * step;
+  }
+  const n = (a: number): Pt => [-Math.sin(a), Math.cos(a)];
+  const off = (i: number, d: number): Pt => { const v = n(ang[i]); return [c[i][0] + v[0] * d, c[i][1] + v[1] * d]; };
+  const notch = (E: Pt, v1: Pt, inward: Pt): Pt[] => {
+    const out: Pt[] = [];
+    for (let i = 0; i <= 12; i++) {
+      const t = (i / 12) * Math.PI;
+      out.push([E[0] + r * (Math.cos(t) * v1[0] + Math.sin(t) * inward[0]), E[1] + r * (Math.cos(t) * v1[1] + Math.sin(t) * inward[1])]);
+    }
+    return out;
+  };
+  const last = c.length - 1;
+  const left = c.map((_, i) => off(i, h)), right = c.map((_, i) => off(i, -h));
+  const nE = n(ang[last]), tE: Pt = [Math.cos(ang[last]), Math.sin(ang[last])];
+  const n0 = n(ang[0]), t0: Pt = [Math.cos(ang[0]), Math.sin(ang[0])];
+  const pts: Pt[] = [
+    ...left,
+    ...notch(c[last], nE, [-tE[0], -tE[1]]),
+    ...right.reverse(),
+    ...notch(c[0], [-n0[0], -n0[1]], t0),
+  ];
+  const at = (s: number) => Math.round(s / step);
+  return { pts, left: c.map((_, i) => off(i, h)), at, perf: [off(at(13), h - 3), off(at(13), -(h - 3))] as [Pt, Pt] };
+}
+
+// Legs, floor and centring are worked out once from the finished chair
+const FINAL = (() => {
+  const f = bend(1);
+  const back = f.left[f.at(SEAT.A + SEAT.B * 0.15)], front = f.left[f.at(SEAT.A + SEAT.B + SEAT.C - 5)];
+  const floor = Math.max(back[1], front[1]) + 26;
+  const legs = [
+    { top: back, foot: [back[0] - 6, floor] as Pt },
+    { top: front, foot: [front[0] + 6, floor] as Pt },
+  ];
+  const xs = [...f.pts.map((p) => p[0]), ...legs.map((l) => l.foot[0])], ys = [...f.pts.map((p) => p[1]), floor];
+  const dx = 60 - (Math.min(...xs) + Math.max(...xs)) / 2, dy = 60 - (Math.min(...ys) + floor) / 2 + 4;
+  return { legs, floor, dx, dy, cx: (Math.min(...xs) + Math.max(...xs)) / 2 };
+})();
+
+const pathOf = (k: number) => {
+  const { pts, perf } = bend(k);
+  return {
+    d: "M" + pts.map((p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join("L") + "Z",
+    perf: `M${perf[0][0].toFixed(2)} ${perf[0][1].toFixed(2)}L${perf[1][0].toFixed(2)} ${perf[1][1].toFixed(2)}`,
+  };
+};
+
+export function seatTicketSvg(_id: string) {
+  const flat = pathOf(0);
+  const leg = (l: (typeof FINAL.legs)[number], o: Pt, op: number) =>
+    `<path d="M${l.top[0] + o[0]} ${l.top[1] + o[1]}L${l.foot[0] + o[0]} ${l.foot[1] + o[1]}" stroke="rgb(255 255 255/${op})" stroke-width="3.2" stroke-linecap="round" style="transform-box:view-box;transform-origin:${l.top[0] + o[0]}px ${l.top[1] + o[1]}px;transform:scale(0)"/>`;
   return `<svg data-icon width="120" height="120" viewBox="0 0 120 120" fill="none" style="overflow:visible" aria-hidden="true">
-    <defs>
-      <linearGradient id="bxB${id}" x1="49" y1="10" x2="71" y2="62" gradientUnits="userSpaceOnUse"><stop stop-color="#9b5cff"/><stop offset="1" stop-color="#f012b4"/></linearGradient>
-      <linearGradient id="bxS${id}" x1="49" y1="62" x2="105" y2="84" gradientUnits="userSpaceOnUse"><stop stop-color="#e0119f"/><stop offset="1" stop-color="#ff8a4c"/></linearGradient>
-    </defs>
-    <ellipse data-shadow cx="76" cy="110" rx="36" ry="4" fill="rgb(255 255 255/.1)" style="${o(76, 110)};transform:scaleX(0)"/>
-    <g data-legs fill="#ff9a5e">
-      <rect x="51" y="62" width="3.5" height="46" rx="1.5" style="${o(52, 62)};transform:scaleY(0)"/>
-      <rect x="75" y="84" width="3.5" height="24" rx="1.5" style="${o(76, 84)};transform:scaleY(0)"/>
-      <rect x="99" y="84" width="3.5" height="24" rx="1.5" style="${o(100, 84)};transform:scaleY(0)"/>
-    </g>
-    <g data-ticket>
-      <path data-corner d="M49 62H71V84A22 22 0 0 1 49 62Z" fill="url(#bxS${id})" opacity="0"/>
-      <path d="M49 10H55A5 5 0 0 0 65 10H71V62H49Z" fill="url(#bxB${id})"/>
-      <path d="M52 24H68" stroke="rgb(255 255 255/.75)" stroke-width="1.4" stroke-dasharray="2.5 2.5"/>
-      <path data-fold d="M49 62H71V96H65A5 5 0 0 0 55 96H49Z" fill="url(#bxS${id})" style="${o(71, 62)}"/>
+    <g transform="translate(${FINAL.dx.toFixed(2)} ${FINAL.dy.toFixed(2)})">
+      <ellipse data-shadow cx="${FINAL.cx}" cy="${FINAL.floor + 1}" rx="40" ry="4.5" fill="rgb(255 255 255/.12)" style="transform-box:view-box;transform-origin:${FINAL.cx}px ${FINAL.floor}px;transform:scaleX(0)"/>
+      <g data-legs>${FINAL.legs.map((l) => leg(l, [9, -4], 0.45)).join("")}${FINAL.legs.map((l) => leg(l, [0, 0], 1)).join("")}</g>
+      <path data-shape d="${flat.d}" fill="#fff"/>
+      <path data-perf d="${flat.perf}" stroke="#0b0b2b" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="3 3"/>
     </g>
   </svg>`;
+}
+
+/** Plays the bend on a ticket-seat svg: the ticket curls into a chair, legs grow, shadow spreads. */
+function playSeat(root: Element) {
+  const shape = root.querySelector<SVGPathElement>("[data-shape]")!, perf = root.querySelector<SVGPathElement>("[data-perf]")!;
+  const back = (t: number) => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+  const start = performance.now(), dur = 640;
+  const frame = (now: number) => {
+    const t = Math.min((now - start) / dur, 1);
+    const p = pathOf(back(t));
+    shape.setAttribute("d", p.d); perf.setAttribute("d", p.perf);
+    if (t < 1) requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  const bounce = "cubic-bezier(0.34, 1.4, 0.64, 1)";
+  root.querySelectorAll<SVGPathElement>("[data-legs] path").forEach((l, i) =>
+    l.animate([{ transform: "scale(0)" }, { transform: "scale(1)" }], { duration: 300, delay: 480 + (i % 2) * 80 + (i < 2 ? 40 : 0), easing: bounce, fill: "forwards" }),
+  );
+  root.querySelector("[data-shadow]")!.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 380, delay: 460, easing: EASE, fill: "forwards" });
 }
 
 /**
@@ -180,17 +250,11 @@ export function printTicket(t: TicketInfo, navigate: () => void) {
       </div>
     </div>`;
   const q = <T extends Element>(s: string) => root.querySelector(`[${s}]`) as T;
-  const bg = q<HTMLElement>("data-bg"), icon = q<SVGSVGElement>("data-icon"), fold = q<SVGPathElement>("data-fold"), corner = q<SVGPathElement>("data-corner");
-  const shadow = q<SVGEllipseElement>("data-shadow"), before = q<HTMLElement>("data-before"), after = q<HTMLElement>("data-after");
-  const legs = [...root.querySelectorAll<SVGRectElement>("[data-legs] rect")];
+  const bg = q<HTMLElement>("data-bg"), icon = q<SVGSVGElement>("data-icon"), before = q<HTMLElement>("data-before"), after = q<HTMLElement>("data-after");
   const bounce = "cubic-bezier(0.34, 1.4, 0.64, 1)";
 
-  // the ticket's lower half folds forward into a seat...
-  fold.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(-90deg)" }], { duration: 560, delay: 120, easing: bounce, fill: "forwards" });
-  corner.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 520, fill: "forwards" });
-  // ...legs grow one after another and it lands on its shadow
-  legs.forEach((l, i) => l.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }], { duration: 300, delay: 620 + i * 70, easing: bounce, fill: "forwards" }));
-  shadow.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 360, delay: 640, easing: EASE, fill: "forwards" });
+  // the ticket curls into a chair, legs grow and it lands on its shadow
+  window.setTimeout(() => playSeat(root), 120);
   icon.animate([{ transform: "translateY(0)" }, { transform: "translateY(-6px)", offset: 0.5 }, { transform: "translateY(0)" }], { duration: 420, delay: 760, easing: "ease-in-out" });
   before.animate([{ opacity: 1, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(-6px)" }], { duration: 240, delay: 700, fill: "forwards" });
   after.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "translateY(0)" }], { duration: 320, delay: 820, easing: EASE, fill: "forwards" });
