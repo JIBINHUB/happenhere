@@ -92,9 +92,8 @@ export default function MyProfile() {
 
   return (
     <div className="mx-auto max-w-[760px] px-4 pb-10 pt-8 sm:px-5">
-      {/* the Brittix Pass: avatar, name, level and counts on a glowing pass with a tear line */}
-      <section className="relative overflow-hidden rounded-[28px] border border-white/12 bg-[linear-gradient(140deg,rgb(123_47_247/.28),rgb(14_12_40/.75)_45%,rgb(240_18_180/.18))] p-5 shadow-[0_30px_70px_-30px_rgb(123_47_247/.6)] backdrop-blur-xl sm:p-6">
-        <span aria-hidden className="bx-pass-sheen pointer-events-none absolute inset-0" />
+      {/* the Brittix Pass: avatar, name, level and counts, straight on the background */}
+      <section className="relative">
         <div className="relative flex items-center gap-4 sm:gap-6">
           <div className="shrink-0 rounded-full bg-[image:var(--aurora)] p-[3px] shadow-[0_0_30px_-4px_rgb(240_18_180/.6)]">
             <div className="grid h-[76px] w-[76px] place-items-center rounded-full bg-[#0c0b22] sm:h-[96px] sm:w-[96px]">
@@ -110,12 +109,7 @@ export default function MyProfile() {
             </span>
           </div>
         </div>
-        {/* tear line with notches */}
-        <div aria-hidden className="relative -mx-5 my-4 sm:-mx-6">
-          <span className="absolute -left-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-[#0a0920]" />
-          <span className="absolute -right-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-[#0a0920]" />
-          <span className="mx-5 block border-t border-dashed border-white/25 sm:mx-6" />
-        </div>
+        <span aria-hidden className="my-5 block border-t border-dashed border-white/20" />
         <dl className="relative grid grid-cols-4 text-center">
           {[
             ["Tickets", upcoming.length],
