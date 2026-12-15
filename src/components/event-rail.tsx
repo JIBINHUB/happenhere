@@ -193,29 +193,15 @@ export function PopularRow() {
   // Every card scales and fades in step with its distance from the centre while you scroll
   // (CSS variable per card, written in a frame callback — no React re-render per pixel).
   const frame = useRef(0);
-  const backs = useRef<(HTMLDivElement | null)[]>([]);
   const sync = () => {
     const el = sc.current;
     if (!el) return;
-    // Backdrop wipe: the next event's picture slides in from the right edge as you swipe (like a page turn)
-    const kids = el.children as HTMLCollectionOf<HTMLElement>;
-    const step = kids.length > 1 ? kids[1].offsetLeft - kids[0].offsetLeft : 1;
-    const pos = step > 0 ? el.scrollLeft / step : 0;
-    backs.current.forEach((b, i) => {
-      if (!b) return;
-      const d = i - pos;
-      if (d <= -1 || d >= 1) { b.style.visibility = "hidden"; return; }
-      b.style.visibility = "visible";
-      b.style.clipPath = d > 0 ? `inset(0 0 0 ${(d * 100).toFixed(2)}%)` : "inset(0)";
-      b.firstElementChild?.setAttribute("style", `transform: translateX(${(d * 18).toFixed(2)}%) scale(${(1.08 - Math.min(0.08, Math.abs(d) * 0.08)).toFixed(3)})`);
-    });
     const mid = el.scrollLeft + el.clientWidth / 2;
     let best = 0;
     let bestD = Infinity;
     (Array.from(el.children) as HTMLElement[]).forEach((c, i) => {
       const dist = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid);
       c.style.setProperty("--t", Math.min(1, dist / (c.offsetWidth + 16)).toFixed(3));
-      c.style.setProperty("--s", Math.max(-1, Math.min(1, (c.offsetLeft + c.offsetWidth / 2 - mid) / (c.offsetWidth + 16))).toFixed(3));
       if (dist < bestD) [best, bestD] = [i, dist];
     });
     setActive(best);
@@ -258,51 +244,20 @@ export function PopularRow() {
   const arrow = "liquid-glass mouse-only absolute top-1/2 h-11 w-11 -translate-y-1/2 place-items-center rounded-full disabled:opacity-30";
 
   return (
-    <div className="relative">
-      {/* Backdrop: no box. The active event's colours glow behind the posters and its name stands huge in
-          outlined letters, like a film title; both wipe to the next event as you swipe. */}
-      <div aria-hidden className="pointer-events-none absolute isolate z-0 [container-type:inline-size] inset-x-[-20px] -top-6 h-[520px] overflow-hidden [mask-image:radial-gradient(75%_62%_at_50%_42%,#000_40%,transparent_100%)] md:inset-x-[-40px] md:h-[600px]">
-        {/* brand glow underneath, so it never looks empty */}
-        <div className="absolute inset-0 bg-[radial-gradient(40%_45%_at_30%_40%,rgb(123_47_247/.35),transparent_70%),radial-gradient(40%_45%_at_72%_45%,rgb(240_18_180/.28),transparent_70%),radial-gradient(30%_30%_at_50%_15%,rgb(255_154_94/.18),transparent_70%)]" />
-        {events.map((x, i) => {
-          const name = x.title.toUpperCase();
-          return (
-            <div key={x.slug} ref={(n) => { backs.current[i] = n; }} className="absolute inset-0 overflow-hidden" style={{ zIndex: i + 1, visibility: i === 0 ? "visible" : "hidden" }}>
-              <div className="absolute inset-0 will-change-transform" style={{ transform: "scale(1.08)" }}>
-                <Photo id={x.thumb ?? x.cover} alt="" w={400} h={400} className="absolute left-1/2 top-[8%] h-[80%] w-[70%] -translate-x-1/2 rounded-full opacity-70 blur-[70px] saturate-[1.6]" />
-                <div className="absolute inset-x-0 top-[6%] overflow-hidden">
-                  <div className="bx-marquee flex w-max">
-                    {[0, 1].map((k) => (
-                      <p key={k} className="relative shrink-0 whitespace-nowrap pr-[0.5em] font-black leading-none tracking-[-0.04em] text-[clamp(84px,15cqw,190px)] text-transparent [-webkit-text-stroke:1.5px_rgb(255_255_255/.24)]">
-                        {name} <span className="align-middle text-[0.4em] [-webkit-text-stroke:1.5px_rgb(240_18_180/.6)]">✦</span> {name} <span className="align-middle text-[0.4em] [-webkit-text-stroke:1.5px_rgb(255_154_94/.6)]">✦</span>
-                      </p>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          );
-        })}
-        {/* two spotlights sweeping slowly onto the centre poster */}
-        <div className="bx-beam absolute left-[22%] top-[-8%] z-[998] h-[95%] w-[34%] origin-top [--r:-14deg]" />
-        <div className="bx-beam absolute right-[22%] top-[-8%] z-[998] h-[95%] w-[34%] origin-top [--r:14deg] [animation-delay:-3s]" />
-        {/* glossy stage floor the posters stand on */}
-        <div className="absolute inset-x-[10%] top-[64%] z-[997] h-[22%] rounded-[50%] bg-[radial-gradient(closest-side,rgb(240_18_180/.28),rgb(123_47_247/.12)_55%,transparent)] blur-md md:top-[66%]" />
-      </div>
-
-      <div className="relative z-10 pt-6 md:pt-10">
+    <div>
+      <div className="relative">
         <ul
           ref={sc}
           onScroll={onScroll}
           aria-label="Popular events"
-          className="edge-fade no-scrollbar relative -mx-5 flex snap-x snap-mandatory gap-1 overflow-x-auto overscroll-x-contain px-[calc(50%-122px)] pb-[110px] pt-3 [perspective:1100px] md:mx-0 md:gap-2 md:px-[calc(50%-150px)]"
+          className="edge-fade no-scrollbar relative -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-[calc(50%-122px)] py-3 md:mx-0 md:gap-5 md:px-[calc(50%-150px)]"
         >
           {events.map((x, i) => {
             const on = i === active;
             const label = `${x.title}${x.subtitle ? ` ${x.subtitle}` : ""}`;
             return (
               <li key={x.slug} className="w-[244px] shrink-0 snap-center md:w-[300px]">
-                <div className={`bx-reflect relative rounded-[28px] will-change-transform transition-shadow duration-500 ${on ? "shadow-[0_30px_70px_-14px_rgb(240_18_180/.45),0_0_0_1.5px_rgb(255_255_255/.25)]" : "shadow-[0_16px_30px_-10px_rgb(0_0_0/.6)]"}`} style={{ transform: "rotateY(calc(var(--s, 0) * -32deg)) translateZ(calc(var(--t, 0) * -90px)) scale(calc(1 - var(--t, 0) * 0.08))", opacity: "calc(1 - var(--t, 0) * 0.3)", filter: "brightness(calc(1 - var(--t, 0) * 0.35))" }}>
+                <div className="relative overflow-hidden rounded-[28px] will-change-transform" style={{ transform: "scale(calc(1 - var(--t, 0) * 0.17))", opacity: "calc(1 - var(--t, 0) * 0.4)" }}>
                   {isSoon(x) && <ComingSoon size="lg" title={x.title} className="pointer-events-none" />}
                   <Link
                     href={`/events/${x.slug}`}
@@ -343,50 +298,27 @@ export function PopularRow() {
         </button>
       </div>
 
-      {/* Info sheet under the poster: title, chips, rating-style "going" count and Book tickets */}
-      <div className="relative z-10 mx-auto -mt-[84px] max-w-[400px] px-1" aria-live="polite">
-        <div className="liquid-glass overflow-hidden rounded-[28px] px-5 pb-5 pt-4 text-center">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={e.slug}
-              initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -10, filter: "blur(6px)" }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            >
-              {isSoon(e) ? (
-                <h3 className="line-clamp-2 text-[21px] font-semibold leading-[1.2] tracking-[-0.02em] text-white/80">{title}</h3>
-              ) : (
-                <Link href={`/events/${e.slug}`} className="block">
-                  <h3 className="line-clamp-2 text-[21px] font-semibold leading-[1.2] tracking-[-0.02em]">{title}</h3>
-                </Link>
-              )}
-              <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-                {[e.category, ...(isSoon(e) ? [] : [e.city])].filter(Boolean).map((t) => (
-                  <span key={t} className="rounded-full border border-white/15 px-2.5 py-0.5 text-[11.5px] text-white/75">{t}</span>
-                ))}
-              </div>
-              {isSoon(e) ? (
-                <p className="mt-3 text-[13px] uppercase tracking-[0.24em] text-white/55">Coming soon</p>
-              ) : (
-                <>
-                  <p className="mt-3 text-[13.5px] text-white/65">
-                    {fmtDate(e.startsAt, { weekday: "short", day: "numeric", month: "short" })} · {fmtTime(e.startsAt)} <span className="mx-0.5">•</span> {e.venue}
-                  </p>
-                  <Link
-                    href={`/events/${e.slug}`}
-                    data-no-transition="true"
-                    onClick={(ev) => { ev.preventDefault(); open(active); }}
-                    className="mt-4 flex h-12 items-center justify-between rounded-full bg-[linear-gradient(100deg,#f7b32b,#ff5a24_45%,#f012b4)] pl-5 pr-1.5 text-[15px] font-semibold text-white shadow-[0_10px_30px_rgb(255_90_36/.35)] transition-transform active:scale-[0.98]"
-                  >
-                    <span>Book tickets</span>
-                    <span className="num rounded-full bg-black/25 px-3 py-1.5 text-[13px]">{fromPrice(e) === 0 ? "Free" : <>From {gbp(fromPrice(e))}</>}</span>
-                  </Link>
-                </>
-              )}
-            </motion.div>
-          </AnimatePresence>
-        </div>
+      <div className="mx-auto mt-3 max-w-[560px] px-2 text-center" aria-live="polite">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={e.slug}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          >
+        {isSoon(e) ? (
+          <h3 className="line-clamp-2 min-h-[2.4em] text-[22px] font-semibold leading-[1.2] tracking-[-0.02em] text-white/80 md:min-h-0 md:text-[26px]">{title}</h3>
+        ) : (
+          <Link href={`/events/${e.slug}`} className="block">
+            <h3 className="line-clamp-2 min-h-[2.4em] text-[22px] font-semibold leading-[1.2] tracking-[-0.02em] md:min-h-0 md:text-[26px]">{title}</h3>
+          </Link>
+        )}
+        <p className={`mt-2 text-[14px] text-white/60 md:text-[15px] ${isSoon(e) ? "invisible" : ""}`}>
+          {fmtDate(e.startsAt, { weekday: "short", day: "numeric", month: "short" })}, {fmtTime(e.startsAt)} <span className="mx-0.5">•</span> {e.venue}, {e.city}
+        </p>
+          </motion.div>
+        </AnimatePresence>
       </div>
 
       {/* dots: the current one stretches, near ones are bigger than far ones */}

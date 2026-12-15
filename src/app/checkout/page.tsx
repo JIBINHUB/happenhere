@@ -1,6 +1,6 @@
 "use client";
 
-import { withTransition } from "@/components/page-transitions";
+import { goBack, withTransition } from "@/components/page-transitions";
 import { useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
 import { useRouter } from "next/navigation";
@@ -123,7 +123,7 @@ export default function Checkout() {
     <div className="bx-sheet mx-auto max-w-[560px] px-5 pb-44 pt-6">
       {/* Header + progress */}
       <div className="flex items-center gap-3">
-        <button onClick={() => withTransition(() => router.back(), "back")} aria-label="Back" className="grid h-10 w-10 place-items-center rounded-full hover:bg-tint-2"><IArrowLeft /></button>
+        <button onClick={() => goBack(router, seated ? `/events/${event.slug}/seats` : `/events/${event.slug}`)} aria-label="Back" className="grid h-10 w-10 place-items-center rounded-full hover:bg-tint-2"><IArrowLeft /></button>
         <h1 className="flex-1 text-[20px] font-semibold tracking-[-0.02em]">Review your booking</h1>
       </div>
       <ol className="mt-4 flex items-center gap-2 px-1" aria-label="Booking steps">

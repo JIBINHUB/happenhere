@@ -342,19 +342,4 @@ html[data-flow="seats"] .bx-row { animation: bx-row-in 0.5s cubic-bezier(0.22, 1
 @keyframes bx-shimmer { to { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { .bx-skel::after { animation: none; } }
 
-/* Popular events stage ---------------------------------------------------------------------- */
-/* Posters stand on a glossy floor: a faded mirror image underneath (Safari / Chrome) */
-.bx-reflect { -webkit-box-reflect: below 6px linear-gradient(transparent 62%, rgb(255 255 255 / 0.22)); }
-/* Spotlight cones that sway gently */
-.bx-beam {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(240 18 180 / 0.12) 45%, transparent 85%);
-  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
-  filter: blur(14px); mix-blend-mode: screen; opacity: 0.75;
-  transform: rotate(var(--r)); animation: bx-sway 7s ease-in-out infinite alternate;
-}
-@keyframes bx-sway { from { transform: rotate(var(--r)); } to { transform: rotate(calc(var(--r) * 0.55)); } }
-/* The event name slides slowly across the back like a cinema marquee */
-.bx-marquee { animation: bx-marquee 38s linear infinite; }
-@keyframes bx-marquee { to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) { .bx-beam, .bx-marquee { animation: none; } }
 

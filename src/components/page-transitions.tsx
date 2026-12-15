@@ -24,9 +24,12 @@ const isTouch = () => window.matchMedia("(pointer: coarse)").matches;
 /* A thin brand-coloured line across the top while the next page loads (only shows if it takes a moment) */
 let bar: HTMLDivElement | null = null;
 let barTimer = 0;
+let barGuard = 0;
 export function startProgress() {
   if (typeof document === "undefined") return;
   window.clearTimeout(barTimer);
+  window.clearTimeout(barGuard);
+  barGuard = window.setTimeout(endProgress, 8000); // never leave the line hanging
   barTimer = window.setTimeout(() => {
     if (!bar) {
       bar = document.createElement("div");
@@ -89,14 +92,45 @@ export function withTransition(navigate: () => void, dir: Dir = "forward") {
 
 /** In-app trail of pages, so Back can return to wherever the visitor came from. */
 const trail: string[] = [];
+let replacing = false; // the next page swaps out the current one instead of stacking on it
 export const canGoBack = () => trail.length > 1;
+
+/**
+ * Back arrow: return to the page you came from; if there isn't one in this visit (opened from a link,
+ * or the browser history doesn't lead anywhere new), go to the sensible parent page instead.
+ */
+export function goBack(router: ReturnType<typeof useRouter>, parent: string) {
+  const before = location.pathname;
+  withTransition(() => {
+    if (trail.length > 1 && trail[trail.length - 2] !== before) {
+      router.back();
+      // safety net: if the history step didn't change the page, go to the parent
+      window.setTimeout(() => {
+        if (location.pathname === before) {
+          replacing = true;
+          router.replace(parent);
+        }
+      }, 450);
+    } else {
+      replacing = true;
+      router.replace(parent);
+    }
+  }, "back");
+}
 
 export function PageTransitions() {
   const router = useRouter();
   const path = usePathname();
 
   useEffect(() => {
-    if (trail[trail.length - 1] === path) return;
+    if (trail[trail.length - 1] === path) { replacing = false; return; }
+    if (replacing) {
+      // swapped, not stacked: the page we left is no longer in the history behind us
+      replacing = false;
+      trail.pop();
+      if (trail[trail.length - 1] !== path) trail.push(path);
+      return;
+    }
     if (trail[trail.length - 2] === path) trail.pop();
     else trail.push(path);
   }, [path]);
@@ -147,15 +181,11 @@ export function PageTransitions() {
         return withTransition(() => router.back(), "back");
       }
       // A back arrow on a page opened directly swaps this page out rather than adding to the history
-      if (a.dataset.back === "true") return withTransition(() => router.replace(to), "back");
+      if (a.dataset.back === "true") {
+        replacing = true;
+        return withTransition(() => router.replace(to), "back");
+      }
       withTransition(() => router.push(to), url.pathname === "/" ? "back" : "forward");
-    };
-    // Browser / gesture back: hold the event, take the snapshot, then hand it on to Next
-    const onPop = (e: PopStateEvent) => {
-      if (!e.isTrusted || location.pathname === currentPath || isTouch()) return; // our own replay, same page, or the phone's own swipe back
-      e.stopImmediatePropagation();
-      const state = e.state;
-      withTransition(() => window.dispatchEvent(new PopStateEvent("popstate", { state })), "back");
     };
     // Warm the page behind a link on hover (mouse) or the moment a finger touches it
     const internal = (t: EventTarget | null) => {
@@ -172,12 +202,10 @@ export function PageTransitions() {
     window.addEventListener("pointerover", onIntent, { capture: true, passive: true });
     window.addEventListener("touchstart", onIntent, { capture: true, passive: true });
     window.addEventListener("click", onClick, true);
-    window.addEventListener("popstate", onPop, true);
     return () => {
       window.removeEventListener("click", onClick, true);
       window.removeEventListener("pointerover", onIntent, true);
       window.removeEventListener("touchstart", onIntent, true);
-      window.removeEventListener("popstate", onPop, true);
     };
   }, [router]);
 

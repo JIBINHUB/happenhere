@@ -132,81 +132,50 @@ export type TicketInfo = { image: string; title: string; when: string; venue: st
 const esc = (t: string) => t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 /**
- * Seats held → checkout: a Brittix ticket prints out of a glowing slot, a shine runs across it and a
- * "SEATS HELD" stamp lands; then it flies into the ticket on the Review page while that page rises in.
+ * Seats held → checkout: a quiet, minimal ticket rises, a perforation line draws across it and
+ * "Seats held" ticks in; then it glides into the ticket on the Review page.
  */
 export function printTicket(t: TicketInfo, navigate: () => void) {
   if (calm()) return navigate();
   const root = layer();
   root.innerHTML = `
-    <div data-bg style="position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 38%,rgb(240 18 180/.22),transparent 70%),radial-gradient(50% 35% at 50% 100%,rgb(123 47 247/.25),transparent 70%),#0b0b2b;opacity:0"></div>
-    <div data-stage style="position:absolute;left:50%;top:22%;width:min(360px,calc(100vw - 40px));transform:translateX(-50%)">
-      <div data-slot style="position:relative;z-index:2;height:14px;border-radius:999px;background:#05051a;box-shadow:inset 0 2px 4px rgb(0 0 0/.8),0 0 0 1px rgb(255 255 255/.08),0 0 28px rgb(240 18 180/.55);transform:scaleX(0)">
-        <div style="position:absolute;inset:5px 14px;border-radius:999px;background:linear-gradient(90deg,#7b2ff7,#f012b4 55%,#ff9a5e);filter:blur(1px)"></div>
-      </div>
-      <div data-clip style="position:relative;margin:-7px 12px 0;overflow:hidden;padding-bottom:40px">
-        <div data-ticket style="position:relative;transform:translateY(-104%);border-radius:0 0 20px 20px;overflow:hidden;background:linear-gradient(160deg,#211d5c,#15123d 60%,#100d30);box-shadow:0 30px 60px -20px rgb(0 0 0/.8),inset 0 0 0 1px rgb(255 255 255/.1);color:#fff;font-family:inherit">
-          <div style="height:4px;background:linear-gradient(90deg,#7b2ff7,#f012b4 55%,#ff9a5e)"></div>
-          <div style="display:flex;gap:14px;padding:16px 16px 14px">
-            <img src="${esc(t.image)}" alt="" style="width:64px;height:88px;object-fit:cover;border-radius:10px;flex:none;background:#1b1850;border:1px solid rgb(255 255 255/.12)">
-            <div style="min-width:0;flex:1">
-              <div style="font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:rgb(255 255 255/.55);font-weight:600">Brittix · Admit ${t.seats.length || 1}</div>
-              <div style="margin-top:4px;font-size:16px;font-weight:600;line-height:1.2;letter-spacing:-.02em">${esc(t.title)}</div>
-              <div style="margin-top:6px;font-size:12px;color:rgb(255 255 255/.7)">${esc(t.when)}</div>
-              <div style="font-size:11.5px;color:rgb(255 255 255/.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.venue)}</div>
-            </div>
-          </div>
-          <div style="position:relative;height:18px">
-            <span style="position:absolute;left:-9px;top:0;width:18px;height:18px;border-radius:50%;background:#0b0b2b"></span>
-            <span style="position:absolute;right:-9px;top:0;width:18px;height:18px;border-radius:50%;background:#0b0b2b"></span>
-            <span style="position:absolute;left:14px;right:14px;top:8px;border-top:2px dashed rgb(255 255 255/.18)"></span>
-          </div>
-          <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:6px 16px 16px">
-            <div style="display:flex;flex-wrap:wrap;gap:5px">${t.seats.map((s) => `<span style="font-size:12px;font-weight:600;padding:3px 8px;border-radius:8px;background:rgb(255 255 255/.09);border:1px solid rgb(255 255 255/.16)">${esc(s)}</span>`).join("")}</div>
-            <div style="font-size:22px;font-weight:600;letter-spacing:-.02em">${esc(t.total)}</div>
-          </div>
-          <div data-shine style="position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgb(255 255 255/.28) 50%,transparent 65%);transform:translateX(-120%)"></div>
-          <div data-stamp style="position:absolute;right:14px;top:38px;padding:5px 10px;border:2px solid #fff;border-radius:8px;color:#fff;font-size:12px;font-weight:800;letter-spacing:.16em;transform:rotate(-12deg) scale(2.2);opacity:0;background:rgb(11 11 43/.55)">SEATS HELD</div>
+    <div data-bg style="position:absolute;inset:0;background:#0b0b2b;opacity:0"></div>
+    <div style="position:absolute;left:50%;top:30%;width:min(320px,calc(100vw - 48px));transform:translateX(-50%)">
+      <div data-ticket style="position:relative;border-radius:18px;background:rgb(255 255 255/.05);box-shadow:inset 0 0 0 1px rgb(255 255 255/.14);color:#fff;opacity:0;transform:translateY(24px)">
+        <div style="padding:18px 18px 14px">
+          <div style="font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:rgb(255 255 255/.5)">${esc(t.when)}</div>
+          <div style="margin-top:6px;font-size:16px;font-weight:600;line-height:1.25;letter-spacing:-.02em">${esc(t.title)}</div>
+        </div>
+        <div style="position:relative;height:14px">
+          <span style="position:absolute;left:-7px;top:0;width:14px;height:14px;border-radius:50%;background:#0b0b2b;box-shadow:inset -1px 0 0 rgb(255 255 255/.14)"></span>
+          <span style="position:absolute;right:-7px;top:0;width:14px;height:14px;border-radius:50%;background:#0b0b2b;box-shadow:inset 1px 0 0 rgb(255 255 255/.14)"></span>
+          <span data-perf style="position:absolute;left:14px;right:14px;top:6px;border-top:1.5px dashed rgb(255 255 255/.25);transform:scaleX(0);transform-origin:left"></span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px 16px">
+          <div style="font-size:13px;font-weight:600;letter-spacing:.02em">${t.seats.map(esc).join("  ·  ")}</div>
+          <div style="font-size:15px;font-weight:600">${esc(t.total)}</div>
         </div>
       </div>
+      <div data-held style="margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;color:rgb(255 255 255/.7);opacity:0">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="rgb(255 255 255/.35)"/><path data-tick d="M4.8 8.2l2.1 2.1 4.3-4.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12" stroke-dashoffset="12"/></svg>
+        Seats held
+      </div>
     </div>`;
-  const q = <T extends HTMLElement>(s: string) => root.querySelector(`[${s}]`) as T;
-  const bg = q("data-bg"), slot = q("data-slot"), ticket = q("data-ticket"), shine = q("data-shine"), stamp = q("data-stamp"), clip = q("data-clip");
+  const q = <T extends Element>(s: string) => root.querySelector(`[${s}]`) as T;
+  const bg = q<HTMLElement>("data-bg"), ticket = q<HTMLElement>("data-ticket"), perf = q<HTMLElement>("data-perf"), held = q<HTMLElement>("data-held"), tick = q<SVGPathElement>("data-tick");
 
   bg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, fill: "forwards" });
-  slot.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 380, delay: 120, easing: EASE, fill: "forwards" });
-  // printing: the ticket feeds out of the slot in small steps, like a real printer
-  ticket.animate(
-    [
-      { transform: "translateY(-104%)" },
-      { transform: "translateY(-70%)", offset: 0.25 },
-      { transform: "translateY(-62%)", offset: 0.32 },
-      { transform: "translateY(-30%)", offset: 0.58 },
-      { transform: "translateY(-24%)", offset: 0.64 },
-      { transform: "translateY(0)" },
-    ],
-    { duration: 900, delay: 420, easing: "cubic-bezier(0.45, 0, 0.25, 1)", fill: "forwards" },
-  );
-  shine.animate([{ transform: "translateX(-120%)" }, { transform: "translateX(120%)" }], { duration: 650, delay: 1340, easing: "ease-in-out", fill: "forwards" });
-  stamp.animate(
-    [
-      { transform: "rotate(-12deg) scale(2.2)", opacity: 0 },
-      { transform: "rotate(-12deg) scale(0.92)", opacity: 1, offset: 0.7 },
-      { transform: "rotate(-12deg) scale(1)", opacity: 1 },
-    ],
-    { duration: 300, delay: 1450, easing: "cubic-bezier(0.3, 1.4, 0.6, 1)", fill: "forwards" },
-  );
-  // tiny shake on the stamp's landing
-  ticket.animate([{ translate: "0 0" }, { translate: "0 3px" }, { translate: "0 0" }], { duration: 160, delay: 1660, composite: "add" });
+  ticket.animate([{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "translateY(0)" }], { duration: 480, delay: 120, easing: EASE, fill: "forwards" });
+  perf.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 380, delay: 480, easing: EASE, fill: "forwards" });
+  held.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 760, fill: "forwards" });
+  tick.animate([{ strokeDashoffset: 12 }, { strokeDashoffset: 0 }], { duration: 320, delay: 800, easing: "ease-out", fill: "forwards" });
 
   window.setTimeout(() => {
-    // tear off: the slot fades, the ticket is free to fly
-    slot.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" });
-    clip.style.overflow = "visible";
+    held.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" });
     navigate();
-  }, 1950);
+  }, 1250);
 
-  void new Promise((r) => window.setTimeout(r, 2000))
+  void new Promise((r) => window.setTimeout(r, 1300))
     .then(() => waitFor("[data-ticket-target]", 3000))
     .then(async (target) => {
       flag("ticket");
@@ -221,14 +190,14 @@ export function printTicket(t: TicketInfo, navigate: () => void) {
         await ticket
           .animate(
             [
-              { transform: "translateY(0) scale(1)", transformOrigin: "0 0" },
-              { transform: `translate(${dx}px, ${dy}px) scale(${s})`, transformOrigin: "0 0" },
+              { transform: "translate(0,0) scale(1)", transformOrigin: "0 0" },
+              { transform: `translate(${dx}px, ${dy}px) scale(${s})`, transformOrigin: "0 0", opacity: 0.6 },
             ],
-            { duration: 560, easing: EASE, fill: "forwards" },
+            { duration: 520, easing: EASE, fill: "forwards" },
           )
           .finished.catch(() => {});
         target.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out", fill: "forwards" }).finished.finally(() => { target.style.opacity = ""; });
-        await ticket.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: "ease-out", fill: "forwards" }).finished.catch(() => {});
+        await ticket.animate([{ opacity: 0.6 }, { opacity: 0 }], { duration: 200, fill: "forwards" }).finished.catch(() => {});
       } else {
         await root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "forwards" }).finished.catch(() => {});
       }
