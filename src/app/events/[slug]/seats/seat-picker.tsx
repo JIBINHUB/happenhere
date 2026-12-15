@@ -194,6 +194,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
       ids.map((id) => document.querySelector<HTMLElement>(`[data-seat-map] [data-seat-id="${CSS.escape(id)}"]`)).filter(Boolean) as HTMLElement[],
       ids,
       () => router.push("/checkout"),
+      heldUntil,
     );
   };
   const [holdError, setHoldError] = useState("");
