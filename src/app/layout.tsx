@@ -1,3 +1,4 @@
+import FrostGradient from "@/components/frost-gradient";
 import { Analytics } from "@/components/analytics";
 import { Splash } from "@/components/splash";
 import { PageTransitions } from "@/components/page-transitions";
@@ -44,7 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }} />
       </head>
       <body className="min-h-dvh">
-        <div className="bx-sky" aria-hidden><div /></div>
+        <div className="bx-sky" aria-hidden><div><div className="bx-frost"><FrostGradient angle={180} color="#2f6bff" depth={2.2} spread={0.42} /></div></div></div>
         <Splash />
         <EdgeFades />
         <PageTransitions />
