@@ -359,3 +359,7 @@ html[data-flow="seats"] .bx-row { animation: bx-row-in 0.5s cubic-bezier(0.22, 1
 @keyframes bx-shimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
 @media (prefers-reduced-motion: reduce) { .bx-shimmer { animation: none; } }
 
+
+/* Surprise me button: sparkles whirl before a random event opens */
+.bx-surprise-spin { animation: bx-surprise-spin 0.65s cubic-bezier(0.5, 0, 0.2, 1) both; }
+@keyframes bx-surprise-spin { 0% { transform: rotate(0) scale(1); } 40% { transform: rotate(200deg) scale(1.35); filter: drop-shadow(0 0 6px #ff9ad5); } 100% { transform: rotate(360deg) scale(1); } }
