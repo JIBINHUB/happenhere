@@ -344,10 +344,10 @@ html[data-flow="seats"] .bx-row { animation: bx-row-in 0.5s cubic-bezier(0.22, 1
 
 
 
-/* Holding your seats: the ticket floats gently while we wait */
-.bx-float { animation: bx-float 1.4s ease-in-out infinite; }
-@keyframes bx-float { 50% { transform: translateY(-6px) rotate(-2deg); } }
-@media (prefers-reduced-motion: reduce) { .bx-float { animation: none; } }
+/* Holding your seats: the arc on the hold card spins */
+.bx-hold-arc { animation: bx-hold-arc 0.9s linear infinite; }
+@keyframes bx-hold-arc { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
+@media (prefers-reduced-motion: reduce) { .bx-hold-arc { animation-duration: 2.4s; } }
 
 /* Scarcity note: plain warm-gold text with a slow light passing across it */
 .bx-shimmer {

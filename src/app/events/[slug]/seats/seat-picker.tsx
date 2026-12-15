@@ -7,7 +7,7 @@
  */
 import { DrawIcon } from "@/components/sky-icon";
 import { withTransition } from "@/components/page-transitions";
-import { printTicket, seatTicketSvg } from "@/components/flow-motion";
+import { holdCardHtml, printTicket } from "@/components/flow-motion";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -421,12 +421,11 @@ export function SeatPicker({ event }: { event: EventItem }) {
 
       <p className="sr-only" aria-live="polite">{announce}</p>
 
-      {/* Pay pressed: the screen goes dark with a spinning brand ring while the seats are held */}
+      {/* Pay pressed: a small card with a spinning ring while the seats are held */}
       <AnimatePresence>
         {holding && (
           <motion.div className="fixed inset-0 z-[60] grid place-items-center bg-[#0b0b2b]/90" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} role="status" aria-live="polite">
-            <div className="bx-float absolute left-1/2 top-1/2 -ml-[90px] -mt-[132px] h-[180px] w-[180px] [&>svg]:block" dangerouslySetInnerHTML={{ __html: seatTicketSvg("h") }} />
-            <p className="absolute inset-x-0 top-1/2 mt-[78px] text-center text-[13px] tracking-[0.08em] text-white/70">Holding your seats…</p>
+            <div dangerouslySetInnerHTML={{ __html: holdCardHtml() }} />
           </motion.div>
         )}
       </AnimatePresence>
