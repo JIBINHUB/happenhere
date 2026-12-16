@@ -61,16 +61,19 @@ export function DashboardFrame<T extends string>({ label, title, tabs, tab, setT
     <div className="bx-quiet mx-auto max-w-[1180px] px-5 pb-40 pt-10 md:px-10">
       <header className="flex items-baseline justify-between gap-4">
         <h1 className="text-[22px] font-semibold tracking-[-0.02em]">{title} <span className="text-[13px] font-normal text-fg-3">{label}</span></h1>
-        <button type="button" onClick={onSignOut} className="text-[13px] text-fg-3 hover:text-white">{signOutLabel}</button>
+        <button type="button" onClick={onSignOut} className="rounded-full px-4 py-2 text-[13px]">{signOutLabel}</button>
       </header>
-      <nav className="no-scrollbar mt-6 flex gap-6 overflow-x-auto border-b border-white/8" aria-label="Dashboard sections">
-        {tabs.map((t) => (
-          <button key={t} type="button" onClick={() => setTab(t)} aria-pressed={tab === t}
-            className={clsx("-mb-px shrink-0 border-b pb-3 text-[13.5px] capitalize transition-colors", tab === t ? "border-white text-white" : "border-transparent text-fg-3 hover:text-white/80")}>
-            {t}
-          </button>
-        ))}
-      </nav>
+      {/* Section tabs in the same liquid glass as the bottom bar, with the bright lens on the chosen one */}
+      <div className="liquid-dock mt-6 rounded-full p-1.5">
+        <nav className="no-scrollbar relative flex gap-1 overflow-x-auto" aria-label="Dashboard sections">
+          {tabs.map((t) => (
+            <button key={t} type="button" onClick={() => setTab(t)} aria-pressed={tab === t} data-tab
+              className={clsx("relative shrink-0 rounded-full px-4 py-2.5 text-[13.5px] font-medium capitalize transition-colors", tab === t ? "liquid-lens text-white" : "text-fg-3 hover:text-white/85")}>
+              {t}
+            </button>
+          ))}
+        </nav>
+      </div>
       {error && <p role="alert" className="mt-5 text-[14px] text-flame-2">{error}</p>}
       {!loaded && !error && <div className="mt-8"><DashboardSkeleton bare /></div>}
       {loaded && <div className="mt-8">{children}</div>}
@@ -218,8 +221,14 @@ function shrinkImage(file: File): Promise<Blob> {
   });
 }
 
-export function Events({ api, dbEvents, reload, managed = [], defaultOrganiser = "", ownerOf, access, me }: {
+export type PurgeResult = { ok: true; bookings: number; seats: number; scans: number; history: number; files: number; storageError?: string } | { ok: false; error: string };
+
+export function Events({ api, dbEvents, reload, managed = [], defaultOrganiser = "", ownerOf, access, me, purge, bookingsFor }: {
   api: DashApi; dbEvents: DbEvent[]; reload: () => Promise<void>; defaultOrganiser?: string; ownerOf?: (e: DbEvent) => string;
+  /** Owner dashboard only: delete an event completely (database and storage) */
+  purge?: (slug: string) => Promise<PurgeResult>;
+  /** Owner dashboard only: how many bookings an event has, shown before deleting it */
+  bookingsFor?: (slug: string) => number;
   /** Built-in events this organiser manages (full programme details shown) */
   managed?: EventItem[];
   /** Organiser dashboards: permissions per event, and the organiser's id (their own events allow everything) */
@@ -230,6 +239,7 @@ export function Events({ api, dbEvents, reload, managed = [], defaultOrganiser =
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
+  const [purging, setPurging] = useState<DbEvent | null>(null);
 
   const edit = (e: DbEvent) => {
     const { date, time } = isoToLondon(e.starts_at);
@@ -324,7 +334,8 @@ export function Events({ api, dbEvents, reload, managed = [], defaultOrganiser =
                 ) : <span className={clsx("rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold", e.on_sale ? "bg-track text-track-fg" : "bg-white/10 text-fg-3")}>{e.on_sale ? "On sale" : off}</span>}
                 {(e.on_sale || e.builtin) && <a href={`/events/${e.slug}`} target="_blank" rel="noreferrer" className="text-[13px] underline">View</a>}
                 {(mine(e) || can(access, e.slug, "edit_details")) && <button type="button" onClick={() => edit(e)} className="rounded-full bg-tint px-3.5 py-1.5 text-[13px] hover:bg-tint-2">Edit</button>}
-                {mine(e) && !e.builtin && <button type="button" onClick={() => remove(e)} className="rounded-full px-3 py-1.5 text-[13px] text-flame-2 hover:bg-flame/10">Delete</button>}
+                {purge ? <button type="button" onClick={() => setPurging(e)} className="rounded-full px-3 py-1.5 text-[13px] text-flame-2 hover:bg-flame/10">Delete</button>
+                  : mine(e) && !e.builtin && <button type="button" onClick={() => remove(e)} className="rounded-full px-3 py-1.5 text-[13px] text-flame-2 hover:bg-flame/10">Delete</button>}
               </li>
               );
             })}
@@ -332,6 +343,56 @@ export function Events({ api, dbEvents, reload, managed = [], defaultOrganiser =
         )}
       </div>
 
+      {purging && purge && (
+        <PurgeSheet e={purging} bookings={bookingsFor?.(purging.slug) ?? 0} purge={purge}
+          close={(done) => { setPurging(null); if (done) { setMsg(done); reload(); } }} />
+      )}
+    </div>
+  );
+}
+
+/** Delete an event completely: says exactly what goes, and asks for DELETE to be typed first. */
+function PurgeSheet({ e, bookings, purge, close }: { e: DbEvent; bookings: number; purge: (slug: string) => Promise<PurgeResult>; close: (done?: string) => void }) {
+  const [typed, setTyped] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const ready = typed.trim().toUpperCase() === "DELETE" && !busy;
+  const go = async () => {
+    if (!ready) return;
+    setBusy(true); setErr("");
+    const r = await purge(e.slug);
+    setBusy(false);
+    if (!r.ok) return setErr(r.error);
+    const n = (x: number, one: string) => `${x} ${one}${x === 1 ? "" : "s"}`;
+    close(`“${e.title}” is deleted completely: ${n(r.bookings, "booking")}, ${n(r.seats, "seat record")}, ${n(r.scans, "ticket scan")}, ${n(r.history, "history entry")} and ${n(r.files, "picture")} removed.${r.storageError ? ` ${r.storageError}.` : ""}`);
+  };
+  return (
+    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center" role="dialog" aria-modal="true" aria-label={`Delete ${e.title} completely`}
+      onClick={(ev) => { if (ev.target === ev.currentTarget && !busy) close(); }}>
+      <div className="w-full max-w-[440px] rounded-t-[28px] border border-white/10 bg-[#141018] p-6 pb-[max(24px,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-[28px]">
+        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/20 sm:hidden" />
+        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-flame/15 text-[22px] text-flame-2" aria-hidden>🗑</div>
+        <h2 className="mt-4 text-[22px] font-semibold tracking-[-0.02em]">Delete “{e.title}” completely?</h2>
+        <p className="mt-2 text-[14px] leading-relaxed text-fg-2">This removes it from the website, the database and storage. It can&apos;t be undone.</p>
+        <ul className="mt-4 space-y-1.5 rounded-[16px] bg-white/[0.04] p-4 text-[13.5px] text-fg-2">
+          <li>• The event, its seat plan and organiser access</li>
+          <li className={bookings ? "font-semibold text-flame-2" : ""}>• {bookings === 0 ? "No bookings" : `${bookings} booking${bookings === 1 ? "" : "s"}, with their tickets and scans`}</li>
+          <li>• Its history in Activity</li>
+          <li>• Its pictures in storage (shared site photos stay)</li>
+          {e.builtin && <li>• Its built-in copy in the website</li>}
+        </ul>
+        {bookings > 0 && <p className="mt-3 text-[13px] text-flame-2">Customers with these bookings will lose their tickets. Refund anyone who paid first.</p>}
+        <label className="mt-5 block text-[13px] text-fg-3">Type <b className="text-fg">DELETE</b> to confirm
+          <input value={typed} onChange={(ev) => setTyped(ev.target.value)} autoCapitalize="characters" autoComplete="off" spellCheck={false}
+            onKeyDown={(ev) => { if (ev.key === "Enter") go(); }}
+            className="mt-2 w-full rounded-[14px] border border-white/10 bg-black/40 px-4 py-3 text-[16px] tracking-[0.12em] outline-none focus:border-flame/60" />
+        </label>
+        {err && <p className="mt-3 text-[13.5px] text-flame-2">{err}</p>}
+        <div className="mt-5 grid grid-cols-2 gap-3">
+          <button type="button" onClick={() => close()} disabled={busy} className="rounded-full bg-tint py-3 text-[15px] font-medium hover:bg-tint-2">Keep it</button>
+          <button type="button" onClick={go} disabled={!ready} className="rounded-full bg-flame py-3 text-[15px] font-semibold text-white disabled:opacity-35">{busy ? "Deleting…" : "Delete forever"}</button>
+        </div>
+      </div>
     </div>
   );
 }

@@ -7,7 +7,7 @@ export async function findEvent(slug: string): Promise<EventItem | undefined> {
     const { data, error } = await supabase.rpc("public_events");
     if (!error) {
       const row = ((data as DbEvent[] | null) ?? []).find((d) => d.slug === slug);
-      if (row) return dbToEvent(row);
+      if (row) return row.removed ? undefined : dbToEvent(row);
     }
   } catch { /* database unreachable: use the code copy */ }
   return getEvent(slug);

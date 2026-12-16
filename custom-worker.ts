@@ -59,7 +59,8 @@ export default {
       const age = (Date.now() - Number(hit.headers.get(STAMP) ?? 0)) / 1000;
       if (age > FRESH_SECONDS) {
         // refresh in the background; the visitor already has the kept page
-        ctx.waitUntil(build(req.clone(), env, ctx).then((r) => (keepable(r) ? store(cache, key, r) : undefined)).catch(() => undefined));
+        // a page that is gone now (a deleted event) is dropped, so the old copy isn't handed out again
+        ctx.waitUntil(build(req.clone(), env, ctx).then((r) => (keepable(r) ? store(cache, key, r) : r.status === 404 || r.status === 410 ? cache.delete(key).then(() => undefined) : undefined)).catch(() => undefined));
       }
       const out = new Response(hit.body, hit);
       out.headers.set("cache-control", "public, max-age=0, must-revalidate");

@@ -5,6 +5,7 @@
  * for this browser tab. Events, seat changes and customer bookings all live in Supabase.
  */
 import { RowsSkeleton } from "@/components/skeletons";
+import { eventKeys } from "@/lib/event-files";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
 import { DbEvent, EventItem, fmtDate, fmtTime, mergeEvents } from "@/lib/data";
@@ -15,7 +16,7 @@ import { adminScan, adminScanStats, adminStorageEvents, type EventStorage } from
 import { Scanner, type ScanApi } from "@/components/ticket-scanner";
 import { OwnerAnalytics } from "@/components/owner-analytics";
 import { img } from "@/lib/data";
-import { Customers, DashApi, DashboardFrame, Events, Field, Seats, errorText, inputCls } from "@/components/dashboard";
+import { Customers, DashApi, DashboardFrame, Events, Field, PurgeResult, Seats, errorText, inputCls } from "@/components/dashboard";
 
 const PIN_KEY = "bx.owner";
 
@@ -97,6 +98,7 @@ function Dashboard({ pin, onSignOut }: { pin: string; onSignOut: () => void }) {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [organisers, setOrganisers] = useState<Organiser[]>([]);
   const [grants, setGrants] = useState<Grant[]>([]);
+  const [removed, setRemoved] = useState<string[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
 
@@ -111,6 +113,7 @@ function Dashboard({ pin, onSignOut }: { pin: string; onSignOut: () => void }) {
     setBookings(r.data.bookings);
     setOrganisers(r.data.organisers ?? []);
     setGrants(r.data.grants ?? []);
+    setRemoved(r.data.removed ?? []);
     setLoaded(true);
   }, [pin, onSignOut]);
 
@@ -130,7 +133,7 @@ function Dashboard({ pin, onSignOut }: { pin: string; onSignOut: () => void }) {
   }), [pin]);
 
   // Every event in the database (built-in ones included, hidden ones too), with the code copy for any not in it
-  const allEvents = useMemo<EventItem[]>(() => mergeEvents(dbEvents), [dbEvents]);
+  const allEvents = useMemo<EventItem[]>(() => mergeEvents([...dbEvents, ...removed.map((slug) => ({ slug, removed: true }) as DbEvent)]), [dbEvents, removed]);
   const eventName = (slug: string) => {
     const e = allEvents.find((x) => x.slug === slug);
     return e ? `${e.title}${e.subtitle ? ` ${e.subtitle}` : ""}` : slug;
@@ -145,6 +148,11 @@ function Dashboard({ pin, onSignOut }: { pin: string; onSignOut: () => void }) {
     if (!r.ok) alert(errorText(r.error, r.message));
     reload();
   };
+  const purge = async (slug: string): Promise<PurgeResult> => {
+    const r = await fetch("/api/events/purge", { method: "POST", headers: { "x-owner-pin": pin, "content-type": "application/json" }, body: JSON.stringify({ slug, confirm: slug }) }).catch(() => null);
+    const d = r ? await r.json().catch(() => null) : null;
+    return r?.ok && d?.ok ? d : { ok: false, error: d?.error ?? "Couldn't reach Brittix. Check the connection and try again." };
+  };
   const waiting = organisers.filter((o) => o.status === "pending").length;
   const scanApi = useMemo<ScanApi>(() => ({ scan: (s, c) => adminScan(pin, s, c), stats: (s) => adminScanStats(pin, s) }), [pin]);
 
@@ -156,7 +164,7 @@ function Dashboard({ pin, onSignOut }: { pin: string; onSignOut: () => void }) {
         </button>
       )}
       {tab === "overview" && <OwnerAnalytics bookings={bookings} events={allEvents} organisers={organisers.length} />}
-      {tab === "events" && <Events api={api} dbEvents={dbEvents} reload={reload} ownerOf={ownerOf} defaultOrganiser="Brittix" />}
+      {tab === "events" && <Events api={api} dbEvents={dbEvents} reload={reload} ownerOf={ownerOf} defaultOrganiser="Brittix" purge={purge} bookingsFor={(s) => bookings.filter((b) => b.event_slug === s).length} />}
       {tab === "seats" && <Seats api={api} events={allEvents.filter((e) => e.seating === "reserved")} dbEvents={dbEvents} reload={reload} />}
       {tab === "customers" && <Customers bookings={bookings} eventName={eventName} onCancel={cancelBooking} />}
       {tab === "activity" && <Activity pin={pin} eventName={eventName} />}
@@ -332,6 +340,7 @@ function describe(l: LogEntry) {
     return `${seats.join(", ") || "none"}${a.performance ? ` · show ${fmtDate(String(a.performance))} ${fmtTime(String(a.performance))}` : ""}${skipped.length ? ` · not changed (customers'): ${skipped.join(", ")}` : ""}`;
   }
   if (l.action === "access.set") return `${String(a.organiser ?? b.organiser)}: ${(a.perms as string[] | null)?.length ? presetName(a.perms as Perm[]) : "access removed"}`;
+  if (l.action === "event.purge") return `${String(a.title ?? "Event")} deleted completely · ${a.bookings ?? 0} bookings, ${a.seats ?? 0} seat records, ${a.scans ?? 0} scans`;
   if (l.action === "booking.cancel") return `${String(b.ref)} · ${String(b.name)} · ${((b.seats as string[]) ?? []).join(", ")}`;
   if (l.action.startsWith("account.")) return String(b.login ?? "");
   if (l.action === "event.edit") {
@@ -440,23 +449,6 @@ function Flow() {
       </ol>
     </div>
   );
-}
-
-/** Every R2 file an event uses: pictures named in its details, plus anything in its own poster folder. */
-function eventKeys(e: EventItem): Set<string> {
-  const out = new Set<string>();
-  const text = JSON.stringify(e);
-  for (const m of text.matchAll(/\/(img\/[^"\s?]+|(?:photos|people|artists)\/[^"\s?]+|events\/[a-z0-9-]+\/[a-z0-9-]+\.(?:jpg|png|webp))/g)) {
-    const p = m[1];
-    if (p.startsWith("img/")) out.add(p.slice(4));
-    else if (p.startsWith("events/")) out.add(`site/${p}`);
-    else {
-      out.add(`site/${p}`);
-      const [dir, ...rest] = p.split("/");
-      out.add(`site/${dir}/sm/${rest.join("/")}`);
-    }
-  }
-  return out;
 }
 
 function PerEvent({ events, files, rows }: { events: EventItem[]; files: { key: string; bytes: number }[] | null; rows: EventStorage[] | null }) {

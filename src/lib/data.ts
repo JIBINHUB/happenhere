@@ -648,6 +648,8 @@ export type DbEvent = {
   organiser: string; description: string; image: string; on_sale?: boolean; organiser_id?: string | null; seat_map?: SeatMap | null;
   /** Built into the website: `details` holds its full design (poster, line-up, prices, venue plan). */
   builtin?: boolean; details?: EventItem | null;
+  /** A built-in event deleted completely from the owner dashboard: only its slug is sent, so the code copy is dropped too. */
+  removed?: boolean;
 };
 
 /* ---------- Seat layouts designed in the dashboards ---------- */
@@ -861,10 +863,12 @@ export const fmtTime = (iso: string) =>
 export const DEFAULT_CITY = EVENTS.find((e) => e.onSale)?.city ?? "London";
 
 /** Built-in events (database version when there is one, else the copy in the code), then the other dashboard events. */
-export function mergeEvents(rows: DbEvent[]): EventItem[] {
+export function mergeEvents(all: DbEvent[]): EventItem[] {
+  const removed = new Set(all.filter((d) => d.removed).map((d) => d.slug));
+  const rows = all.filter((d) => !d.removed);
   const bySlug = new Map(rows.map((d) => [d.slug, d]));
   return [
-    ...EVENTS.map((e) => (bySlug.has(e.slug) ? dbToEvent(bySlug.get(e.slug)!) : e)),
+    ...EVENTS.filter((e) => !removed.has(e.slug)).map((e) => (bySlug.has(e.slug) ? dbToEvent(bySlug.get(e.slug)!) : e)),
     ...rows.filter((d) => !EVENTS.some((e) => e.slug === d.slug)).map(dbToEvent),
   ];
 }

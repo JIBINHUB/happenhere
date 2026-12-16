@@ -42,7 +42,7 @@ export const presetOf = (perms: Perm[]) => PRESETS.find((p) => p.perms.length ==
 export type LogEntry = { id: number; at: string; actor: string; event_slug: string | null; action: string; before: Record<string, unknown> | null; after: Record<string, unknown> | null };
 
 export const adminLogin = (pin: string) => call<{ ok: true }>("admin_login", { p_pin: pin });
-export const adminOverview = (pin: string) => call<{ events: DbEvent[]; bookings: Booking[]; organisers: Organiser[]; grants: Grant[] }>("admin_overview", { p_pin: pin });
+export const adminOverview = (pin: string) => call<{ events: DbEvent[]; bookings: Booking[]; organisers: Organiser[]; grants: Grant[]; removed?: string[] }>("admin_overview", { p_pin: pin });
 export const adminSaveEvent = (pin: string, event: DbEvent) => call<{ ok: true }>("admin_save_event", { p_pin: pin, p_event: event });
 export const adminDeleteEvent = (pin: string, slug: string) => call<{ ok: true }>("admin_delete_event", { p_pin: pin, p_slug: slug });
 export const adminSeats = (pin: string, slug: string, performance: string) => call<{ seats: SeatRow[] }>("admin_seats", { p_pin: pin, p_slug: slug, p_perf: performance });
