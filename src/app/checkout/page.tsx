@@ -97,7 +97,7 @@ export default function Checkout() {
     }
     track("purchase", { transaction_id: ref, currency: "GBP", value: total / 100, items: lines.map((l) => ({ item_id: event.slug, item_name: event.title, item_variant: l.name, price: l.unit / 100, quantity: l.qty })) });
     newHoldToken();
-    addTicket({ ref, eventSlug: event.slug, performance: draft.performance, seats, label, totalPence: total, name: name.trim() });
+    addTicket({ ref, eventSlug: event.slug, performance: draft.performance, seats, label, totalPence: total, name: name.trim(), email: email.trim() });
     setDraft(null);
     withTransition(() => router.push(`/tickets/${ref}`));
   };

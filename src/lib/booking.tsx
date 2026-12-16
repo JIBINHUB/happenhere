@@ -26,6 +26,8 @@ export type IssuedTicket = {
   label: string;
   totalPence: number;
   name?: string;
+  /** email used at checkout, to fill in the cancel form (the database still checks it) */
+  email?: string;
   /** old copies could carry this; cancelled bookings are now removed instead */
   cancelled?: boolean;
 };
@@ -36,6 +38,8 @@ type Ctx = {
   tickets: IssuedTicket[];
   addTicket: (t: IssuedTicket) => void;
   markCancelled: (ref: string) => void;
+  /** true once the tickets saved on this device have been read */
+  ready: boolean;
 };
 
 const BookingCtx = createContext<Ctx | null>(null);
@@ -70,6 +74,7 @@ function keep(t: IssuedTicket[]) {
 export function BookingProvider({ children }: { children: React.ReactNode }) {
   const [draft, setDraftState] = useState<BookingDraft | null>(null);
   const [tickets, setTickets] = useState<IssuedTicket[]>([]);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     setDraftState(load("hh.draft", null));
@@ -80,6 +85,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
     const all = [...tab, ...kept.filter((k) => !tab.some((t) => t.ref === k.ref))].filter((t) => !t.cancelled);
     setTickets(all);
     keep(all);
+    setReady(true);
     // bookings cancelled anywhere (another device, the organiser or the owner) are marked here too
     const open = all.map((t) => t.ref);
     if (open.length)
@@ -117,7 +123,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
-  return <BookingCtx.Provider value={{ draft, setDraft, tickets, addTicket, markCancelled }}>{children}</BookingCtx.Provider>;
+  return <BookingCtx.Provider value={{ draft, setDraft, tickets, addTicket, markCancelled, ready }}>{children}</BookingCtx.Provider>;
 }
 
 /**

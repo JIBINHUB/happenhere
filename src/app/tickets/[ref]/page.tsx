@@ -2,7 +2,6 @@
 
 import { use, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
 import { EVENTS, fmtDate, fmtTime, gbp, img } from "@/lib/data";
@@ -33,9 +32,8 @@ function useStartsIn(iso: string) {
 
 export default function PassPage({ params }: { params: Promise<{ ref: string }> }) {
   const { ref } = use(params);
-  const { tickets, markCancelled } = useBooking();
-  const router = useRouter();
-  // Demo fallback so the design can be previewed directly
+  const { tickets, markCancelled, ready } = useBooking();
+  // Sample ticket (BX-TEST-…) so the design can be previewed directly
   const t =
     tickets.find((x) => x.ref === ref) ?? { ref, eventSlug: EVENTS[0].slug, performance: EVENTS[0].startsAt, seats: ["M14", "M13"], label: "2× Royal Circle", totalPence: 19800, name: "" };
   const found = useEvent(t.eventSlug).event;
@@ -46,6 +44,8 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
   const name = ("name" in t && t.name) || "";
   const cancelled = "cancelled" in t && !!t.cancelled;
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelledNow, setCancelledNow] = useState<string | null>(null); // the event title, kept once the ticket is gone
+  const [transferNote, setTransferNote] = useState(false);
   const isDemo = !tickets.some((x) => x.ref === ref);
   const tierName = t.label.replace(/^\d+×\s*/, "").split(",")[0];
   const [saving, setSaving] = useState(false);
@@ -82,6 +82,10 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
     }
     setSaving(false);
   };
+
+  // A real booking that isn't on this phone (cancelled, or booked on another device): never show a sample ticket for it
+  if (cancelledNow !== null) return <CancelledDone title={cancelledNow} />;
+  if (isDemo && !ref.startsWith("BX-TEST")) return <NotOnDevice ready={ready} />;
 
   return (
     <div className="relative isolate min-h-dvh overflow-hidden">
@@ -189,10 +193,11 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
           <button className="flex h-14 items-center justify-center gap-2 rounded-full bg-fg text-[15px] font-semibold text-ink disabled:opacity-60" onClick={save} disabled={saving}>
             <IDownload /> {saving ? "Saving…" : count > 1 ? `Save ${count} tickets` : "Save ticket"}
           </button>
-          <button className="soft-btn flex h-14 items-center justify-center gap-2 rounded-full text-[15px] font-semibold">
+          <button type="button" onClick={() => { setTransferNote(true); setTimeout(() => setTransferNote(false), 3000); }} className="soft-btn flex h-14 items-center justify-center gap-2 rounded-full text-[15px] font-semibold">
             <ISend size={18} /> Transfer
           </button>
         </div>
+        {transferNote && <p role="status" className="mt-3 text-center text-[13px] font-medium text-white">Sending tickets to a friend is coming soon. For now, share the saved ticket picture.</p>}
         {saveError && <p role="alert" className="mt-3 text-center text-[13px] font-medium text-white">{saveError}</p>}
         {!isDemo && (
           <button type="button" onClick={() => setCancelOpen(true)} className="mx-auto mt-4 block text-[13.5px] font-medium text-white/80 underline decoration-white/40 underline-offset-4 hover:text-white">
@@ -200,7 +205,7 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
           </button>
         )}
         </>)}
-        {cancelOpen && <CancelSheet bookingRef={t.ref} title={e.title} onClose={() => setCancelOpen(false)} onDone={() => { markCancelled(t.ref); router.replace("/tickets"); }} />}
+        {cancelOpen && <CancelSheet bookingRef={t.ref} title={e.title} onClose={() => setCancelOpen(false)} email={("email" in t && t.email) || ""} onDone={() => { setCancelledNow(e.title); markCancelled(t.ref); setCancelOpen(false); }} />}
         <p className="mt-3 text-center text-[11.5px] text-fg-3">The QR code holds an opaque reference only — no personal details. Transfers depend on the organiser&apos;s terms.</p>
       </div>
     </div>
@@ -243,8 +248,8 @@ function TicketPhoto({ src, alt }: { src: string; alt: string }) {
 }
 
 /** "Cancel booking": the customer confirms with the email they booked with. */
-function CancelSheet({ bookingRef, title, onClose, onDone }: { bookingRef: string; title: string; onClose: () => void; onDone: () => void }) {
-  const [email, setEmail] = useState("");
+function CancelSheet({ bookingRef, title, email: known, onClose, onDone }: { bookingRef: string; title: string; email: string; onClose: () => void; onDone: () => void }) {
+  const [email, setEmail] = useState(known);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const submit = async (ev: React.FormEvent) => {
@@ -286,6 +291,38 @@ function CancelSheet({ bookingRef, title, onClose, onDone }: { bookingRef: strin
           </div>
         </div>
       </form>
+    </div>
+  );
+}
+
+/** Shown for a ticket link that isn't saved on this phone, for example a cancelled booking. */
+function NotOnDevice({ ready }: { ready: boolean }) {
+  return (
+    <div className="grid min-h-[70vh] place-items-center px-6 text-center">
+      {ready && (
+        <div className="max-w-[340px]">
+          <p className="text-[22px] font-semibold tracking-[-0.02em]">This ticket isn&apos;t here</p>
+          <p className="mt-2 text-[14px] leading-relaxed text-fg-2">It may have been cancelled, or it was booked on another phone. Open the link from the phone you booked with.</p>
+          <div className="mt-6 flex justify-center gap-3">
+            <Link href="/tickets" className="inline-flex h-11 items-center rounded-full bg-fg px-5 text-[14px] font-semibold text-ink">My tickets</Link>
+            <Link href="/discover" className="soft-btn inline-flex h-11 items-center rounded-full px-5 text-[14px] font-semibold">Find events</Link>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Shown straight after a customer cancels: clear confirmation, then where to go next. */
+function CancelledDone({ title }: { title: string }) {
+  return (
+    <div className="grid min-h-[70vh] place-items-center px-6 text-center">
+      <div className="bx-pop max-w-[340px]">
+        <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white/10 text-[26px]" aria-hidden>✓</span>
+        <p className="mt-4 text-[22px] font-semibold tracking-[-0.02em]">Booking cancelled</p>
+        <p className="mt-2 text-[14px] leading-relaxed text-fg-2">Your tickets for {title} no longer work and the seats are back on sale. It&apos;s been removed from this phone.</p>
+        <Link href="/discover" className="mt-6 inline-flex h-11 items-center rounded-full bg-fg px-6 text-[14px] font-semibold text-ink">Find another event</Link>
+      </div>
     </div>
   );
 }
