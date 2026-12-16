@@ -15,9 +15,9 @@ import { fmtDate, fmtTime, type EventItem } from "@/lib/data";
 import { useEvents } from "@/lib/events";
 import { useBooking, type IssuedTicket } from "@/lib/booking";
 import { Photo, Pill } from "@/components/ui";
-import { IClock, ITicket, IX, ICheck } from "@/components/icons";
+import { IBookmark, IClock, IParty, IPlus, ITicket, IX, ICheck } from "@/components/icons";
 
-type Tab = "tickets" | "went";
+type Tab = "tickets" | "went" | "hosting" | "saved" | "joined";
 type Profile = { name: string; bio: string };
 type MyParty = { title: string; cover: string; date?: string; time?: string; href: string };
 
@@ -30,9 +30,18 @@ const read = <T,>(key: string, fallback: T): T => {
   }
 };
 
+const IRepost = ({ size = 22, className }: { size?: number; className?: string }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden className={className} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
+    <path d="M17 3l3 3-3 3" /><path d="M4 11V9.5A3.5 3.5 0 0 1 7.5 6H20" /><path d="M7 21l-3-3 3-3" /><path d="M20 13v1.5a3.5 3.5 0 0 1-3.5 3.5H4" />
+  </svg>
+);
+
 const TABS: { id: Tab; label: string; Icon: (p: { size?: number; className?: string; bold?: boolean }) => React.ReactNode }[] = [
   { id: "tickets", label: "Tickets", Icon: ITicket },
   { id: "went", label: "Went", Icon: IClock },
+  { id: "hosting", label: "Hosting", Icon: IParty },
+  { id: "saved", label: "Saved", Icon: IBookmark },
+  { id: "joined", label: "Joined", Icon: IRepost },
 ];
 
 /** A playful level from how many nights out are on the profile. */
@@ -51,11 +60,15 @@ export default function MyProfile() {
   const [tab, setTab] = useState<Tab>("tickets");
   const [profile, setProfile] = useState<Profile>({ name: "", bio: "" });
   const [editing, setEditing] = useState(false);
+  const [saved, setSaved] = useState<Record<string, boolean>>({});
+  const [choices, setChoices] = useState<Record<string, string>>({});
   const [follows, setFollows] = useState(0);
   const [party, setParty] = useState<MyParty | null>(null);
 
   useEffect(() => {
     setProfile(read("bx.profile", { name: "", bio: "" }));
+    setSaved(read("bx.saved", {}));
+    setChoices(read("hh.story.choices", {}));
     setFollows(Object.values(read<Record<string, boolean>>("bx.follow", {})).filter(Boolean).length + Object.values(read<Record<string, boolean>>("bx.artists", {})).filter(Boolean).length);
     const p = read<MyParty | null>("bx.myParty", null);
     if (p?.href?.startsWith("/invite/") && typeof p.cover === "string") setParty(p);
@@ -68,6 +81,8 @@ export default function MyProfile() {
   const upcoming = mine.filter(({ t }) => new Date(t.performance).getTime() >= now - 6 * 3_600_000);
   const went = mine.filter(({ t }) => new Date(t.performance).getTime() < now - 6 * 3_600_000);
   const next = [...upcoming].sort((a, b) => +new Date(a.t.performance) - +new Date(b.t.performance))[0];
+  const savedEvents = events.filter((e) => saved[e.slug]);
+  const joinedEvents = events.filter((e) => choices[e.slug] === "joined");
 
   const name = profile.name.trim() || "You";
   const saveProfile = (p: Profile) => {
@@ -128,11 +143,11 @@ export default function MyProfile() {
 
       {/* tabs: a floating glass pill, the highlight slides to the chosen one */}
       <div className="sticky top-3 z-20 mt-6">
-        <div role="tablist" aria-label="Profile" className="relative grid grid-cols-2 rounded-full border border-white/12 bg-[rgb(10_9_30/.55)] p-1 shadow-[0_16px_40px_-18px_rgb(0_0_0/.8)] backdrop-blur-xl">
+        <div role="tablist" aria-label="Profile" className="relative grid grid-cols-5 rounded-full border border-white/12 bg-[rgb(10_9_30/.55)] p-1 shadow-[0_16px_40px_-18px_rgb(0_0_0/.8)] backdrop-blur-xl">
           <span
             aria-hidden
             className="absolute bottom-1 top-1 rounded-full bg-white/[0.13] shadow-[inset_0_0_0_1px_rgb(255_255_255/.14)] transition-[left] duration-500 ease-[cubic-bezier(.34,1.3,.64,1)]"
-            style={{ width: "calc((100% - 8px) / 2)", left: `calc(4px + (100% - 8px) / 2 * ${TABS.findIndex((x) => x.id === tab)})` }}
+            style={{ width: "calc((100% - 8px) / 5)", left: `calc(4px + (100% - 8px) / 5 * ${TABS.findIndex((x) => x.id === tab)})` }}
           />
           {TABS.map(({ id, label, Icon }) => {
             const on = tab === id;
@@ -158,6 +173,42 @@ export default function MyProfile() {
           <Grid tall empty={<Empty icon={<IClock size={30} />} title="No nights out yet" text="Events you've been to are kept here, like a scrapbook." href="/discover" cta="Find an event" />}>
             {went.map(({ t, e }) => (
               <Tile key={t.ref} href={`/events/${e.slug}`} e={e} tall badge={<><ICheck size={12} /> Went</>} foot={fmtDate(t.performance, { day: "numeric", month: "short", year: "numeric" })} />
+            ))}
+          </Grid>
+        )}
+        {tab === "hosting" && (
+          <Grid empty={null}>
+            {party && (
+              <Link href={party.href} className="group relative aspect-[4/5] overflow-hidden rounded-[16px] bg-ink-2 ring-1 ring-white/10">
+                <Photo id={party.cover} alt="" w={500} className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-105" />
+                <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgb(0_0_0/.8))]" />
+                <span className="absolute left-2 top-2 rounded-full bg-[linear-gradient(100deg,#7b2ff7,#f012b4)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-white">Host</span>
+                <span className="absolute inset-x-2 bottom-2 text-left">
+                  <span className="line-clamp-2 text-[13px] font-semibold leading-tight text-white">{party.title}</span>
+                  {party.date && <span className="num mt-0.5 block text-[11px] text-white/70">{fmtDate(`${party.date}T${party.time ?? "20:00"}`, { day: "numeric", month: "short" })}</span>}
+                </span>
+              </Link>
+            )}
+            <Link href="/host" className="grid aspect-[4/5] place-items-center rounded-[16px] border border-dashed border-white/25 bg-white/[0.03] text-center transition-colors hover:bg-white/[0.07]">
+              <span className="flex flex-col items-center gap-2 px-2">
+                <span className="grid h-11 w-11 place-items-center rounded-full bg-white/10"><IPlus size={22} /></span>
+                <span className="text-[13px] font-semibold">{party ? "Host another" : "Host a party"}</span>
+                <span className="text-[11px] text-fg-3">Invite, RSVPs, free</span>
+              </span>
+            </Link>
+          </Grid>
+        )}
+        {tab === "saved" && (
+          <Grid empty={<Empty icon={<IBookmark size={30} />} title="Nothing saved" text="Tap the bookmark on any event to keep it here for later." href="/" cta="Browse events" />}>
+            {savedEvents.map((e) => (
+              <Tile key={e.slug} href={`/events/${e.slug}`} e={e} badge={countdown(e.startsAt)} foot={e.city} />
+            ))}
+          </Grid>
+        )}
+        {tab === "joined" && (
+          <Grid empty={<Empty icon={<IRepost size={30} />} title="No joined events" text="Events you join from stories on the home page show up here." href="/" cta="Watch stories" />}>
+            {joinedEvents.map((e) => (
+              <Tile key={e.slug} href={`/events/${e.slug}`} e={e} badge={<><IRepost size={12} /> Joined</>} foot={fmtDate(e.startsAt, { day: "numeric", month: "short" })} />
             ))}
           </Grid>
         )}
