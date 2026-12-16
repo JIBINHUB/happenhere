@@ -14,7 +14,7 @@ import { INVITE_PATH, listParties, loveParty, myCity, type PublicParty } from "@
 import { Photo } from "./ui";
 import { IBookmark, IParty, IPin, IPlus, IShare, IX } from "./icons";
 
-const RED = "#f28b82";
+const RED = "#ff5a24"; // Brittix flame
 
 const Heart = ({ on, size = 24 }: { on: boolean; size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
@@ -125,21 +125,24 @@ export function PartiesNear() {
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 12, opacity: 0 }}
               transition={{ duration: 0.22, ease: [0.2, 0, 0, 1] }}
-              className="absolute inset-x-2 bottom-2 flex max-h-[calc(100dvh-16px)] flex-col overflow-hidden rounded-[28px] bg-[#1e1f24] text-[#e3e3e8] shadow-[0_8px_32px_rgb(0_0_0/.45)] sm:inset-x-auto sm:bottom-auto sm:right-6 sm:top-[84px] sm:max-h-[calc(100dvh-108px)] sm:w-[400px]"
+              className="absolute inset-x-2 bottom-2 flex max-h-[calc(100dvh-16px)] flex-col overflow-hidden rounded-[28px] border border-hair bg-[rgb(20_20_50/.94)] text-fg shadow-[0_24px_60px_-20px_rgb(0_0_0/.8)] backdrop-blur-2xl sm:inset-x-auto sm:bottom-auto sm:right-6 sm:top-[84px] sm:max-h-[calc(100dvh-108px)] sm:w-[400px]"
             >
-              <div className="flex items-center justify-between gap-3 px-6 pb-2 pt-5">
-                <h2 className="text-[22px] font-normal tracking-[-0.01em] text-white">Parties {allUk ? "in the UK" : `near ${city}`}</h2>
-                <button onClick={() => setOpen(false)} aria-label="Close" className="-mr-2 grid h-10 w-10 place-items-center rounded-full text-[#c4c6d0] hover:bg-white/[0.08]"><IX size={20} /></button>
+              <span aria-hidden className="absolute inset-x-8 top-0 h-px bg-[image:var(--aurora)] opacity-70" />
+              <div className="flex items-start justify-between gap-3 px-6 pb-3 pt-6">
+                <h2 className="font-display text-[26px] leading-[1.05]">
+                  Parties<br />
+                  <span className="aurora-text font-normal">{allUk ? "across the UK" : `near ${city}`}</span>
+                </h2>
+                <button onClick={() => setOpen(false)} aria-label="Close" className="-mr-2 grid h-10 w-10 place-items-center rounded-full text-fg-3 hover:bg-tint hover:text-white"><IX size={20} /></button>
               </div>
 
-              <div className="flex gap-2 px-6 pb-3">
+              <div className="flex gap-2 px-6 pb-4">
                 {[[false, "Nearby"], [true, "All UK"]].map(([v, l]) => {
                   const on = allUk === v;
                   return (
                     <button key={String(v)} onClick={() => setAllUk(v as boolean)} aria-pressed={on}
-                      className={clsx("flex h-8 items-center gap-1.5 rounded-[8px] border px-3 text-[13.5px] font-medium transition-colors",
-                        on ? "border-transparent bg-[#3a4a6e] text-[#d8e2ff]" : "border-[#44464f] text-[#c4c6d0] hover:bg-white/[0.06]")}>
-                      {on && <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+                      className={clsx("flex h-9 items-center rounded-full px-4 text-[13.5px] font-medium transition-colors",
+                        on ? "bg-white text-[#111]" : "border border-hair text-fg-2 hover:bg-tint")}>
                       {l as string}
                     </button>
                   );
@@ -158,9 +161,9 @@ export function PartiesNear() {
                   </div>
                 ) : !parties.length ? (
                   <div className="px-8 pb-8 pt-8 text-center">
-                    <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#2b2d34] text-[#a8c7fa]"><IParty size={24} /></span>
-                    <p className="mt-4 text-[16px] text-white">{failed ? "Couldn't load parties" : "No parties yet"}</p>
-                    <p className="mt-1 text-[14px] leading-relaxed text-[#9a9ca6]">{failed ? "Check your connection and try again." : `Parties ${allUk ? "across the UK" : `near ${city}`} will show up here.`}</p>
+                    <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[image:var(--aurora)] p-[2px]"><span className="grid h-full w-full place-items-center rounded-full bg-ink-2"><IParty size={24} /></span></span>
+                    <p className="mt-4 text-[17px] font-semibold">{failed ? "Couldn't load parties" : "No parties yet"}</p>
+                    <p className="mt-1 text-[14px] leading-relaxed text-fg-3">{failed ? "Check your connection and try again." : `Parties ${allUk ? "across the UK" : `near ${city}`} will show up here.`}</p>
                   </div>
                 ) : (
                   <ul className="px-3 pb-2">
@@ -171,9 +174,9 @@ export function PartiesNear() {
                 )}
               </div>
 
-              <div className="flex items-center justify-between gap-3 px-6 pb-5 pt-3">
-                <p className="text-[12px] text-[#9a9ca6]">Only the area is shown</p>
-                <Link href="/host" onClick={() => setOpen(false)} className="flex h-10 items-center gap-2 rounded-full bg-[#a8c7fa] px-5 text-[14px] font-medium text-[#062e6f] transition-colors hover:bg-[#b9d2fb]">
+              <div className="flex items-center justify-between gap-3 border-t border-hair px-6 pb-5 pt-4">
+                <p className="label min-w-0">Area only, no address</p>
+                <Link href="/host" onClick={() => setOpen(false)} className="aurora flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-5 text-[14px] font-semibold transition-transform hover:scale-[1.03] active:scale-[0.98]">
                   <IPlus size={18} />Host a party
                 </Link>
               </div>
@@ -197,20 +200,20 @@ function Row({ p, saved, onSave, onLove, close }: { p: PublicParty; saved: boole
     } catch {}
   };
   return (
-    <li className="group flex items-center gap-4 rounded-[16px] px-3 py-2.5 hover:bg-white/[0.04]">
+    <li className="group flex items-center gap-4 rounded-[18px] px-3 py-2.5 transition-colors hover:bg-tint">
       <Link href={href} onClick={close} className="flex min-w-0 flex-1 items-center gap-4">
         <Photo id={p.cover} alt="" w={160} h={160} className="h-14 w-14 shrink-0 rounded-[12px]" />
         <span className="min-w-0">
-          <span className="block truncate text-[15px] text-white">{p.title}</span>
-          <span className="block truncate text-[13px] text-[#9a9ca6]">{p.area.split(",")[0]} · {when(p)}</span>
-          <span className="block text-[12px] text-[#7d808a]">{p.kind || "Party"} · {ago(p.created_at)} ago</span>
+          <span className="block truncate text-[15px] font-semibold">{p.title}</span>
+          <span className="block truncate text-[13px] text-fg-3">{p.area.split(",")[0]} · {when(p)}</span>
+          <span className="label mt-0.5 block text-[9.5px] text-[#bda4ff]">{p.kind || "Party"} · {ago(p.created_at)} ago</span>
         </span>
       </Link>
       <div className="flex shrink-0 items-center">
-        <button onClick={share} aria-label={`Share ${p.title}`} className="hidden h-9 w-9 place-items-center rounded-full text-[#c4c6d0] hover:bg-white/[0.08] group-hover:grid"><IShare size={18} /></button>
-        <button onClick={onSave} aria-pressed={saved} aria-label={`${saved ? "Unsave" : "Save"} ${p.title}`} className={clsx("h-9 w-9 place-items-center rounded-full text-[#c4c6d0] hover:bg-white/[0.08]", saved ? "grid" : "hidden group-hover:grid")}><IBookmark size={18} bold={saved} /></button>
+        <button onClick={share} aria-label={`Share ${p.title}`} className="hidden h-9 w-9 place-items-center rounded-full text-fg-3 hover:bg-tint hover:text-white group-hover:grid"><IShare size={18} /></button>
+        <button onClick={onSave} aria-pressed={saved} aria-label={`${saved ? "Unsave" : "Save"} ${p.title}`} className={clsx("h-9 w-9 place-items-center rounded-full text-fg-3 hover:bg-tint hover:text-white", saved ? "grid" : "hidden group-hover:grid")}><IBookmark size={18} bold={saved} /></button>
         <button onClick={onLove} aria-pressed={p.loved} aria-label={`${p.loved ? "Unlove" : "Love"} ${p.title}, ${p.loves} ${p.loves === 1 ? "love" : "loves"}`}
-          className={clsx("flex h-9 items-center gap-1 rounded-full px-2.5 text-[13px] hover:bg-white/[0.08]", p.loved ? "text-[#f28b82]" : "text-[#c4c6d0]")}>
+          className={clsx("flex h-9 items-center gap-1 rounded-full px-2.5 text-[13px] hover:bg-white/[0.08]", p.loved ? "bg-flame/15 text-flame-2" : "text-fg-3")}>
           <motion.span key={String(p.loved)} initial={{ scale: p.loved ? 0.6 : 1 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 600, damping: 15 }} className="grid">
             <Heart on={p.loved} size={18} />
           </motion.span>
