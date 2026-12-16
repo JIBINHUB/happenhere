@@ -20,22 +20,22 @@ export function GetApp() {
         <div className="relative z-10 text-center">
           <Wordmark className="mx-auto h-7 w-auto text-white md:h-9" />
           <p className="mt-5 text-[14px] text-white/85 md:text-[17px]">Coming to iPhone and Android</p>
-          <h2 id="get-app" className="mx-auto mt-3 max-w-[900px] text-[44px] font-bold leading-[1.02] tracking-[-0.04em] md:text-[92px]">
+          <h2 id="get-app" className="mx-auto mt-3 max-w-[900px] text-[38px] font-bold leading-[1.04] tracking-[-0.04em] sm:text-[52px] md:text-[72px] lg:text-[92px]">
             Get the Brittix app
           </h2>
-          <span className="mt-3 inline-block -rotate-[4deg] rounded-[18px] bg-[#0b1230] px-6 pb-3 pt-1.5 text-[42px] font-extrabold leading-none tracking-[-0.03em] shadow-[0_16px_30px_-12px_rgb(0_0_0/.5)] md:rounded-[26px] md:px-9 md:pb-4 md:pt-2.5 md:text-[80px]">
+          <span className="mt-3 inline-block -rotate-[4deg] rounded-[18px] bg-[#0b1230] px-5 pb-2.5 pt-1 text-[34px] font-extrabold leading-none tracking-[-0.03em] shadow-[0_16px_30px_-12px_rgb(0_0_0/.5)] sm:text-[44px] md:rounded-[22px] md:px-8 md:pb-3.5 md:pt-2 md:text-[62px] lg:rounded-[26px] lg:px-9 lg:text-[80px]">
             soon!
           </span>
 
-          <div className="mt-9 flex flex-wrap justify-center gap-3 md:mt-12 md:gap-5">
+          <div className="mx-auto mt-8 flex max-w-[250px] flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center md:mt-10 md:gap-5">
             <StoreBadge store="google" />
             <StoreBadge store="apple" />
           </div>
         </div>
 
         {/* lower half: QR on the left, phone on the right */}
-        <div className="relative z-10 mt-6 h-[260px] md:mt-14 md:h-[540px]">
-          <div className="absolute bottom-8 left-1 z-10 hidden md:bottom-12 md:left-8 md:block">
+        <div className="relative z-10 mt-4 h-[250px] sm:h-[330px] md:mt-8 md:h-[420px] lg:mt-14 lg:h-[540px]">
+          <div className="absolute bottom-12 left-8 z-10 hidden lg:block">
             <p className="relative pl-6 text-[15px] font-semibold md:text-[22px]">Scan to open Brittix</p>
             <svg aria-hidden width="92" height="58" viewBox="0 0 92 58" fill="none" className="ml-3 mt-0.5 h-[44px] w-auto md:h-[58px]">
               <path d="M8 2c-4 10-2 22 10 26 12 4 32 6 44-2 10-7-4-18-16-10-10 7-20 18-32 30" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
@@ -57,11 +57,11 @@ function StoreBadge({ store }: { store: "apple" | "google" }) {
   return (
     <button type="button" onClick={() => { setAsked(true); setTimeout(() => setAsked(false), 2400); }}
       aria-label={`${name}: coming soon`}
-      className="flex h-[60px] items-center gap-3 rounded-full border-2 border-white/90 bg-black pl-6 pr-8 text-left transition-transform duration-300 hover:-translate-y-0.5 active:scale-[0.98] md:h-[76px] md:gap-4 md:pl-8 md:pr-11">
+      className="flex h-[56px] items-center justify-center gap-3 rounded-full border-2 border-white/90 bg-black px-6 text-left transition-transform duration-300 hover:-translate-y-0.5 active:scale-[0.98] sm:justify-start sm:pr-8 lg:h-[76px] lg:gap-4 lg:pl-8 lg:pr-11">
       {store === "apple" ? <AppleMark /> : <PlayMark />}
       <span className="leading-none">
-        <span className="block text-[10px] font-medium uppercase tracking-[0.06em] text-white md:text-[12.5px]" aria-live="polite">{asked ? "Opening soon" : "Coming soon to"}</span>
-        <span className="mt-1 block text-[21px] font-medium tracking-[-0.01em] text-white md:text-[28px]">{name}</span>
+        <span className="block text-[10px] font-medium uppercase tracking-[0.06em] text-white lg:text-[12.5px]" aria-live="polite">{asked ? "Opening soon" : "Coming soon to"}</span>
+        <span className="mt-1 block text-[20px] font-medium tracking-[-0.01em] text-white lg:text-[28px]">{name}</span>
       </span>
     </button>
   );
@@ -69,7 +69,7 @@ function StoreBadge({ store }: { store: "apple" | "google" }) {
 
 function AppleMark() {
   return (
-    <svg viewBox="0 0 384 470" aria-hidden className="h-[28px] w-auto shrink-0 md:h-[36px]">
+    <svg viewBox="0 0 384 470" aria-hidden className="h-[26px] w-auto shrink-0 lg:h-[36px]">
       <path fill="#fff" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z" />
     </svg>
   );
@@ -78,7 +78,7 @@ function AppleMark() {
 /** Play triangle drawn as a white outline, like the poster */
 function PlayMark() {
   return (
-    <svg viewBox="0 0 40 44" aria-hidden className="h-[28px] w-auto shrink-0 md:h-[36px]" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinejoin="round">
+    <svg viewBox="0 0 40 44" aria-hidden className="h-[26px] w-auto shrink-0 lg:h-[36px]" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinejoin="round">
       <path d="M4 3.5v37a1 1 0 0 0 1.5.9l32-18.5a1 1 0 0 0 0-1.8l-32-18.5A1 1 0 0 0 4 3.5z" />
       <path d="M4.5 3.5L26 25M4.5 40.5L26 19" />
     </svg>
@@ -110,7 +110,7 @@ const SCREEN = "matrix3d(0.46361503,-0.24532482,0,0.00001693,0.29593519,0.295782
 
 function Phone() {
   return (
-    <div aria-hidden className="pointer-events-none absolute bottom-0 right-0 h-[863px] w-[1151px] origin-bottom-right scale-[0.37] sm:scale-[0.6] md:scale-[0.78] lg:scale-[0.82]">
+    <div aria-hidden className="pointer-events-none absolute bottom-0 right-0 h-[863px] w-[1151px] origin-bottom-right scale-[0.37] sm:scale-[0.5] md:scale-[0.64] lg:scale-[0.82]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/brittix-phone.png" alt="" width={1151} height={863} className="absolute inset-0 h-full w-full" />
       <div className="absolute left-0 top-0 h-[2418px] w-[1000px] origin-top-left" style={{ transform: SCREEN }}>
