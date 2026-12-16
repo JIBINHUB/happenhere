@@ -427,26 +427,33 @@ a, button, [role="button"], [role="tab"], label, summary { touch-action: manipul
 /* buttons inside list rows on phones: slightly narrower so a row's buttons fit on one line */
 @media (max-width: 639px) { .bx-quiet li button.rounded-full:not([data-tab]), .bx-quiet li a.rounded-full { padding: 0 13px; } }
 
-/* Event page buy bar, Apple style: frosted material with a hairline edge, capsule button */
-.bx-apple-bar {
-  background: rgb(28 28 30 / 0.72); color: #fff;
-  -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
-  border-top: 0.5px solid rgb(255 255 255 / 0.14);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+/* Event page buy bar, Google style: solid tonal surface, rounded top on phones (like a Google bottom sheet) */
+.bx-gbar {
+  background: #1e1f2e; color: #e3e3e3; border-radius: 24px 24px 0 0;
+  box-shadow: 0 -2px 6px 2px rgb(0 0 0 / .15), 0 -1px 2px rgb(0 0 0 / .3);
+  font-family: "Google Sans", "Google Sans Text", Roboto, system-ui, sans-serif;
 }
-@media (min-width: 1024px) {
-  .bx-apple-bar { border: 0.5px solid rgb(255 255 255 / 0.14); border-radius: 22px; box-shadow: 0 12px 40px -12px rgb(0 0 0 / .55); }
+@media (min-width: 1024px) { .bx-gbar { border-radius: 28px; box-shadow: 0 4px 8px 3px rgb(0 0 0 / .15), 0 1px 3px rgb(0 0 0 / .3); } }
+/* Filled button with leading icon, hover layer and tap ripple */
+.bx-gbtn {
+  position: relative; overflow: hidden; isolation: isolate; flex-shrink: 0;
+  display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 24px 0 18px; border-radius: 24px;
+  background: #ff5a24; color: #fff; font-size: 15px; font-weight: 500; letter-spacing: 0.1px;
+  -webkit-tap-highlight-color: transparent; transition: box-shadow .2s;
 }
-.bx-apple-btn {
-  flex-shrink: 0; height: 44px; padding: 0 22px; border-radius: 999px;
-  background: #ff5a24; color: #fff; font-size: 16px; font-weight: 600; letter-spacing: -0.01em;
-  -webkit-tap-highlight-color: transparent; transition: transform .2s cubic-bezier(.3,.7,.4,1), filter .2s, opacity .15s;
+@media (min-width: 1024px) { .bx-gbtn { height: 52px; padding: 0 28px 0 22px; border-radius: 26px; font-size: 16px; } }
+.bx-gbtn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #fff; opacity: 0; transition: opacity .15s; }
+.bx-gbtn:hover { box-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 1px 3px 1px rgb(0 0 0 / .15); }
+.bx-gbtn:hover::before { opacity: .08; }
+.bx-gbtn:focus-visible { outline: 2px solid #ffb59b; outline-offset: 2px; }
+.bx-gbtn:focus-visible::before, .bx-gbtn:active::before { opacity: .12; }
+.bx-gbtn::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 180%; aspect-ratio: 1; z-index: -1; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 30%, transparent 62%); opacity: 0; transform: translate(-50%, -50%) scale(.15);
+  transition: transform .45s cubic-bezier(.2,0,0,1), opacity .5s;
 }
-.bx-apple-btn:hover { filter: brightness(1.07); }
-.bx-apple-btn:active { transform: scale(.96); opacity: .85; }
-.bx-apple-btn:focus-visible { outline: 3px solid rgb(255 90 36 / .5); outline-offset: 2px; }
-@media (min-width: 1024px) { .bx-apple-btn { height: 48px; padding: 0 28px; font-size: 17px; } }
-@media (prefers-reduced-motion: reduce) { .bx-apple-btn { transition: none; } }
+.bx-gbtn:active::after { opacity: .2; transform: translate(-50%, -50%) scale(1); transition: transform .25s cubic-bezier(.2,0,0,1), opacity 0s; }
+@media (prefers-reduced-motion: reduce) { .bx-gbtn::after { display: none; } }
 
 /* Google-style (Material 3) chip */
 .bx-m3-chip {

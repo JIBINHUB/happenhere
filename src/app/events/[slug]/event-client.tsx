@@ -73,17 +73,20 @@ export function TicketCta({ event, fromPence, scarce }: { event: EventItem; from
   return (
     <>
       <div className="bx-cta fixed inset-x-0 bottom-0 z-40 lg:left-auto lg:right-8 lg:bottom-6 lg:w-[calc(50%-52px)] lg:max-w-[580px]">
-        {/* Apple-style buy bar: frosted material, one clear price line, capsule button */}
-        <div className="bx-apple-bar flex items-center justify-between gap-4 px-5 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 lg:py-3.5 lg:pl-6 lg:pr-3.5">
+        {/* Google-style buy bar (like Google Play's install bar): solid surface, rounded top on phones, filled pill button */}
+        <div className="bx-gbar flex items-center justify-between gap-4 px-5 pb-[max(14px,env(safe-area-inset-bottom))] pt-4 lg:py-3.5 lg:pl-6 lg:pr-3.5">
           <div className="min-w-0">
-            <p className="num whitespace-nowrap text-[19px] font-semibold leading-[24px] tracking-[-0.02em] text-white">
-              {fromPence === 0 ? "Free" : <><span className="text-[15px] font-normal tracking-[-0.01em] text-white/60">From </span>{gbp(fromPence)}</>}
+            <p className="num whitespace-nowrap text-[20px] font-medium leading-[26px] text-[#e3e3e3]">
+              {fromPence === 0 ? "Free" : <><span className="text-[14px] font-normal tracking-[0.25px] text-[#c4c7c5]">From </span>{gbp(fromPence)}</>}
             </p>
-            <p className="mt-0.5 truncate text-[13px] leading-[18px] tracking-[-0.01em] text-white/55">
-              {fromPence > 0 && "per person"}{fromPence > 0 && scarce && " · "}{scarce && <span className="font-medium text-[#ff9f0a]">{scarce}</span>}
+            <p className="mt-0.5 truncate text-[13px] leading-[18px] tracking-[0.25px] text-[#c4c7c5]">
+              {fromPence > 0 && "per person"}{fromPence > 0 && scarce && " · "}{scarce && <span className="font-medium text-[#ffb59b]">{scarce}</span>}
             </p>
           </div>
-          <button type="button" onClick={go} className="bx-apple-btn">Get Tickets</button>
+          <button type="button" onClick={go} className="bx-gbtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2 2 0 0 0 0-4z" /><path stroke="currentColor" strokeWidth="2" strokeDasharray="2 2.2" d="M14 7v10" /></svg>
+            Get tickets
+          </button>
         </div>
       </div>
 
