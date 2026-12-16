@@ -359,3 +359,12 @@ html[data-flow="seats"] .bx-row { animation: bx-row-in 0.5s cubic-bezier(0.22, 1
 @keyframes bx-shimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
 @media (prefers-reduced-motion: reduce) { .bx-shimmer { animation: none; } }
 
+/* Sections fade and rise in as they scroll into view (added by SmoothScroll) */
+.bx-reveal { opacity: 0; transform: translateY(42px) scale(.985); filter: blur(8px); transition: opacity .9s cubic-bezier(.16,1,.3,1), transform 1.1s cubic-bezier(.16,1,.3,1), filter .9s cubic-bezier(.16,1,.3,1); will-change: opacity, transform; }
+.bx-reveal.is-in { opacity: 1; transform: none; filter: none; will-change: auto; }
+
+/* Party radar: the sonar beam */
+.bx-radar-sweep { background: conic-gradient(from 0deg, rgb(91 140 255 / .38), rgb(91 140 255 / 0) 22%, transparent); animation: bx-sweep 3.2s linear infinite; mask: radial-gradient(circle, #000 69%, transparent 70.5%); }
+@keyframes bx-sweep { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .bx-radar-sweep { animation: none; } }
+

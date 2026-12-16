@@ -159,6 +159,10 @@ export function SeatDesigner({ title, start, lockedZones, zoneNotes, locked, onS
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [adding, setAdding] = useState(false);
+  /** What a tap on a seat does: select it, take it out / put it back, or make it a wheelchair space */
+  const [tool, setTool] = useState<"select" | "remove" | "wheelchair">("select");
+  /** seats painted in this drag (remove / wheelchair tools), applied together when the mouse lets go */
+  const [paint, setPaint] = useState<Set<string>>(new Set());
 
   const compiled = useMemo(() => compileSeatMap(map), [map]);
   const zoneOf = useCallback((id: string) => map.zones.find((z) => z.id === id), [map.zones]);
@@ -308,15 +312,68 @@ export function SeatDesigner({ title, start, lockedZones, zoneNotes, locked, onS
     setPicked(new Set(rowSeatIds({ ...row, name: clean })));
   };
 
+  /* Remove and wheelchair tools: tap a seat, or drag across seats, to flip them */
+  const flip = (seatIds: string[]) => {
+    if (!seatIds.length) return;
+    if (tool === "remove") {
+      const first = seatIds[0];
+      const putBackNow = removed.has(first);
+      const ok = seatIds.filter((id) => !locked.has(id));
+      const skipped = seatIds.length - ok.length;
+      if (putBackNow) update({ ...map, removed: map.removed.filter((x) => !ok.includes(x)) }, `${plural(ok.length, "seat")} put back.`);
+      else if (ok.length) update({ ...map, removed: [...new Set([...map.removed, ...ok])], accessible: map.accessible.filter((x) => !ok.includes(x)) },
+        `${plural(ok.length, "seat")} taken out.${skipped ? ` ${plural(skipped, "booked seat")} left in.` : ""}`);
+      else setMsg({ text: "Booked seats can't be taken out." });
+    } else if (tool === "wheelchair") {
+      const live = seatIds.filter((id) => !removed.has(id));
+      const on = !map.accessible.includes(seatIds[0]);
+      update({ ...map, accessible: on ? [...new Set([...map.accessible, ...live])] : map.accessible.filter((x) => !seatIds.includes(x)) },
+        on ? `${plural(live.length, "wheelchair space")} marked.` : `${plural(seatIds.length, "seat")} set back to normal.`);
+    }
+  };
+  /** One seat more or fewer at the end of a row */
+  const growRow = (name: string, by: 1 | -1) => {
+    const next = { ...map, sections: map.sections.map((s) => ({ ...s, rows: s.rows.map((r) => (r.name === name ? resizeRow(r, Math.max(1, Math.min(80, rowTotal(r) + by))) : r)) })) };
+    reshape(next, by > 0 ? `Seat added to row ${name}.` : `Seat removed from row ${name}.`);
+  };
+  /** A new row at the back of a section, the same as its last row */
+  const addRowTo = (sec: SeatSectionDef) => {
+    const last = sec.rows[sec.rows.length - 1];
+    const name = nextName(lastName(map), usedNames(map));
+    const row = last ? { ...structuredClone(last), name } : makeRow(name, 12, 1, "ltr");
+    update({ ...map, sections: map.sections.map((s) => (s.id === sec.id ? { ...s, rows: [...s.rows, row] } : s)) }, `Row ${name} added to ${sec.name}.`);
+  };
+  /** Take the back row out of a section */
+  const dropRowFrom = (sec: SeatSectionDef) => {
+    if (sec.rows.length <= 1) return setMsg({ text: `${sec.name} needs at least one row. Delete the section instead.` });
+    setRows(sec, sec.rows.length - 1);
+  };
+
   /* Drag a box over seats to select many */
   const canvasRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; add: boolean; moved: boolean } | null>(null);
   const [box, setBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  const painting = useRef(false);
+  const seatAt = (x: number, y: number) => (document.elementFromPoint(x, y) as HTMLElement | null)?.closest<HTMLElement>("[data-seat]")?.dataset.seat;
   const onPointerDown = (e: React.PointerEvent) => {
+    if (tool !== "select") {
+      if (e.button !== 0 || e.pointerType === "touch") return;
+      const id = seatAt(e.clientX, e.clientY);
+      if (!id) return;
+      e.preventDefault();
+      painting.current = true;
+      setPaint(new Set([id]));
+      return;
+    }
     if (e.button !== 0 || e.pointerType === "touch" || (e.target as HTMLElement).closest("button,input,select")) return;
     drag.current = { x: e.clientX, y: e.clientY, add: e.shiftKey || e.metaKey || e.ctrlKey, moved: false };
   };
   const onPointerMove = (e: React.PointerEvent) => {
+    if (painting.current) {
+      const id = seatAt(e.clientX, e.clientY);
+      if (id) setPaint((p) => (p.has(id) ? p : new Set(p).add(id)));
+      return;
+    }
     const d = drag.current, el = canvasRef.current;
     if (!d || !el) return;
     if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return;
@@ -325,6 +382,13 @@ export function SeatDesigner({ title, start, lockedZones, zoneNotes, locked, onS
     setBox({ x: Math.min(d.x, e.clientX) - r.left + el.scrollLeft, y: Math.min(d.y, e.clientY) - r.top + el.scrollTop, w: Math.abs(e.clientX - d.x), h: Math.abs(e.clientY - d.y) });
   };
   const onPointerUp = (e: React.PointerEvent) => {
+    if (painting.current) {
+      painting.current = false;
+      const list = [...paint];
+      setPaint(new Set());
+      flip(list);
+      return;
+    }
     const d = drag.current, el = canvasRef.current;
     drag.current = null;
     setBox(null);
@@ -528,7 +592,20 @@ export function SeatDesigner({ title, start, lockedZones, zoneNotes, locked, onS
 
         {/* Live plan */}
         <div className="min-w-0 space-y-3">
-          <p className="text-[12.5px] text-fg-2">Tap a seat, a row letter or a section name. Drag across seats to select many. <span className="text-fg-3">Shift adds more · Esc clears</span></p>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex rounded-full border border-hair bg-tint p-1" role="radiogroup" aria-label="What tapping a seat does">
+              {([["select", "Select", <ISeat key="s" size={15} />], ["remove", "Remove / restore", <IGap key="g" size={15} />], ["wheelchair", "Wheelchair", <IWheelchair key="w" size={15} />]] as const).map(([k, label, icon]) => (
+                <button key={k} type="button" role="radio" aria-checked={tool === k} onClick={() => { setTool(k); setPicked(new Set()); }}
+                  className={clsx("flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors", tool === k ? "bg-white text-[#111]" : "text-fg-2 hover:text-white")}>
+                  {icon}{label}
+                </button>
+              ))}
+            </div>
+            <p className="text-[12.5px] text-fg-3">
+              {tool === "select" ? "Tap seats, a row letter or a section name, or drag a box. Shift adds more." : tool === "remove" ? "Tap or drag across seats to take them out. Tap a taken-out seat to put it back." : "Tap or drag across seats to make them wheelchair spaces. Tap again to undo."}
+              {" "}Use − / + at the end of a row to change its seats.
+            </p>
+          </div>
           <div ref={canvasRef} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp}
             className="no-scrollbar relative select-none overflow-auto rounded-[26px] border border-hair px-4 pb-8 pt-6 md:px-8"
             style={{ backgroundColor: "rgb(14 14 52 / 0.7)", backgroundImage: "radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px)", backgroundSize: "18px 18px" }}>
@@ -573,6 +650,7 @@ export function SeatDesigner({ title, start, lockedZones, zoneNotes, locked, onS
                           );
                           return (
                             <div key={row.row} className="flex items-center justify-center gap-2.5">
+                              <span aria-hidden className="w-12 shrink-0" />
                               {pill}
                               <div className="flex gap-3.5">
                                 {row.blocks!.map((b, bi) => "label" in b ? (
@@ -585,13 +663,19 @@ export function SeatDesigner({ title, start, lockedZones, zoneNotes, locked, onS
                                       const out = !!st.hidden;
                                       const booked = locked.has(st.id);
                                       return (
-                                        <button key={st.id} type="button" data-seat={st.id} onClick={(e) => (e.shiftKey ? pickMany([st.id], true) : toggle(st.id))}
+                                        <button key={st.id} type="button" data-seat={st.id} onClick={(e) => {
+                                            if (tool === "select") return e.shiftKey ? pickMany([st.id], true) : toggle(st.id);
+                                            // mouse taps were applied on pointer up; this is for touch
+                                            if ((e.nativeEvent as PointerEvent).pointerType === "touch" || e.detail === 0) flip([st.id]);
+                                          }}
                                           title={`${st.id}${out ? " · taken out" : st.accessible ? " · wheelchair space" : ""}${st.state === "sold" ? " · sold before Brittix" : ""}${booked ? " · booked by a customer" : ""}`}
                                           aria-label={`Seat ${st.id}${out ? ", taken out" : st.accessible ? ", wheelchair space" : ""}${booked ? ", booked" : ""}`}
                                           aria-pressed={isPicked}
                                           className={clsx("num relative grid h-6 w-6 shrink-0 place-items-center rounded-t-[8px] rounded-b-[4px] text-[8.5px] font-semibold transition-transform duration-100 hover:scale-110",
                                             out ? "border border-dashed border-white/25 text-white/35" : st.accessible ? "bg-white" : "text-[#111]",
-                                            isPicked && "z-10 scale-[1.18] ring-2 ring-white ring-offset-2 ring-offset-[#12123a]")}
+                                            isPicked && "z-10 scale-[1.18] ring-2 ring-white ring-offset-2 ring-offset-[#12123a]",
+                                            paint.has(st.id) && "z-10 scale-[1.15] ring-2 ring-sun ring-offset-1 ring-offset-[#12123a]",
+                                            tool !== "select" && "cursor-crosshair")}
                                           style={out ? undefined : st.accessible ? { color } : { background: color, opacity: st.state === "sold" ? 0.45 : 1 }}>
                                           {out ? <IX size={10} /> : st.accessible ? <IWheelchair size={14} /> : st.number}
                                           {booked && !out && <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full border border-[#12123a] bg-sun" />}
@@ -602,13 +686,24 @@ export function SeatDesigner({ title, start, lockedZones, zoneNotes, locked, onS
                                 ))}
                               </div>
                               {pill}
+                              <span className="flex shrink-0 overflow-hidden rounded-full bg-white/[0.06] text-[13px] leading-none">
+                                <button type="button" onClick={() => growRow(row.row, -1)} aria-label={`One seat fewer in row ${row.row}`} title="Remove a seat" className="grid h-6 w-6 place-items-center text-fg-3 hover:bg-white/15 hover:text-white">−</button>
+                                <button type="button" onClick={() => growRow(row.row, 1)} aria-label={`One seat more in row ${row.row}`} title="Add a seat" className="grid h-6 w-6 place-items-center text-fg-3 hover:bg-white/15 hover:text-white">+</button>
+                              </span>
                             </div>
                           );
                         })}
                       </div>
+                      <div className="mt-2.5 flex justify-center gap-2">
+                        <button type="button" onClick={() => addRowTo(sec)} className="flex items-center gap-1 rounded-full border border-dashed border-white/25 px-3 py-1 text-[12px] text-fg-2 hover:border-white/50 hover:text-white"><IPlus size={12} />Add row</button>
+                        {sec.rows.length > 1 && <button type="button" onClick={() => dropRowFrom(sec)} className="rounded-full px-3 py-1 text-[12px] text-fg-3 hover:bg-white/10 hover:text-white">Remove back row</button>}
+                      </div>
                     </section>
                   );
                 })}
+              </div>
+              <div className="mt-5 flex justify-center">
+                <button type="button" onClick={() => { setAdding(true); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="flex items-center gap-1.5 rounded-full bg-white/[0.08] px-4 py-2 text-[13px] font-semibold hover:bg-white/[0.14]"><IPlus size={14} />Add section</button>
               </div>
             </div>
             {box && <div className="pointer-events-none absolute rounded-[6px] border border-white/70 bg-white/10" style={{ left: box.x, top: box.y, width: box.w, height: box.h }} />}
