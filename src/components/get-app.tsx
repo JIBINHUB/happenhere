@@ -16,9 +16,6 @@ export function GetApp() {
   return (
     <section aria-labelledby="get-app" className="mt-20 md:mt-28">
       <div className="relative isolate overflow-hidden rounded-[32px] px-5 pt-12 text-white md:px-12 md:pt-16" style={{ background: BLUE }}>
-        {/* soft light sweep behind the lower half, like a horizon */}
-        <div aria-hidden className="pointer-events-none absolute -left-[20%] top-[52%] -z-10 h-[140%] w-[140%] rounded-[50%] bg-white/[0.07]" />
-        <div aria-hidden className="pointer-events-none absolute -left-[10%] top-[60%] -z-10 h-[140%] w-[120%] rounded-[50%] bg-white/[0.06]" />
 
         <div className="relative z-10 text-center">
           <Wordmark className="mx-auto h-7 w-auto text-white md:h-9" />
@@ -37,8 +34,8 @@ export function GetApp() {
         </div>
 
         {/* lower half: QR on the left, phone on the right */}
-        <div className="relative mt-10 h-[330px] md:mt-14 md:h-[430px]">
-          <div className="absolute bottom-8 left-1 z-10 md:bottom-12 md:left-8">
+        <div className="relative z-10 mt-6 h-[260px] md:mt-14 md:h-[540px]">
+          <div className="absolute bottom-8 left-1 z-10 hidden md:bottom-12 md:left-8 md:block">
             <p className="relative pl-6 text-[15px] font-semibold md:text-[22px]">Scan to open Brittix</p>
             <svg aria-hidden width="92" height="58" viewBox="0 0 92 58" fill="none" className="ml-3 mt-0.5 h-[44px] w-auto md:h-[58px]">
               <path d="M8 2c-4 10-2 22 10 26 12 4 32 6 44-2 10-7-4-18-16-10-10 7-20 18-32 30" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
@@ -47,8 +44,8 @@ export function GetApp() {
             <SiteQR />
             <p className="mt-4 text-[13px] font-medium text-white/85 md:mt-6 md:text-[16px]">brittix.com</p>
           </div>
-          <Phone />
         </div>
+        <Phone />
       </div>
     </section>
   );
@@ -104,100 +101,62 @@ function SiteQR() {
 }
 
 /**
- * The top corner of a tilted phone, drawn to look real: brushed titanium frame with highlights,
- * side buttons and antenna lines, a black glass bezel, Dynamic Island, a status bar, a soft
- * wallpaper and a glare across the glass. Its home screen shows the Brittix app icon.
+ * A real phone photo (made with Gemini, on the same Brittix blue) sitting in the card's corner.
+ * Its screen is empty in the photo; the home screen below is laid onto the glass in perspective
+ * (matrix3d maps a flat 1000 × 2418 screen onto the photo's screen corners), so the Brittix app
+ * and the other apps look like they're really on the phone.
  */
+const SCREEN = "matrix3d(0.46361503,-0.24532482,0,0.00001693,0.29593519,0.29578219,0,-0.00005688,0,0,1,0,234,406,0,1)";
+
 function Phone() {
   return (
-    <div aria-hidden className="pointer-events-none absolute left-[47%] top-[40px] h-[560px] w-[520px] origin-top-left max-md:scale-[0.6] md:left-[36%] md:top-[95px] md:h-[700px] md:w-[780px]">
-      <div className="absolute inset-0 origin-top-left -rotate-[12deg]">
-        {/* shadow on the poster */}
-        <div className="absolute inset-0 translate-x-6 translate-y-10 rounded-[110px] bg-black/45 blur-[40px]" />
-        {/* side buttons (action + volume) */}
-        <span className="absolute -left-[7px] top-[150px] h-[52px] w-[10px] rounded-l-[4px] bg-gradient-to-r from-[#5d616b] via-[#d4d7dd] to-[#8b8f98] md:top-[190px] md:h-[64px]" />
-        <span className="absolute -left-[7px] top-[240px] h-[92px] w-[10px] rounded-l-[4px] bg-gradient-to-r from-[#5d616b] via-[#d4d7dd] to-[#8b8f98] md:top-[290px] md:h-[112px]" />
-        <span className="absolute -left-[7px] top-[350px] h-[92px] w-[10px] rounded-l-[4px] bg-gradient-to-r from-[#5d616b] via-[#d4d7dd] to-[#8b8f98] md:top-[420px] md:h-[112px]" />
-        {/* titanium frame */}
-        <div className="absolute inset-0 rounded-[96px] p-[9px] md:rounded-[118px] md:p-[11px]"
-          style={{
-            background: "linear-gradient(135deg,#fbfbfd 0%,#c9ccd3 9%,#7c808a 22%,#e6e8ec 34%,#9a9ea8 52%,#cfd2d8 70%,#6e727c 88%,#b9bcc4 100%)",
-            boxShadow: "inset 0 2px 2px rgb(255 255 255/.9), inset 0 -2px 3px rgb(0 0 0/.35), inset 2px 0 2px rgb(255 255 255/.5), 0 1px 0 rgb(255 255 255/.25)",
-          }}>
-          {/* antenna lines in the frame */}
-          <span className="absolute left-[150px] top-0 h-[11px] w-[6px] bg-[#4a4d55]/70 md:left-[210px]" />
-          <span className="absolute left-0 top-[120px] h-[6px] w-[11px] bg-[#4a4d55]/70 md:top-[150px]" />
-          {/* inner polished lip */}
-          <div className="h-full w-full rounded-[88px] bg-gradient-to-br from-[#2b2c31] to-[#050506] p-[2px] md:rounded-[108px]">
-            {/* black glass bezel */}
-            <div className="h-full w-full rounded-[86px] bg-[#050507] p-[13px] md:rounded-[106px] md:p-[17px]">
-              {/* screen */}
-              <div className="relative h-full w-full overflow-hidden rounded-[74px] md:rounded-[90px]"
-                style={{ background: "radial-gradient(120% 90% at 15% 10%,#1c2a7a 0%,transparent 55%),radial-gradient(90% 70% at 85% 35%,#6b2a8f 0%,transparent 60%),radial-gradient(80% 60% at 40% 95%,#ff5a24 0%,transparent 60%),#0b0d1f" }}>
-                {/* Dynamic Island */}
-                <span className="absolute left-1/2 top-[22px] h-[36px] w-[124px] -translate-x-1/2 rounded-full bg-black md:top-[28px] md:h-[46px] md:w-[160px]">
-                  <span className="absolute right-[14px] top-1/2 h-[14px] w-[14px] -translate-y-1/2 rounded-full bg-[#0d1530] ring-2 ring-[#111] md:h-[18px] md:w-[18px]" />
-                </span>
-                {/* status bar */}
-                <p className="absolute left-[64px] top-[28px] text-[22px] font-semibold tracking-[-0.01em] text-white md:left-[86px] md:top-[34px] md:text-[28px]">9:41</p>
-                <div className="absolute right-[60px] top-[32px] flex items-end gap-[6px] md:right-[80px] md:top-[40px]">
-                  {[8, 12, 16, 20].map((h) => <span key={h} className="w-[5px] rounded-[1px] bg-white" style={{ height: h }} />)}
-                  <span className="ml-2 h-[18px] w-[36px] rounded-[6px] border-2 border-white/60 p-[2px]"><span className="block h-full w-[78%] rounded-[3px] bg-white" /></span>
-                </div>
-                {/* app grid */}
-                <div className="absolute left-[60px] top-[120px] grid grid-cols-4 gap-x-[34px] gap-y-[30px] md:left-[86px] md:top-[150px] md:gap-x-[46px] md:gap-y-[40px]">
-                  <AppIcon label="Brittix">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/brittix-app-icon.png" alt="" className="h-full w-full object-cover" />
-                  </AppIcon>
-                  <AppIcon label="Camera">
-                    <div className="grid h-full w-full place-items-center bg-gradient-to-b from-[#f2f2f4] to-[#a9a9b0]">
-                      <svg viewBox="0 0 48 40" className="w-[58%]"><rect x="2" y="8" width="44" height="30" rx="6" fill="#26272b" /><path d="M15 8l4-6h10l4 6z" fill="#26272b" /><circle cx="24" cy="23" r="10" fill="#e8e8ea" /><circle cx="24" cy="23" r="7" fill="#26272b" /><circle cx="21" cy="20" r="2" fill="#5a6070" /><circle cx="38" cy="14" r="2" fill="#f5c04a" /></svg>
-                    </div>
-                  </AppIcon>
-                  <AppIcon label="Calendar">
-                    <div className="flex h-full w-full flex-col items-center justify-center bg-white leading-none text-black">
-                      <span className="text-[13px] font-semibold uppercase text-[#ff3b30] md:text-[17px]">Wed</span>
-                      <span className="text-[44px] font-light tracking-[-0.04em] md:text-[58px]">16</span>
-                    </div>
-                  </AppIcon>
-                  <AppIcon label="Maps">
-                    <div className="relative h-full w-full bg-[#e8f1e4]">
-                      <span className="absolute -left-2 top-[40%] h-[14%] w-[130%] -rotate-[28deg] bg-[#f7d36b]" />
-                      <span className="absolute left-[30%] -top-2 h-[130%] w-[12%] rotate-[18deg] bg-white" />
-                      <span className="absolute left-[52%] top-[30%] h-[30%] w-[30%] rounded-full rounded-bl-none bg-[#ff3b30] ring-[3px] ring-white" />
-                    </div>
-                  </AppIcon>
-                  <AppIcon label="Music">
-                    <div className="grid h-full w-full place-items-center bg-gradient-to-b from-[#fd5c7c] to-[#f6243f]">
-                      <svg viewBox="0 0 24 24" className="w-[50%]"><path fill="#fff" d="M19 3v12.5a3.5 3.5 0 1 1-2-3.16V7.3l-8 1.6v8.6a3.5 3.5 0 1 1-2-3.16V5.7z" /></svg>
-                    </div>
-                  </AppIcon>
-                  <AppIcon label="Wallet">
-                    <div className="relative h-full w-full bg-black">
-                      <span className="absolute left-[14%] top-[18%] h-[22%] w-[72%] rounded-[6px] bg-[#2c47c1]" />
-                      <span className="absolute left-[14%] top-[32%] h-[22%] w-[72%] rounded-[6px] bg-[#ff5a24]" />
-                      <span className="absolute left-[14%] top-[46%] h-[22%] w-[72%] rounded-[6px] bg-[#f7c948]" />
-                      <span className="absolute bottom-[12%] left-[10%] h-[34%] w-[80%] rounded-[8px] bg-[#2b2b2e]" />
-                    </div>
-                  </AppIcon>
-                </div>
-                {/* glare across the glass */}
-                <div className="absolute inset-0" style={{ background: "linear-gradient(115deg,rgb(255 255 255/.16) 0%,rgb(255 255 255/.05) 28%,transparent 29%,transparent 100%)" }} />
-              </div>
-            </div>
+    <div aria-hidden className="pointer-events-none absolute bottom-0 right-0 h-[863px] w-[1151px] origin-bottom-right scale-[0.37] sm:scale-[0.6] md:scale-[0.78] lg:scale-[0.82]">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brittix-phone.png" alt="" width={1151} height={863} className="absolute inset-0 h-full w-full" />
+      <div className="absolute left-0 top-0 h-[2418px] w-[1000px] origin-top-left" style={{ transform: SCREEN }}>
+        <div className="absolute inset-[26px] overflow-hidden rounded-[118px]">
+          {/* status bar either side of the Dynamic Island */}
+          <p className="absolute left-[96px] top-[52px] text-[50px] font-semibold tracking-[-0.01em] text-white">9:41</p>
+          <div className="absolute right-[92px] top-[62px] flex items-end gap-[8px]">
+            {[14, 20, 27, 34].map((h) => <span key={h} className="w-[9px] rounded-[2px] bg-white" style={{ height: h }} />)}
+            <span className="ml-3 h-[32px] w-[62px] rounded-[10px] border-[3px] border-white/60 p-[3px]"><span className="block h-full w-[80%] rounded-[5px] bg-white" /></span>
           </div>
+          {/* home screen */}
+          <div className="absolute left-[64px] right-[64px] top-[210px] grid grid-cols-4 gap-x-[52px] gap-y-[62px]">
+            {APPS.map((a) => (
+              <div key={a.name} className="flex flex-col items-center">
+                <div className="h-[172px] w-[172px] overflow-hidden rounded-[42px] shadow-[0_10px_24px_rgb(0_0_0/.5)]">{a.icon}</div>
+                <span className="mt-4 text-[32px] font-medium text-white">{a.name}</span>
+              </div>
+            ))}
+          </div>
+          {/* the glass catches the light over the icons too */}
+          <div className="absolute inset-0" style={{ background: "linear-gradient(118deg,rgb(255 255 255/.07) 0%,rgb(255 255 255/.02) 34%,transparent 35%)" }} />
         </div>
       </div>
     </div>
   );
 }
 
-function AppIcon({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col items-center">
-      <div className="h-[84px] w-[84px] overflow-hidden rounded-[22px] shadow-[0_6px_16px_rgb(0_0_0/.45)] ring-1 ring-white/10 md:h-[112px] md:w-[112px] md:rounded-[28px]">{children}</div>
-      <span className="mt-2 text-[15px] font-medium text-white [text-shadow:0_1px_3px_rgb(0_0_0/.5)] md:mt-2.5 md:text-[19px]">{label}</span>
-    </div>
-  );
-}
+const fill = (bg: string, child?: React.ReactNode) => <div className="grid h-full w-full place-items-center" style={{ background: bg }}>{child}</div>;
+const glyph = (d: string, color = "#fff") => <svg viewBox="0 0 24 24" className="w-[54%]"><path fill={color} d={d} /></svg>;
+
+const APPS: { name: string; icon: React.ReactNode }[] = [
+  // eslint-disable-next-line @next/next/no-img-element
+  { name: "Brittix", icon: <img src="/brittix-app-icon.png" alt="" className="h-full w-full object-cover" /> },
+  { name: "Camera", icon: fill("linear-gradient(#f2f2f4,#a9a9b0)", <svg viewBox="0 0 48 40" className="w-[58%]"><rect x="2" y="8" width="44" height="30" rx="6" fill="#26272b" /><path d="M15 8l4-6h10l4 6z" fill="#26272b" /><circle cx="24" cy="23" r="10" fill="#e8e8ea" /><circle cx="24" cy="23" r="7" fill="#26272b" /><circle cx="38" cy="14" r="2" fill="#f5c04a" /></svg>) },
+  { name: "Calendar", icon: <div className="flex h-full w-full flex-col items-center justify-center bg-white leading-none text-black"><span className="text-[28px] font-semibold uppercase text-[#ff3b30]">Wed</span><span className="text-[96px] font-light tracking-[-0.04em]">16</span></div> },
+  { name: "Maps", icon: <div className="relative h-full w-full bg-[#e8f1e4]"><span className="absolute -left-4 top-[40%] h-[14%] w-[130%] -rotate-[28deg] bg-[#f7d36b]" /><span className="absolute -top-4 left-[30%] h-[130%] w-[12%] rotate-[18deg] bg-white" /><span className="absolute left-[50%] top-[26%] h-[32%] w-[32%] rounded-full rounded-bl-none bg-[#ff3b30] ring-[6px] ring-white" /></div> },
+  { name: "Photos", icon: fill("#fff", <svg viewBox="0 0 40 40" className="w-[74%]">{["#ff9500", "#ffcc00", "#34c759", "#30b0c7", "#007aff", "#af52de", "#ff2d55", "#ff3b30"].map((c, k) => <ellipse key={c} cx="20" cy="11" rx="5.5" ry="9" fill={c} opacity=".85" transform={`rotate(${k * 45} 20 20)`} />)}</svg>) },
+  { name: "Messages", icon: fill("linear-gradient(#67f07f,#1fc33f)", glyph("M12 3C6.5 3 2 6.6 2 11c0 2.5 1.4 4.7 3.6 6.2-.2 1.4-.9 2.7-2 3.6 2 0 3.8-.7 5.1-1.8 1 .3 2.1.4 3.3.4 5.5 0 10-3.6 10-8.4S17.5 3 12 3z")) },
+  { name: "Music", icon: fill("linear-gradient(#fd5c7c,#f6243f)", glyph("M19 3v12.5a3.5 3.5 0 1 1-2-3.16V7.3l-8 1.6v8.6a3.5 3.5 0 1 1-2-3.16V5.7z")) },
+  { name: "Wallet", icon: <div className="relative h-full w-full bg-black"><span className="absolute left-[14%] top-[16%] h-[22%] w-[72%] rounded-[10px] bg-[#2c47c1]" /><span className="absolute left-[14%] top-[30%] h-[22%] w-[72%] rounded-[10px] bg-[#ff5a24]" /><span className="absolute left-[14%] top-[44%] h-[22%] w-[72%] rounded-[10px] bg-[#f7c948]" /><span className="absolute bottom-[12%] left-[10%] h-[34%] w-[80%] rounded-[14px] bg-[#2b2b2e]" /></div> },
+  { name: "Clock", icon: fill("#000", <svg viewBox="0 0 40 40" className="w-[86%]"><circle cx="20" cy="20" r="18" fill="#fff" /><path d="M20 8v12l7 5" stroke="#000" strokeWidth="2.4" fill="none" strokeLinecap="round" /><path d="M20 20l-9 4" stroke="#ff9500" strokeWidth="1.4" /><circle cx="20" cy="20" r="1.6" fill="#ff9500" /></svg>) },
+  { name: "Weather", icon: fill("linear-gradient(#4aa8ff,#1366d6)", <svg viewBox="0 0 40 40" className="w-[70%]"><circle cx="16" cy="15" r="7" fill="#ffd60a" /><path d="M12 31a6 6 0 0 1 .7-12 8 8 0 0 1 15.3 2.5A5 5 0 0 1 28 31z" fill="#fff" /></svg>) },
+  { name: "Mail", icon: fill("linear-gradient(#5ac8fa,#147efb)", <svg viewBox="0 0 40 30" className="w-[62%]"><rect x="1" y="1" width="38" height="28" rx="4" fill="#fff" /><path d="M2 3l18 13L38 3" stroke="#1f7cf5" strokeWidth="2.4" fill="none" /></svg>) },
+  { name: "Settings", icon: fill("linear-gradient(#b8b8bd,#7d7d84)", <svg viewBox="0 0 40 40" className="w-[78%]"><g fill="#3a3a3f">{Array.from({ length: 12 }).map((_, k) => <rect key={k} x="18" y="2" width="4" height="8" rx="1" transform={`rotate(${k * 30} 20 20)`} />)}</g><circle cx="20" cy="20" r="12" fill="#3a3a3f" /><circle cx="20" cy="20" r="7" fill="#b8b8bd" /></svg>) },
+  { name: "Notes", icon: <div className="h-full w-full bg-white"><div className="h-[26%] bg-[#ffd60a]" /><div className="mx-[14%] mt-[14%] space-y-[10%]">{[0, 1, 2].map((k) => <div key={k} className="h-[5px] bg-[#d8d8dc]" />)}</div></div> },
+  { name: "Phone", icon: fill("linear-gradient(#67f07f,#1fc33f)", glyph("M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z")) },
+  { name: "Safari", icon: fill("#fff", <svg viewBox="0 0 40 40" className="w-[84%]"><circle cx="20" cy="20" r="18" fill="#1a8cff" /><path d="M27 13l-9 5-5 9 9-5z" fill="#fff" /><path d="M27 13l-9 5 4 4z" fill="#ff3b30" /></svg>) },
+  { name: "Tickets", icon: fill("linear-gradient(#ff8a4c,#ff5a24)", <svg viewBox="0 0 40 30" className="w-[66%]"><path d="M2 6a3 3 0 0 1 3-3h30a3 3 0 0 1 3 3v5a4 4 0 0 0 0 8v5a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-5a4 4 0 0 0 0-8z" fill="#fff" /><path d="M26 5v20" stroke="#ff5a24" strokeWidth="1.6" strokeDasharray="2 2" /></svg>) },
+];
