@@ -6,6 +6,7 @@
  * and the visitor's own tickets in the browser.
  */
 import { createContext, useContext, useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
 
 export type BookingDraft = {
   eventSlug: string;
@@ -25,7 +26,7 @@ export type IssuedTicket = {
   label: string;
   totalPence: number;
   name?: string;
-  /** set when the customer cancelled this booking */
+  /** old copies could carry this; cancelled bookings are now removed instead */
   cancelled?: boolean;
 };
 
@@ -75,9 +76,23 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
     // tickets are kept on this device (they used to vanish when the tab closed); bring over any from this tab
     const kept = loadKept();
     const tab = load<IssuedTicket[]>("hh.tickets", []);
-    const all = [...tab, ...kept.filter((k) => !tab.some((t) => t.ref === k.ref))];
+    // a cancelled booking is removed completely
+    const all = [...tab, ...kept.filter((k) => !tab.some((t) => t.ref === k.ref))].filter((t) => !t.cancelled);
     setTickets(all);
     keep(all);
+    // bookings cancelled anywhere (another device, the organiser or the owner) are marked here too
+    const open = all.map((t) => t.ref);
+    if (open.length)
+      supabase.rpc("cancelled_refs", { p_refs: open }).then(({ data }) => {
+        const gone = new Set((data as string[] | null) ?? []);
+        if (!gone.size) return;
+        setTickets((prev) => {
+          const next = prev.filter((t) => !gone.has(t.ref));
+          save("hh.tickets", next);
+          keep(next);
+          return next;
+        });
+      });
   }, []);
 
   const setDraft = (d: BookingDraft | null) => {
@@ -95,7 +110,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
 
   const markCancelled = (ref: string) => {
     setTickets((prev) => {
-      const next = prev.map((p) => (p.ref === ref ? { ...p, cancelled: true } : p));
+      const next = prev.filter((p) => p.ref !== ref);
       save("hh.tickets", next);
       keep(next);
       return next;

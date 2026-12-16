@@ -2,6 +2,7 @@
 
 import { use, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
 import { EVENTS, fmtDate, fmtTime, gbp, img } from "@/lib/data";
@@ -33,6 +34,7 @@ function useStartsIn(iso: string) {
 export default function PassPage({ params }: { params: Promise<{ ref: string }> }) {
   const { ref } = use(params);
   const { tickets, markCancelled } = useBooking();
+  const router = useRouter();
   // Demo fallback so the design can be previewed directly
   const t =
     tickets.find((x) => x.ref === ref) ?? { ref, eventSlug: EVENTS[0].slug, performance: EVENTS[0].startsAt, seats: ["M14", "M13"], label: "2× Royal Circle", totalPence: 19800, name: "" };
@@ -198,7 +200,7 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
           </button>
         )}
         </>)}
-        {cancelOpen && <CancelSheet bookingRef={t.ref} title={e.title} onClose={() => setCancelOpen(false)} onDone={() => { markCancelled(t.ref); setCancelOpen(false); }} />}
+        {cancelOpen && <CancelSheet bookingRef={t.ref} title={e.title} onClose={() => setCancelOpen(false)} onDone={() => { markCancelled(t.ref); router.replace("/tickets"); }} />}
         <p className="mt-3 text-center text-[11.5px] text-fg-3">The QR code holds an opaque reference only — no personal details. Transfers depend on the organiser&apos;s terms.</p>
       </div>
     </div>
