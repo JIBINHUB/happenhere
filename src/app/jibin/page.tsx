@@ -397,11 +397,49 @@ function Meter({ title, used, limit, note, children }: { title: string; used: nu
 }
 
 type Part = { bytes: number; files: number };
-type Leaf = { site: Part; events: Part; backups: Part };
+type Leaf = Record<string, Part>;
+
+/** Database tables in plain words, grouped like a photo app keeps them */
+const DB_GROUPS: { title: string; note: string; tables: Record<string, string> }[] = [
+  { title: "Accounts", note: "Customer logins", tables: { members: "Customer accounts", member_sessions: "Logged-in devices", member_attempts: "Wrong-password log" } },
+  { title: "Saved things", note: "Tickets, saved events, follows, parties, profiles", tables: { member_data: "Saved per account" } },
+  { title: "Events and tickets", note: "What's on sale and who booked", tables: { events: "Events", bookings: "Bookings", seat_status: "Seats sold or held" } },
+  { title: "Organisers", note: "Dashboard logins", tables: { organisers: "Organiser accounts", organiser_events: "Event access", org_sessions: "Logged-in devices", org_attempts: "Wrong-password log" } },
+  { title: "Parties", note: "Parties shown on Brittix", tables: { public_parties: "Listed parties", party_loves: "Loves" } },
+  { title: "Owner and security", note: "This dashboard", tables: { admin_settings: "Owner settings", admin_attempts: "Wrong-PIN log", activity_log: "Activity log" } },
+];
+const R2_KINDS: [string, string][] = [
+  ["photos", "Website photos"], ["smallPhotos", "Small photo copies"], ["people", "People photos"], ["smallPeople", "Small people copies"],
+  ["artists", "Artist photos"], ["posters", "Event posters"], ["uploads", "Posters uploaded in dashboards"], ["backups", "Data backups"], ["other", "Other files"],
+];
+
+function Flow() {
+  const steps = [
+    ["Database", "Supabase", "Accounts, passwords, follows, tickets, saved things, events and bookings. Small facts and the address of each picture."],
+    ["Picture storage", "Cloudflare R2 · brittix-images", "Every photo and poster file, in full size and small copies."],
+    ["Fast delivery", "Cloudflare network", "Pictures are cached close to each visitor, so pages load quickly everywhere."],
+  ];
+  return (
+    <div className="card rounded-[22px] p-5 lg:col-span-2">
+      <p className="text-[16px] font-semibold">How Brittix stores things</p>
+      <ol className="mt-4 grid gap-3 sm:grid-cols-3">
+        {steps.map(([t, where, what], i) => (
+          <li key={t} className="rounded-[16px] bg-white/[0.05] p-4">
+            <p className="label">{i + 1} · {t}</p>
+            <p className="mt-1.5 text-[14.5px] font-semibold">{where}</p>
+            <p className="mt-1 text-[12.5px] leading-relaxed text-fg-3">{what}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
 
 function Storage({ pin }: { pin: string }) {
   const [db, setDb] = useState<StorageInfo | null>(null);
   const [leaf, setLeaf] = useState<Leaf | null | undefined>(undefined);
+  const [biggest, setBiggest] = useState<{ key: string; bytes: number }[]>([]);
+  const [latest, setLatest] = useState<string | null>(null);
   const [backups, setBackups] = useState<{ key: string; bytes: number }[]>([]);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
@@ -411,7 +449,9 @@ function Storage({ pin }: { pin: string }) {
   const load = useCallback(() => {
     adminStorage(pin).then((r) => (r.ok ? setDb(r.data) : setError(errorText(r.error))));
     fetch("/api/storage", { headers: auth, cache: "no-store" })
-      .then((r) => r.json()).then((j: { r2?: Leaf | null }) => setLeaf(j.r2 ?? null)).catch(() => setLeaf(null));
+      .then((r) => r.json())
+      .then((j: { r2?: Leaf | null; biggest?: { key: string; bytes: number }[]; latest?: string | null }) => { setLeaf(j.r2 ?? null); setBiggest(j.biggest ?? []); setLatest(j.latest ?? null); })
+      .catch(() => setLeaf(null));
     fetch("/api/backup", { headers: auth, cache: "no-store" })
       .then((r) => r.json()).then((j: { backups?: { key: string; bytes: number }[] }) => setBackups(j.backups ?? [])).catch(() => {});
   }, [pin, auth]);
@@ -439,34 +479,64 @@ function Storage({ pin }: { pin: string }) {
   };
 
   if (error) return <p className="text-flame-2">{error}</p>;
-  const used = leaf ? leaf.site.bytes + leaf.events.bytes + leaf.backups.bytes : 0;
-  const rows: [string, Part][] = leaf ? [["Website photos", leaf.site], ["Event posters", leaf.events], ["Data backups", leaf.backups]] : [];
+  const used = leaf ? Object.values(leaf).reduce((n, p) => n + p.bytes, 0) : 0;
+  const files = leaf ? Object.values(leaf).reduce((n, p) => n + p.files, 0) : 0;
+  const known = new Set(DB_GROUPS.flatMap((g) => Object.keys(g.tables)));
+  const byName = new Map((db?.tables ?? []).map((t) => [t.name, t]));
+  const groups = [
+    ...DB_GROUPS,
+    { title: "Other", note: "", tables: Object.fromEntries((db?.tables ?? []).filter((t) => !known.has(t.name)).map((t) => [t.name, t.name])) },
+  ].map((g) => {
+    const rows = Object.entries(g.tables).map(([k, label]) => ({ label, t: byName.get(k) })).filter((r) => r.t);
+    return { ...g, rows, bytes: rows.reduce((n, r) => n + r.t!.bytes, 0) };
+  }).filter((g) => g.rows.length);
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-      {leaf === undefined ? <div className="card rounded-[22px] p-5 text-fg-3">Loading Leaf Storage…</div>
+      <Flow />
+      {db ? (
+        <Meter title="Database · Supabase" used={db.db_bytes} limit={DB_LIMIT} note={`${db.tables.length} tables. Free plan allowance 500 MB.`}>
+          <div className="mt-4 space-y-3">
+            {groups.map((g) => (
+              <details key={g.title} className="group rounded-[14px] bg-white/[0.04] px-3.5 py-2.5" open={g.title === "Accounts" || g.title === "Saved things"}>
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
+                  <span><span className="text-[14px] font-semibold">{g.title}</span>{g.note && <span className="block text-[12px] text-fg-3">{g.note}</span>}</span>
+                  <span className="num shrink-0 text-[13px] text-fg-2">{size(g.bytes)}</span>
+                </summary>
+                <ul className="mt-2 divide-y divide-white/8 text-[13px]">
+                  {g.rows.map(({ label, t }) => (
+                    <li key={t!.name} className="flex justify-between py-1.5"><span>{label} <span className="num text-fg-3">· {t!.rows.toLocaleString("en-GB")} {t!.rows === 1 ? "row" : "rows"}</span></span><span className="num text-fg-3">{size(t!.bytes)}</span></li>
+                  ))}
+                </ul>
+              </details>
+            ))}
+          </div>
+        </Meter>
+      ) : <div className="card rounded-[22px] p-5 text-fg-3">Loading the database…</div>}
+      {leaf === undefined ? <div className="card rounded-[22px] p-5 text-fg-3">Loading picture storage…</div>
         : leaf ? (
-          <Meter title="Leaf Storage" used={used} limit={R2_LIMIT} note="All images and data backups.">
+          <Meter title="Picture storage · R2" used={used} limit={R2_LIMIT} note={`${files.toLocaleString("en-GB")} files in brittix-images. Free plan allowance 10 GB.${latest ? ` Last upload ${new Date(latest).toLocaleString("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}.` : ""}`}>
             <ul className="mt-4 divide-y divide-white/8 text-[13.5px]">
-              {rows.map(([name, p]) => (
-                <li key={name} className="flex justify-between py-2"><span>{name} <span className="num text-fg-3">· {p.files} file{p.files === 1 ? "" : "s"}</span></span><span className="num text-fg-2">{p.bytes ? size(p.bytes) : "0 KB"}</span></li>
+              {R2_KINDS.filter(([k]) => leaf[k]).map(([k, name]) => (
+                <li key={k} className="flex justify-between py-2"><span>{name} <span className="num text-fg-3">· {leaf[k].files} file{leaf[k].files === 1 ? "" : "s"}</span></span><span className="num text-fg-2">{size(leaf[k].bytes)}</span></li>
               ))}
             </ul>
+            {biggest.length > 0 && (
+              <>
+                <p className="label mt-5">Biggest files</p>
+                <ul className="mt-1.5 space-y-1 text-[12.5px]">
+                  {biggest.map((b) => (
+                    <li key={b.key} className="flex justify-between gap-3"><span className="truncate text-fg-3">{b.key}</span><span className="num shrink-0 text-fg-2">{size(b.bytes)}</span></li>
+                  ))}
+                </ul>
+              </>
+            )}
           </Meter>
         ) : (
           <div className="card rounded-[22px] p-5">
-            <p className="text-[16px] font-semibold">Leaf Storage</p>
-            <p className="mt-3 text-[14px] text-fg-2">Leaf Storage isn&apos;t switched on yet.</p>
+            <p className="text-[16px] font-semibold">Picture storage · R2</p>
+            <p className="mt-3 text-[14px] text-fg-2">Picture storage isn&apos;t reachable here. It works on brittix.com.</p>
           </div>
         )}
-      {db ? (
-        <Meter title="Live data" used={db.db_bytes} limit={DB_LIMIT} note="Events, bookings, customers, seats and organisers the website uses right now.">
-          <ul className="mt-4 divide-y divide-white/8 text-[13.5px]">
-            {db.tables.map((t) => (
-              <li key={t.name} className="flex justify-between py-2"><span>{t.name} <span className="num text-fg-3">· {t.rows} rows</span></span><span className="num text-fg-2">{size(t.bytes)}</span></li>
-            ))}
-          </ul>
-        </Meter>
-      ) : <div className="card rounded-[22px] p-5 text-fg-3">Loading live data…</div>}
       <div className="card rounded-[22px] p-5 lg:col-span-2">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>

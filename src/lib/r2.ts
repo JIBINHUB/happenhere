@@ -2,7 +2,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { supabase } from "@/lib/supabase";
 
 /** The R2 bucket for uploaded event images (binding IMAGES in wrangler.jsonc). Null when it isn't set up. */
-export type R2Object = { key: string; size: number };
+export type R2Object = { key: string; size: number; uploaded?: Date };
 export type ImagesBucket = {
   put(key: string, body: ArrayBuffer, opts?: { httpMetadata?: { contentType?: string; cacheControl?: string } }): Promise<unknown>;
   get(key: string): Promise<{ body: ReadableStream; size: number; httpEtag: string; httpMetadata?: { contentType?: string } } | null>;

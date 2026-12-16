@@ -8,16 +8,35 @@ export async function GET(req: Request) {
   if (!(data && typeof data === "object" && "ok" in data)) return Response.json({ error: "Not allowed" }, { status: 401 });
   const bucket = await imagesBucket();
   if (!bucket) return Response.json({ r2: null });
-  // Totals for each kind of file: website photos (site/), uploaded posters (events/) and data backups (backups/)
-  const parts = { site: { bytes: 0, files: 0 }, events: { bytes: 0, files: 0 }, backups: { bytes: 0, files: 0 } };
+  // Totals for each kind of file, like a photo service: full photos, their small copies, posters, uploads, backups
+  const kind = (key: string) =>
+    key.startsWith("site/photos/sm/") ? "smallPhotos"
+    : key.startsWith("site/people/sm/") ? "smallPeople"
+    : key.startsWith("site/photos/") ? "photos"
+    : key.startsWith("site/people/") ? "people"
+    : key.startsWith("site/artists/") ? "artists"
+    : key.startsWith("site/events/") ? "posters"
+    : key.startsWith("events/") ? "uploads"
+    : key.startsWith("backups/") ? "backups"
+    : "other";
+  const parts: Record<string, { bytes: number; files: number }> = {};
+  const biggest: { key: string; bytes: number }[] = [];
+  let latest = 0;
   let cursor: string | undefined;
   do {
     const page = await bucket.list({ cursor, limit: 1000 });
     page.objects.forEach((o) => {
-      const p = parts[o.key.split("/")[0] as keyof typeof parts];
-      if (p) { p.bytes += o.size; p.files++; }
+      const p = (parts[kind(o.key)] ??= { bytes: 0, files: 0 });
+      p.bytes += o.size;
+      p.files++;
+      biggest.push({ key: o.key, bytes: o.size });
+      if (o.uploaded) latest = Math.max(latest, new Date(o.uploaded).getTime());
     });
     cursor = page.truncated ? page.cursor : undefined;
   } while (cursor);
-  return Response.json({ r2: parts }, { headers: { "cache-control": "no-store" } });
+  biggest.sort((a, b) => b.bytes - a.bytes);
+  return Response.json(
+    { r2: parts, biggest: biggest.slice(0, 5), latest: latest ? new Date(latest).toISOString() : null },
+    { headers: { "cache-control": "no-store" } },
+  );
 }
