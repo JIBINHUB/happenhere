@@ -56,7 +56,7 @@ export function TicketCta({ event, fromPence, scarce }: { event: EventItem; from
 
   const go = (ev?: React.MouseEvent<HTMLElement>) => {
     // Seated events: the button grows into a dark circle that opens the seat map
-    if (event.seating === "reserved") return ev?.currentTarget ? circleOpen(ev.currentTarget, () => router.push(`/events/${event.slug}/seats`)) : withTransition(() => router.push(`/events/${event.slug}/seats`));
+    if (event.seating === "reserved") return ev?.currentTarget ? circleOpen(ev.currentTarget, () => withTransition(() => router.push(`/events/${event.slug}/seats`))) : withTransition(() => router.push(`/events/${event.slug}/seats`));
     setOpen(true);
   };
 

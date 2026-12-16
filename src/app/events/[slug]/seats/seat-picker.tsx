@@ -75,7 +75,7 @@ export function SeatPicker({ event }: { event: EventItem }) {
   // Arriving through the "Get tickets" circle: let the stage and rows play in first, then ask how many
   const [askQty, setAskQty] = useState(false);
   useEffect(() => {
-    const t = window.setTimeout(() => setAskQty(true), document.documentElement.dataset.flow === "seats" || document.querySelector("[data-flow-cover]") ? 1500 : 0);
+    const t = window.setTimeout(() => setAskQty(true), document.documentElement.dataset.flow === "seats" ? 350 : 0);
     return () => window.clearTimeout(t);
   }, []);
   const [zoom, setZoom] = useState(1);

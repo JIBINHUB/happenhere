@@ -102,29 +102,14 @@ export function flyPoster(card: HTMLElement, navigate: () => void) {
   });
 }
 
-export function circleOpen(from: HTMLElement, navigate: () => void) {
+/**
+ * Get tickets → seat map: no cover or circle. The normal quick page slide runs, and the seat map
+ * settles in: the stage fades down and the rows follow in a fast ripple (CSS in globals.css).
+ */
+export function circleOpen(_from: HTMLElement, navigate: () => void) {
   if (calm()) return navigate();
-  const r = from.getBoundingClientRect();
-  const x = r.left + r.width / 2;
-  const y = r.top + r.height / 2;
-  const root = layer();
-  root.dataset.flowCover = "seats"; // tells the seat map it was opened by this circle
-  const disc = document.createElement("div");
-  disc.style.cssText =
-    "position:absolute;inset:0;background:radial-gradient(70% 45% at 50% 8%,rgb(240 18 180/.28),transparent 70%),radial-gradient(60% 40% at 50% 100%,rgb(123 47 247/.25),transparent 70%),#0b0b2b;";
-  root.appendChild(disc);
-  const far = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-  const grow = disc.animate([{ clipPath: `circle(${Math.max(r.height / 2, 20)}px at ${x}px ${y}px)` }, { clipPath: `circle(${far + 20}px at ${x}px ${y}px)` }], {
-    duration: 560,
-    easing: "cubic-bezier(0.65, 0, 0.35, 1)",
-    fill: "forwards",
-  });
-  window.setTimeout(navigate, 220);
-  void Promise.all([grow.finished.catch(() => {}), waitFor("[data-seat-map]")]).then(async () => {
-    flag("seats"); // stage and rows play their entrance as the dark circle lifts
-    await disc.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 360, easing: "ease-out", fill: "forwards" }).finished.catch(() => {});
-    root.remove();
-  });
+  flag("seats");
+  navigate();
 }
 
 export type TicketInfo = { image: string; title: string; when: string; venue: string; seats: string[]; total: string };
