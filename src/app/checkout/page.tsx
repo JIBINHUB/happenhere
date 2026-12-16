@@ -172,7 +172,7 @@ export default function Checkout() {
                 <span className="num rounded-full bg-white/10 px-2 py-0.5 text-[10.5px] font-semibold text-white/80">{days === 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`}</span>
               </div>
               <p className="mt-1 text-[18px] font-semibold leading-tight tracking-[-0.02em]">{event.title}{event.subtitle && <span className="text-fg-2"> {event.subtitle}</span>}</p>
-              <p className="mt-1 flex items-center gap-1 text-[12.5px] text-fg-3">by {event.host.name}{event.host.verified && <IVerified size={13} className="text-white/80" />}</p>
+              <p className="mt-1 flex items-center gap-1 text-[12.5px] text-fg-3">by {event.host.name}{event.host.verified && <span title="Verified organiser" className="inline-flex"><IVerified size={15} className="text-sky drop-shadow-[0_0_6px_rgb(47_140_255/.55)]" /><span className="sr-only">Verified organiser</span></span>}</p>
             </div>
           </div>
 
