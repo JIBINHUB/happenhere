@@ -8,11 +8,12 @@
  * Customers have no account yet, so everything comes from what this browser remembers
  * (tickets booked here, the party made on /host, saves, follows and story choices).
  */
+import { ProfileSkeleton } from "@/components/skeletons";
 import Link from "next/link";
 import clsx from "clsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fmtDate, fmtTime, type EventItem } from "@/lib/data";
-import { useEvents } from "@/lib/events";
+import { useEvents, useEventsReady } from "@/lib/events";
 import { useBooking, type IssuedTicket } from "@/lib/booking";
 import { Photo } from "@/components/ui";
 import { MemberAuth } from "@/components/member-auth";
@@ -87,7 +88,7 @@ export default function MyProfile() {
   }, []);
   // the bottom bar shows the profile picture, like Instagram
   useEffect(() => { if (member) rememberAvatar(member.avatar); }, [member]);
-  if (checking) return <div className="min-h-[60dvh]" aria-busy="true" />;
+  if (checking) return <ProfileSkeleton />;
   if (!member) return <MemberAuth onIn={(t, m) => { localStorage.setItem(MEMBER_KEY, t); setMember(m); window.scrollTo(0, 0); }} />;
   return <ProfileBody member={member} onLogOut={logOut} onAvatar={(avatar) => setMember({ ...member, avatar })} />;
 }
@@ -95,6 +96,7 @@ export default function MyProfile() {
 function ProfileBody({ member, onLogOut, onAvatar }: { member: Member; onLogOut: () => void; onAvatar: (url: string | null) => void }) {
   const { tickets } = useBooking();
   const events = useEvents();
+  const eventsReady = useEventsReady();
   const [tab, setTab] = useState<Tab>("tickets");
   const [profile, setProfile] = useState<Profile>({ name: "", bio: "" });
   const [editing, setEditing] = useState(false);
@@ -244,7 +246,11 @@ function ProfileBody({ member, onLogOut, onAvatar }: { member: Member; onLogOut:
           </Grid>
         )}
         {tab === "tickets" && (
-          upcoming.length + went.length === 0 ? (
+          !eventsReady && tickets.length > 0 && upcoming.length + went.length === 0 ? (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3" aria-busy="true" aria-label="Loading tickets">
+              {tickets.slice(0, 6).map((t) => <div key={t.ref} className="bx-skel aspect-[3/4] rounded-[22px]" />)}
+            </div>
+          ) : upcoming.length + went.length === 0 ? (
             <Empty icon={<ITicket size={30} />} title="No tickets yet" text="Book a night out and your tickets with QR codes show up here. After the night, they move to Went." href="/discover" cta="Find an event" />
           ) : (
             <div className="space-y-6">

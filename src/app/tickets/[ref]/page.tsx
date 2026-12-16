@@ -1,5 +1,6 @@
 "use client";
 
+import { PassSkeleton } from "@/components/skeletons";
 import { use, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
@@ -85,7 +86,7 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
 
   // A real booking that isn't on this phone (cancelled, or booked on another device): never show a sample ticket for it
   if (cancelledNow !== null) return <CancelledDone title={cancelledNow} />;
-  if (isDemo && !ref.startsWith("BX-TEST")) return <NotOnDevice ready={ready} />;
+  if (isDemo && !ref.startsWith("BX-TEST")) return ready ? <NotOnDevice ready /> : <PassSkeleton />;
 
   return (
     <div className="relative isolate min-h-dvh overflow-hidden">

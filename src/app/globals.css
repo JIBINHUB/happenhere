@@ -332,11 +332,12 @@ html[data-flow="seats"] .bx-row { animation: bx-row-in 0.32s cubic-bezier(0.2, 0
 @keyframes bx-progress-run { 0% { width: 0; } 20% { width: 45%; } 100% { width: 88%; } }
 
 /* Loading screens: soft shimmering placeholders */
-.bx-skel { position: relative; overflow: hidden; background: rgb(255 255 255 / 0.06); }
+.bx-skel { position: relative; overflow: hidden; background: rgb(255 255 255 / 0.075); animation: bx-skel-breathe 1.6s ease-in-out infinite; }
 .bx-skel::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.07), transparent); animation: bx-shimmer 1.3s ease-in-out infinite; }
-@keyframes bx-shimmer { to { transform: translateX(100%); } }
-@media (prefers-reduced-motion: reduce) { .bx-skel::after { animation: none; } }
+  background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.11) 50%, transparent 80%); animation: bx-skel-sweep 1.25s cubic-bezier(.4,0,.2,1) infinite; }
+@keyframes bx-skel-sweep { to { transform: translateX(100%); } }
+@keyframes bx-skel-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .72; } }
+@media (prefers-reduced-motion: reduce) { .bx-skel, .bx-skel::after { animation: none; } }
 
 
 

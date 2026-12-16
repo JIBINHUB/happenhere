@@ -4,6 +4,7 @@
  * Dashboard screens shared by the owner dashboard (/jibin, PIN) and the organiser dashboard
  * (/dashboard, email login). Each page passes its own `api`, which Supabase checks on every call.
  */
+import { DashboardSkeleton } from "@/components/skeletons";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
 import { DbEvent, EventItem, SeatMapV2, buildLayout, dbToEvent, fmtDate, fmtTime, gbp, performancesFor } from "@/lib/data";
@@ -71,7 +72,7 @@ export function DashboardFrame<T extends string>({ label, title, tabs, tab, setT
         ))}
       </nav>
       {error && <p role="alert" className="mt-5 text-[14px] text-flame-2">{error}</p>}
-      {!loaded && !error && <p className="mt-10 text-fg-3">Loading…</p>}
+      {!loaded && !error && <div className="mt-8"><DashboardSkeleton bare /></div>}
       {loaded && <div className="mt-8">{children}</div>}
     </div>
   );
@@ -93,7 +94,7 @@ export function DashboardFrame<T extends string>({ label, title, tabs, tab, setT
         ))}
       </nav>
       {error && <p role="alert" className="mt-4 rounded-[16px] bg-flame/15 px-4 py-3 text-[14px] text-flame-2">{error}</p>}
-      {!loaded && !error && <p className="mt-10 text-fg-3">Loading…</p>}
+      {!loaded && !error && <div className="mt-8"><DashboardSkeleton bare /></div>}
       {loaded && <div className="mt-6">{children}</div>}
     </div>
   );

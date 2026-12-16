@@ -4,6 +4,7 @@
  * Organiser dashboard at brittix.com/dashboard: log in or create an account (/dashboard?new=1 opens sign up), then the dashboard. The owner
  * approves them in /jibin. Supabase checks the login token on every call and only returns their own events.
  */
+import { DashboardSkeleton } from "@/components/skeletons";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -49,7 +50,7 @@ export function OrganiserApp() {
     if (t) check(t); else setChecking(false);
   }, [check]);
 
-  if (checking) return <div className="min-h-[60dvh]" aria-busy="true" />;
+  if (checking) return <DashboardSkeleton />;
   if (!token || !me) return <AuthScreen startSignup={startSignup} onIn={(t, o) => {
     localStorage.setItem(TOKEN_KEY, t);
     setToken(t);

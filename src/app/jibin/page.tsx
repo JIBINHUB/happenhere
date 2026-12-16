@@ -4,6 +4,7 @@
  * Owner dashboard (brittix.com/jibin). The PIN is checked by Supabase on every call and kept only
  * for this browser tab. Events, seat changes and customer bookings all live in Supabase.
  */
+import { RowsSkeleton } from "@/components/skeletons";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
 import { DbEvent, EventItem, fmtDate, fmtTime, mergeEvents } from "@/lib/data";
@@ -348,7 +349,7 @@ function Activity({ pin, eventName }: { pin: string; eventName: (s: string) => s
   const [who, setWho] = useState("");
   useEffect(() => { adminActivity(pin).then((r) => (r.ok ? setLog(r.data.log) : setErr(errorText(r.error, r.message)))); }, [pin]);
   if (err) return <p className="text-flame-2">{err}</p>;
-  if (!log) return <p className="text-fg-3">Loading…</p>;
+  if (!log) return <RowsSkeleton rows={6} />;
   const people = [...new Set(log.map((l) => l.actor))];
   const list = who ? log.filter((l) => l.actor === who) : log;
   return (
@@ -487,7 +488,7 @@ function PerEvent({ events, files, rows }: { events: EventItem[]; files: { key: 
           <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-sky" />Data</span>
         </p>
       </div>
-      {files === null && rows === null ? <p className="mt-4 text-[14px] text-fg-3">Loading…</p> : (
+      {files === null && rows === null ? <div className="mt-4"><RowsSkeleton /></div> : (
         <ul className="mt-4 divide-y divide-white/8">
           {shown.map(({ e, pics, picBytes, dataBytes, bookings, seats, total }) => (
             <li key={e.slug} className="flex items-center gap-3 py-3">
@@ -596,8 +597,8 @@ function Storage({ pin, events }: { pin: string; events: EventItem[] }) {
             ))}
           </div>
         </Meter>
-      ) : <div className="card rounded-[22px] p-5 text-fg-3">Loading the database…</div>}
-      {leaf === undefined ? <div className="card rounded-[22px] p-5 text-fg-3">Loading picture storage…</div>
+      ) : <RowsSkeleton rows={2} />}
+      {leaf === undefined ? <RowsSkeleton rows={2} />
         : leaf ? (
           <Meter title="Brittix storage" used={used} limit={R2_LIMIT} note={`${files.toLocaleString("en-GB")} pictures and files. Free plan allowance 10 GB.${latest ? ` Last upload ${new Date(latest).toLocaleString("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}.` : ""}`}>
             <ul className="mt-4 divide-y divide-white/8 text-[13.5px]">

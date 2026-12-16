@@ -18,6 +18,8 @@ export function EventsProvider({ children }: { children: React.ReactNode }) {
 }
 
 export const useEvents = () => useContext(EventsCtx).events;
+/** false until the events from the database have arrived */
+export const useEventsReady = () => useContext(EventsCtx).ready;
 
 /** One event by slug; `ready` is false while dashboard events are still loading. */
 export function useEvent(slug?: string) {
