@@ -1,18 +1,19 @@
 "use client";
 
 /**
- * Header button: parties near the visitor. The badge shows the newest party's love count; the panel
- * is a plain list (newest first) to love, share or save, and a way to host your own.
+ * Host's header button: only appears once this device has hosted a party (bx.myParty, saved by /host).
+ * It opens the host's little dashboard: their party (invite, link, loves if listed), then parties nearby.
  */
 import Link from "next/link";
 import clsx from "clsx";
 import { useCallback, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { DEFAULT_CITY, fmtDate } from "@/lib/data";
 import { INVITE_PATH, listParties, loveParty, myCity, type PublicParty } from "@/lib/parties";
 import { Photo } from "./ui";
-import { IBookmark, IParty, IPin, IPlus, IShare, IX } from "./icons";
+import { IBookmark, ICheck, IParty, IPin, IPlus, IShare, IX } from "./icons";
 
 const RED = "#ff5a24"; // Brittix flame
 
@@ -53,7 +54,26 @@ function useSaved() {
 
 const when = (p: PublicParty) => `${fmtDate(`${p.party_date}T${p.party_time || "20:00"}`, { weekday: "short", day: "numeric", month: "short" })}${p.party_time ? ` · ${p.party_time}` : ""}`;
 
+type MyParty = { title: string; cover: string; date?: string; time?: string; href: string };
+
+/** The party this device hosted, and the ids it put on Brittix (so we can show its loves) */
+function readMine(): { party: MyParty | null; listed: string[] } {
+  try {
+    const p = JSON.parse(localStorage.getItem("bx.myParty") || "null") as MyParty | null;
+    const listed = Object.keys(localStorage).filter((k) => k.startsWith("bx.listed.")).map((k) => localStorage.getItem(k) || "").filter(Boolean);
+    return { party: p?.href?.startsWith("/invite/") && typeof p.cover === "string" ? p : null, listed };
+  } catch {
+    return { party: null, listed: [] };
+  }
+}
+
 export function PartiesNear() {
+  const path = usePathname();
+  const [mine, setMine] = useState<{ party: MyParty | null; listed: string[] }>({ party: null, listed: [] });
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    setMine(readMine());
+  }, [path]);
   const [saved, flipSaved] = useSaved();
   const [open, setOpen] = useState(false);
   const [city, setCity] = useState<string>(DEFAULT_CITY);
@@ -99,16 +119,25 @@ export function PartiesNear() {
     }
   };
 
-  const latest = parties?.[0];
+  const myListed = parties?.find((p) => mine.listed.includes(p.id));
+  if (!mine.party) return null;
+  const party = mine.party;
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(location.origin + party.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {}
+  };
 
   return (
     <>
-      <button onClick={() => setOpen(true)} aria-label={`Parties near ${city}${latest ? `, latest has ${latest.loves} ${latest.loves === 1 ? "love" : "loves"}` : ""}`} title="Parties near you" className="soft-btn relative grid h-[52px] w-[52px] place-items-center rounded-full">
+      <button onClick={() => setOpen(true)} aria-label={`Your party${myListed ? `, ${myListed.loves} ${myListed.loves === 1 ? "love" : "loves"}` : ""}`} title="Your party" className="soft-btn relative grid h-[52px] w-[52px] place-items-center rounded-full">
         <IParty size={23} />
-        {latest && (
+        {myListed && (
           <span className="num absolute -right-1 -top-1 inline-flex h-[20px] min-w-[20px] items-center justify-center gap-0.5 rounded-full px-1.5 text-[10.5px] font-bold text-white ring-2 ring-[#0c0c16]" style={{ background: RED }}>
             <svg width="9" height="9" viewBox="0 0 24 24" aria-hidden><path d="M12 21s-8.5-5-8.5-11A4.8 4.8 0 0 1 12 7a4.8 4.8 0 0 1 8.5 3c0 6-8.5 11-8.5 11z" fill="#fff" /></svg>
-            {latest.loves > 999 ? "1k+" : latest.loves}
+            {myListed.loves > 999 ? "1k+" : myListed.loves}
           </span>
         )}
       </button>
@@ -120,7 +149,7 @@ export function PartiesNear() {
             <button aria-label="Close" className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />
             <motion.section
               role="dialog"
-              aria-label="Parties near you"
+              aria-label="Your party"
               initial={{ y: 16, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 12, opacity: 0 }}
@@ -130,12 +159,30 @@ export function PartiesNear() {
               <span aria-hidden className="absolute inset-x-8 top-0 h-px bg-[image:var(--aurora)] opacity-70" />
               <div className="flex items-start justify-between gap-3 px-6 pb-3 pt-6">
                 <h2 className="font-display text-[26px] leading-[1.05]">
-                  Parties<br />
-                  <span className="aurora-text font-normal">{allUk ? "across the UK" : `near ${city}`}</span>
+                  Your<br />
+                  <span className="aurora-text font-normal">party</span>
                 </h2>
                 <button onClick={() => setOpen(false)} aria-label="Close" className="-mr-2 grid h-10 w-10 place-items-center rounded-full text-fg-3 hover:bg-tint hover:text-white"><IX size={20} /></button>
               </div>
 
+              <div className="mx-4 mb-4 rounded-[20px] border border-hair bg-white/[0.04] p-3">
+                <div className="flex items-center gap-3">
+                  <Photo id={party.cover} alt="" w={160} className="h-16 w-16 shrink-0 rounded-[14px]" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[16px] font-semibold">{party.title}</p>
+                    {party.date && <p className="num truncate text-[13px] text-fg-3">{fmtDate(`${party.date}T${party.time || "20:00"}`, { weekday: "short", day: "numeric", month: "short" })}{party.time ? ` · ${party.time}` : ""}</p>}
+                    <p className="label mt-0.5 text-[9.5px] text-[#bda4ff]">{myListed ? <>On Brittix · <span style={{ color: RED }}>♥ {myListed.loves}</span></> : "Invite link only"}</p>
+                  </div>
+                </div>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <Link href={party.href} onClick={() => setOpen(false)} className="aurora flex h-10 items-center justify-center rounded-full text-[13.5px] font-semibold">Open invite</Link>
+                  <button onClick={copy} className="flex h-10 items-center justify-center gap-1.5 rounded-full border border-hair text-[13.5px] font-medium text-fg-2 hover:bg-tint">
+                    {copied ? <><ICheck size={15} />Copied</> : <><IShare size={15} />Copy link</>}
+                  </button>
+                </div>
+              </div>
+
+              <p className="label px-6 pb-2.5">Parties {allUk ? "across the UK" : `near ${city}`}</p>
               <div className="flex gap-2 px-6 pb-4">
                 {[[false, "Nearby"], [true, "All UK"]].map(([v, l]) => {
                   const on = allUk === v;
@@ -177,7 +224,7 @@ export function PartiesNear() {
               <div className="flex items-center justify-between gap-3 border-t border-hair px-6 pb-5 pt-4">
                 <p className="label min-w-0">Area only, no address</p>
                 <Link href="/host" onClick={() => setOpen(false)} className="aurora flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-5 text-[14px] font-semibold transition-transform hover:scale-[1.03] active:scale-[0.98]">
-                  <IPlus size={18} />Host a party
+                  <IPlus size={18} />Host another
                 </Link>
               </div>
             </motion.section>
