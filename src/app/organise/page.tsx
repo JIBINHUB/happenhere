@@ -28,7 +28,7 @@ export default function Organise() {
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Pill variant="white" size="lg" href="/dashboard?new=1">Start selling</Pill>
-            <Pill variant="ghost" size="lg" href="/dashboard">Organiser login</Pill>
+            <Pill variant="ghost" size="lg" href="/dashboard">Log in</Pill>
             <Pill variant="ghost" size="lg" href="/make-it-happen">See community demand</Pill>
           </div>
         </div>
@@ -103,7 +103,7 @@ export default function Organise() {
           </div>
         </div>
         <div>
-          <p className="label mb-3">For organisers</p>
+          <p className="label mb-3">For hosts</p>
           <h2 className="font-display text-[27px] leading-[1] md:text-[38px]">Book acts people already asked for.</h2>
           <p className="mt-4 max-w-md text-fg-2">See aggregated, anonymous demand by city, date and budget. Send a proposal with your venue, price and minimum sales — the community compares and votes.</p>
           <div className="mt-6"><Pill href="/make-it-happen" variant="flame">Browse requests</Pill></div>

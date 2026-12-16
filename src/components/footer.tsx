@@ -14,7 +14,7 @@ export function Footer() {
         </div>
         {[
           { h: "Platform", l: [["Discover events", "/discover"], ["What's on near you", "/whats-on"], ["Host a party", "/host"], ["Sell tickets", "/organise"], ["Make it happen", "/make-it-happen"]] },
-          { h: "Account", l: [["Profile and tickets", "/tickets"], ["Organiser login", "/dashboard"]] },
+          { h: "Account", l: [["Profile and tickets", "/tickets"], ["Dashboard", "/dashboard"]] },
           { h: "Legal", l: [["Privacy & cookies", "/privacy"], ["Sitemap", "/sitemap"]] },
         ].map((c) => (
           <div key={c.h}>

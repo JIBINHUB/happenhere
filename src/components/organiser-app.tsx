@@ -90,10 +90,7 @@ function AuthScreen({ onIn, startSignup }: { onIn: (token: string, o: Organiser)
 
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-180px)] max-w-[340px] flex-col justify-center px-6 pb-16 pt-8">
-      <div className="text-center">
-        <div className="flex justify-center"><Logo className="h-9 w-auto" /></div>
-        <p className="mt-3 text-[12px] font-semibold uppercase tracking-[0.22em] text-white/45">For organisers</p>
-      </div>
+      <div className="flex justify-center"><Logo className="h-9 w-auto" /></div>
       <form key={mode} onSubmit={submit} className="bx-fade mt-10 space-y-3">
         {mode === "signup" && (
           <>
@@ -115,10 +112,10 @@ function AuthScreen({ onIn, startSignup }: { onIn: (token: string, o: Organiser)
         </button>
         {error && <p role="alert" className="pt-1 text-center text-[13px] text-[#ff8a6a]">{error}</p>}
         {mode === "login" && <p className="pt-2 text-center text-[12px] text-white/40">Forgot your password? Ask Brittix to set a new one.</p>}
-        {mode === "signup" && <p className="pt-2 text-center text-[11.5px] leading-relaxed text-white/45">Brittix checks new organisers before events go live. By signing up you agree to the <a href="/privacy" className="underline">privacy policy</a>.</p>}
+        {mode === "signup" && <p className="pt-2 text-center text-[11.5px] leading-relaxed text-white/45">Brittix checks new accounts before events go live. By signing up you agree to the <a href="/privacy" className="underline">privacy policy</a>.</p>}
       </form>
       <div className="mt-10 text-center text-[14px] text-white/55">
-        {mode === "login" ? "New organiser? " : "Have an account? "}
+        {mode === "login" ? "New here? " : "Have an account? "}
         <button type="button" onClick={flip} className="font-semibold text-white underline-offset-4 hover:underline">{mode === "login" ? "Create an account" : "Log in"}</button>
       </div>
     </div>
