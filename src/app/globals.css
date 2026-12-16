@@ -59,6 +59,8 @@
 .bx-frost { position: absolute; top: var(--bx-over); left: 0; right: 0; bottom: 0; } /* down to the end of the layer, so the footer sits on the same gradient */
 :root { color-scheme: dark; --aurora: linear-gradient(100deg, #7cc6f6 0%, #b8b2f0 38%, #f6b5a0 70%, #ffb347 100%); }
 html { background: var(--color-ink); overscroll-behavior-y: none; } /* no rubber-band: pulling down dragged the menu under the address bar */
+/* Nothing may make the page wider than the phone: stops the whole screen sliding sideways on iPhone */
+html, body { overflow-x: clip; max-width: 100%; }
 
 /* Google Sans everywhere — headings, body and numbers */
 h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.03em; }
