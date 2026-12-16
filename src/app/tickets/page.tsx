@@ -14,7 +14,7 @@ import { useEffect, useMemo, useState } from "react";
 import { fmtDate, fmtTime, type EventItem } from "@/lib/data";
 import { useEvents } from "@/lib/events";
 import { useBooking, type IssuedTicket } from "@/lib/booking";
-import { Photo, Pill } from "@/components/ui";
+import { Photo } from "@/components/ui";
 import { IBookmark, IClock, IParty, IPlus, ITicket, IX, ICheck } from "@/components/icons";
 
 type Tab = "tickets" | "hosting" | "saved" | "joined";
@@ -228,13 +228,6 @@ export default function MyProfile() {
       </div>
 
       {/* Way in for organisers: their dashboard shows their event, seats and every ticket sold */}
-      <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-[22px] border border-white/10 bg-white/[0.04] p-5">
-        <div>
-          <p className="text-[16px] font-semibold">Running an event?</p>
-          <p className="mt-1 text-[13.5px] text-fg-2">Organisers log in here to see their event, seats and customers.</p>
-        </div>
-        <Pill href="/organise/dashboard" variant="white" className="whitespace-nowrap">Organiser login</Pill>
-      </div>
     </div>
   );
 }
