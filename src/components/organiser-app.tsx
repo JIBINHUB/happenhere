@@ -11,7 +11,8 @@ import { Logo } from "./nav";
 import clsx from "clsx";
 import { DbEvent, EventItem, dbToEvent } from "@/lib/data";
 import type { Booking, Organiser, Perm } from "@/lib/admin-api";
-import { orgUpdateProgramme, orgChangePassword, orgDeleteEvent, orgLogin, orgLogoutAll, orgLogout, orgMe, orgOverview, orgSaveEvent, orgSeats, orgSetSeats, orgSignup } from "@/lib/org-api";
+import { orgUpdateProgramme, orgChangePassword, orgDeleteEvent, orgLogin, orgLogoutAll, orgLogout, orgMe, orgOverview, orgSaveEvent, orgScan, orgScanStats, orgSeats, orgSetSeats, orgSignup } from "@/lib/org-api";
+import { Scanner, type ScanApi } from "@/components/ticket-scanner";
 import { MEMBER_KEY, memberViaOrg, rememberAvatar } from "@/lib/member-api";
 import { Customers, DashApi, DashboardFrame, Events, Field, Overview, Seats, errorText, inputCls } from "@/components/dashboard";
 
@@ -136,7 +137,7 @@ function Waiting({ me, onRefresh, onSignOut }: { me: Organiser; onRefresh: () =>
 
 /* ---------- Dashboard ---------- */
 
-const TABS = ["overview", "events", "seats", "customers", "account"] as const;
+const TABS = ["overview", "events", "seats", "customers", "scan", "account"] as const;
 type Tab = (typeof TABS)[number];
 
 function Dashboard({ token, me, onSignOut }: { token: string; me: Organiser; onSignOut: () => void }) {
@@ -183,6 +184,9 @@ function Dashboard({ token, me, onSignOut }: { token: string; me: Organiser; onS
     const e = events.find((x) => x.slug === slug);
     return e ? `${e.title}${e.subtitle ? ` ${e.subtitle}` : ""}` : slug;
   };
+  // door scanning: their own events, and events Brittix let them scan
+  const scanApi = useMemo<ScanApi>(() => ({ scan: (s, c) => orgScan(token, s, c), stats: (s) => orgScanStats(token, s) }), [token]);
+  const scannable = useMemo(() => events.filter((e) => dbEvents.some((d) => d.slug === e.slug && d.organiser_id === me.id) || access[e.slug]?.includes("scan_tickets")), [events, dbEvents, access, me.id]);
 
   return (
     <DashboardFrame label={me.company || me.name} title="Your dashboard" tabs={TABS} tab={tab} setTab={setTab} onSignOut={onSignOut} signOutLabel="Log out" error={error} loaded={loaded}>
@@ -191,6 +195,7 @@ function Dashboard({ token, me, onSignOut }: { token: string; me: Organiser; onS
       {tab === "seats" && <Seats api={api} events={events.filter((e) => e.seating === "reserved")} dbEvents={dbEvents} reload={reload} access={access} />}
       {tab === "account" && <Account token={token} me={me} onSignOut={onSignOut} />}
       {tab === "customers" && <Customers bookings={bookings} eventName={eventName} access={access} />}
+      {tab === "scan" && <Scanner api={scanApi} events={scannable} />}
     </DashboardFrame>
   );
 }

@@ -134,8 +134,13 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
             <Photo id={e.thumb ?? e.cover} alt={`${e.title} poster`} w={900} className="block h-auto w-full" />
             <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
             <div className="absolute inset-x-0 top-0 flex items-start justify-between p-2.5">
-              <span className="rounded-[22px] bg-flame px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-white shadow-[0_2px_8px_rgb(0_0_0/.25)]">{tierName}</span>
-              <span className="num rounded-[22px] bg-black/55 px-2.5 py-1 text-[11px] text-white backdrop-blur">{String(i + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}</span>
+              <span className="flex items-center gap-1.5 rounded-full bg-black/35 py-1 pl-1.5 pr-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-white ring-1 ring-white/25 backdrop-blur-md">
+                <span className="grid h-4 w-4 place-items-center rounded-full bg-gradient-to-br from-[#ffb08f] via-flame to-[#c2380c] shadow-[0_0_8px_rgb(255_90_36/.7)]">
+                  <svg width="9" height="9" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2.5l2.6 6.3 6.9.6-5.2 4.5 1.6 6.7L12 17l-5.9 3.6 1.6-6.7L2.5 9.4l6.9-.6z" /></svg>
+                </span>
+                {tierName}
+              </span>
+              <span className="num rounded-full bg-black/35 px-2.5 py-1 text-[11px] text-white ring-1 ring-white/25 backdrop-blur-md">{String(i + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}</span>
             </div>
             <p className="absolute inset-x-0 bottom-0 px-4 pb-3.5 text-[21px] font-semibold leading-[1.12] tracking-[-0.03em] text-white [text-shadow:0_1px_8px_rgb(0_0_0/.45)]">{e.title} <span className="text-white/70">{e.subtitle}</span></p>
           </div>

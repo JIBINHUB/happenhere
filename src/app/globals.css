@@ -374,3 +374,10 @@ a, button, [role="button"], [role="tab"], label, summary { touch-action: manipul
 /* Soft fade-in for a form switching between log in and sign up */
 .bx-fade { animation: bx-fade-in 0.2s ease both; }
 @keyframes bx-fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Door scanner: the moving line in the camera frame, and each result popping in */
+.bx-scanline { top: 8%; animation: bx-scan 2.2s ease-in-out infinite alternate; }
+@keyframes bx-scan { to { top: 92%; } }
+.bx-pop { animation: bx-pop 0.28s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes bx-pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .bx-scanline, .bx-pop { animation: none; } }

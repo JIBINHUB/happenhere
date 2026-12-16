@@ -10,7 +10,8 @@ import { DbEvent, EventItem, fmtDate, fmtTime, mergeEvents } from "@/lib/data";
 import {
   Booking, Organiser, StorageInfo, adminDeleteEvent, adminLogin, adminOverview, adminResetPassword, adminSaveEvent, adminSeats, adminSetOrganiser, adminSetSeats, adminStorage, adminCreateOrganiser, adminDeleteOrganiser, adminSetAccess, adminCancelBooking, adminActivity, adminUpdateProgramme, Grant, LogEntry, PERMS, PRESETS, Perm, presetOf,
 } from "@/lib/admin-api";
-import { adminStorageEvents, type EventStorage } from "@/lib/admin-api";
+import { adminScan, adminScanStats, adminStorageEvents, type EventStorage } from "@/lib/admin-api";
+import { Scanner, type ScanApi } from "@/components/ticket-scanner";
 import { OwnerAnalytics } from "@/components/owner-analytics";
 import { img } from "@/lib/data";
 import { Customers, DashApi, DashboardFrame, Events, Field, Seats, errorText, inputCls } from "@/components/dashboard";
@@ -86,7 +87,7 @@ function PinGate({ onOk }: { onOk: (pin: string) => void }) {
 
 /* ---------- Dashboard ---------- */
 
-const TABS = ["overview", "events", "seats", "customers", "organisers", "activity", "storage"] as const;
+const TABS = ["overview", "events", "seats", "customers", "scan", "organisers", "activity", "storage"] as const;
 type Tab = (typeof TABS)[number];
 
 function Dashboard({ pin, onSignOut }: { pin: string; onSignOut: () => void }) {
@@ -144,6 +145,7 @@ function Dashboard({ pin, onSignOut }: { pin: string; onSignOut: () => void }) {
     reload();
   };
   const waiting = organisers.filter((o) => o.status === "pending").length;
+  const scanApi = useMemo<ScanApi>(() => ({ scan: (s, c) => adminScan(pin, s, c), stats: (s) => adminScanStats(pin, s) }), [pin]);
 
   return (
     <DashboardFrame minimal label="Owner" title="Brittix" tabs={TABS} tab={tab} setTab={setTab} onSignOut={onSignOut} error={error} loaded={loaded}>
@@ -158,6 +160,7 @@ function Dashboard({ pin, onSignOut }: { pin: string; onSignOut: () => void }) {
       {tab === "customers" && <Customers bookings={bookings} eventName={eventName} onCancel={cancelBooking} />}
       {tab === "activity" && <Activity pin={pin} eventName={eventName} />}
       {tab === "storage" && <Storage pin={pin} events={allEvents} />}
+      {tab === "scan" && <Scanner api={scanApi} events={allEvents} />}
       {tab === "organisers" && <Organisers pin={pin} organisers={organisers} grants={grants} dbEvents={dbEvents} bookings={bookings} reload={reload} eventName={eventName} />}
     </DashboardFrame>
   );

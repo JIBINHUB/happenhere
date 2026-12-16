@@ -62,3 +62,12 @@ export const adminDeleteOrganiser = (pin: string, id: string) => call<{ ok: true
 export const adminUpdateProgramme = (pin: string, slug: string, patch: object) => call<{ ok: true }>("admin_update_programme", { p_pin: pin, p_slug: slug, p_patch: patch });
 export type EventStorage = { slug: string; event_bytes: number; booking_rows: number; booking_bytes: number; seat_rows: number; seat_bytes: number };
 export const adminStorageEvents = (pin: string) => call<{ events: EventStorage[] }>("admin_storage_events", { p_pin: pin });
+
+/* ---------- Door scanning (one scanner per event) ---------- */
+export type ScanResult = {
+  result: "ok" | "already" | "other_event" | "cancelled" | "unknown";
+  ref?: string; ticket_no?: number; quantity?: number; seat?: string; label?: string; name?: string; at?: string; event?: string;
+};
+export type ScanStats = { sold: number; in: number; recent: { ref: string; ticket_no: number; at: string; seat: string; name: string }[] };
+export const adminScan = (pin: string, slug: string, code: string) => call<ScanResult>("admin_scan", { p_pin: pin, p_slug: slug, p_code: code });
+export const adminScanStats = (pin: string, slug: string) => call<ScanStats>("admin_scan_stats", { p_pin: pin, p_slug: slug });

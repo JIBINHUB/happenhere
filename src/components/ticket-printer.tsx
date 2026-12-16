@@ -61,7 +61,9 @@ export function TicketPrinter({ children, printKey, onPrinted }: { children: Rea
 
   // prints by itself when the page opens, and again when another ticket is chosen
   useEffect(() => {
-    const t = setTimeout(() => print(loud.current), 350);
+    const canPlay = loud.current || (typeof navigator !== "undefined" && (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive === true);
+    if (canPlay) sfx.unlock();
+    const t = setTimeout(() => print(canPlay), 350);
     return () => { clearTimeout(t); run.current?.stop(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [printKey]);
@@ -182,8 +184,8 @@ const sfx = {
       const t = c.currentTime;
       const out = c.createGain();
       out.gain.setValueAtTime(0.0001, t);
-      out.gain.exponentialRampToValueAtTime(0.05, t + 0.06);
-      out.gain.setValueAtTime(0.05, t + Math.max(0.07, dur - 0.1));
+      out.gain.exponentialRampToValueAtTime(0.11, t + 0.06);
+      out.gain.setValueAtTime(0.11, t + Math.max(0.07, dur - 0.1));
       out.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       out.connect(c.destination);
       const chop = c.createGain();
@@ -204,7 +206,19 @@ const sfx = {
       body.frequency.value = 1300;
       body.Q.value = 1.4;
       motor.connect(body).connect(chop);
-      for (const n of [lfo, motor]) { n.start(t); n.stop(t + dur + 0.05); }
+      const buf = c.createBuffer(1, Math.ceil(c.sampleRate * dur), c.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      const hiss = c.createBufferSource();
+      hiss.buffer = buf;
+      const air = c.createBiquadFilter();
+      air.type = "bandpass";
+      air.frequency.value = 5200;
+      air.Q.value = 0.8;
+      const hg = c.createGain();
+      hg.gain.value = 0.35;
+      hiss.connect(air).connect(hg).connect(chop);
+      for (const n of [lfo, motor, hiss]) { n.start(t); n.stop(t + dur + 0.05); }
       return () => {
         const now = c.currentTime;
         out.gain.cancelScheduledValues(now);
@@ -213,5 +227,5 @@ const sfx = {
       };
     } catch { return () => {}; }
   },
-  done: () => { try { tone(1568, 0.09, { gain: 0.03 }); tone(2093, 0.14, { at: 0.08, gain: 0.025 }); } catch {} },
+  done: () => { try { tone(1568, 0.09, { gain: 0.06 }); tone(2093, 0.14, { at: 0.08, gain: 0.05 }); } catch {} },
 };

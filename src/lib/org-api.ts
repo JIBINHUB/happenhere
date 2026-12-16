@@ -1,5 +1,5 @@
 import type { DbEvent } from "@/lib/data";
-import { Booking, Organiser, SeatRow, SeatState, call, Perm } from "@/lib/admin-api";
+import { Booking, Organiser, SeatRow, SeatState, call, Perm, type ScanResult, type ScanStats } from "@/lib/admin-api";
 
 /** Organiser dashboard calls. The login token is checked inside Supabase, which only returns the organiser's own events. */
 type Session = { token: string; organiser: Organiser };
@@ -19,3 +19,6 @@ export const orgChangePassword = (token: string, oldPassword: string, newPasswor
   call<{ ok: true }>("org_change_password", { p_token: token, p_old: oldPassword, p_new: newPassword });
 export const orgLogoutAll = (token: string) => call<{ ok: true }>("org_logout_all", { p_token: token });
 export const orgUpdateProgramme = (token: string, slug: string, patch: object) => call<{ ok: true }>("org_update_programme", { p_token: token, p_slug: slug, p_patch: patch });
+
+export const orgScan = (token: string, slug: string, code: string) => call<ScanResult>("org_scan", { p_token: token, p_slug: slug, p_code: code });
+export const orgScanStats = (token: string, slug: string) => call<ScanStats>("org_scan_stats", { p_token: token, p_slug: slug });
