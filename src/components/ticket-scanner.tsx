@@ -8,7 +8,6 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
-import jsQR from "jsqr";
 import type { EventItem } from "@/lib/data";
 import { fmtDate, fmtTime } from "@/lib/data";
 import type { Res, ScanResult, ScanStats } from "@/lib/admin-api";
@@ -111,10 +110,13 @@ function EventScanner({ api, ev, onBack }: { api: ScanApi; ev: EventItem; onBack
     const cx = cv.getContext("2d", { willReadFrequently: true })!;
     let raf = 0;
     let lastRun = 0;
+    // the QR reader loads only when the camera opens, so it never weighs on other pages
+    let jsQR: typeof import("jsqr").default | null = null;
+    import("jsqr").then((m) => { jsQR = m.default; });
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       const v = video.current;
-      if (!v || v.readyState < 2 || now - lastRun < 140 || busy.current) return;
+      if (!jsQR || !v || v.readyState < 2 || now - lastRun < 140 || busy.current) return;
       lastRun = now;
       const scale = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight));
       cv.width = Math.round(v.videoWidth * scale);

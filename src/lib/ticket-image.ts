@@ -3,7 +3,6 @@
  * details, QR code) so it can be saved to the phone or computer and opened without the internet.
  * Everything is drawn here on a canvas; only the event photo is loaded (same site, so it is allowed).
  */
-import QRCode from "qrcode";
 import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "@/components/wordmark-paths";
 import { barcodeBars } from "@/components/barcode";
 
@@ -239,6 +238,7 @@ export async function drawTicket(t: TicketImage): Promise<Blob> {
   c.setLineDash([]);
 
   // QR code (same payload as on screen), on clean white so it always scans
+  const QRCode = (await import("qrcode")).default;
   const qr = QRCode.create(`hh:t:${t.ref}:${t.index + 1}`, { errorCorrectionLevel: "M" });
   const n = qr.modules.size;
   const qx = PAD + 24;

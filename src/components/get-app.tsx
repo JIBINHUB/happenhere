@@ -6,8 +6,7 @@
  * "Coming soon" when tapped, a "Scan to open" QR code with a hand-drawn arrow, and a tilted phone
  * whose home screen shows the Brittix app icon (the same picture as the site's favicon).
  */
-import { useMemo, useState } from "react";
-import QRCode from "qrcode";
+import { useEffect, useState } from "react";
 import { Wordmark } from "./nav";
 
 const BLUE = "#2c47c1";
@@ -87,15 +86,20 @@ function PlayMark() {
 
 /** A real QR code for brittix.com on a white card */
 function SiteQR() {
-  const cells = useMemo(() => {
-    const q = QRCode.create("https://brittix.com", { errorCorrectionLevel: "M" });
-    return { n: q.modules.size, on: (r: number, c: number) => q.modules.get(r, c) === 1 };
+  const [cells, setCells] = useState<{ n: number; on: (r: number, c: number) => boolean } | null>(null);
+  useEffect(() => {
+    let live = true;
+    import("qrcode").then(({ default: QRCode }) => {
+      const q = QRCode.create("https://brittix.com", { errorCorrectionLevel: "M" });
+      if (live) setCells({ n: q.modules.size, on: (r, c) => q.modules.get(r, c) === 1 });
+    });
+    return () => { live = false; };
   }, []);
   const rects: React.ReactNode[] = [];
-  for (let r = 0; r < cells.n; r++) for (let c = 0; c < cells.n; c++) if (cells.on(r, c)) rects.push(<rect key={`${r}-${c}`} x={c} y={r} width="1.02" height="1.02" />);
+  if (cells) for (let r = 0; r < cells.n; r++) for (let c = 0; c < cells.n; c++) if (cells.on(r, c)) rects.push(<rect key={`${r}-${c}`} x={c} y={r} width="1.02" height="1.02" />);
   return (
     <div className="mt-1 w-[128px] rounded-[12px] bg-white p-2.5 shadow-[0_14px_30px_-10px_rgb(0_0_0/.45)] md:w-[176px] md:rounded-[14px] md:p-3">
-      <svg viewBox={`0 0 ${cells.n} ${cells.n}`} className="block h-auto w-full" fill="#111" shapeRendering="crispEdges" role="img" aria-label="QR code for brittix.com">{rects}</svg>
+      <svg viewBox={`0 0 ${cells?.n ?? 29} ${cells?.n ?? 29}`} className="block aspect-square h-auto w-full" fill="#111" shapeRendering="crispEdges" role="img" aria-label="QR code for brittix.com">{rects}</svg>
     </div>
   );
 }
