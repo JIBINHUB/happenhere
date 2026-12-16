@@ -10,11 +10,13 @@
  */
 import Link from "next/link";
 import clsx from "clsx";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { fmtDate, fmtTime, type EventItem } from "@/lib/data";
 import { useEvents } from "@/lib/events";
 import { useBooking, type IssuedTicket } from "@/lib/booking";
 import { Photo } from "@/components/ui";
+import { MemberAuth } from "@/components/member-auth";
+import { MEMBER_KEY, memberLogout, memberMe, type Member } from "@/lib/member-api";
 import { IBookmark, IClock, IParty, IPlus, ITicket, IX, ICheck } from "@/components/icons";
 
 type Tab = "tickets" | "hosting" | "saved" | "joined";
@@ -53,7 +55,31 @@ function countdown(iso: string) {
   return d <= 0 ? "Today" : d === 1 ? "Tomorrow" : d < 30 ? `In ${d} days` : fmtDate(iso, { day: "numeric", month: "short" });
 }
 
+/** Profile needs an account: log in or sign up first (like Instagram), then the profile. */
 export default function MyProfile() {
+  const [member, setMember] = useState<Member | null>(null);
+  const [checking, setChecking] = useState(true);
+  useEffect(() => {
+    const t = localStorage.getItem(MEMBER_KEY);
+    if (!t) return setChecking(false);
+    memberMe(t).then((r) => {
+      if (r.ok) setMember(r.data.member);
+      else if (r.error === "session") localStorage.removeItem(MEMBER_KEY);
+      setChecking(false);
+    });
+  }, []);
+  const logOut = useCallback(() => {
+    const t = localStorage.getItem(MEMBER_KEY);
+    if (t) void memberLogout(t);
+    localStorage.removeItem(MEMBER_KEY);
+    setMember(null);
+  }, []);
+  if (checking) return <div className="min-h-[60dvh]" aria-busy="true" />;
+  if (!member) return <MemberAuth onIn={(t, m) => { localStorage.setItem(MEMBER_KEY, t); setMember(m); window.scrollTo(0, 0); }} />;
+  return <ProfileBody member={member} onLogOut={logOut} />;
+}
+
+function ProfileBody({ member, onLogOut }: { member: Member; onLogOut: () => void }) {
   const { tickets } = useBooking();
   const events = useEvents();
   const [tab, setTab] = useState<Tab>("tickets");
@@ -83,7 +109,7 @@ export default function MyProfile() {
   const savedEvents = events.filter((e) => saved[e.slug]);
   const joinedEvents = events.filter((e) => choices[e.slug] === "joined");
 
-  const name = profile.name.trim() || "You";
+  const name = profile.name.trim() || member.name || "You";
   const saveProfile = (p: Profile) => {
     setProfile(p);
     try { localStorage.setItem("bx.profile", JSON.stringify(p)); } catch {}
@@ -100,7 +126,7 @@ export default function MyProfile() {
             </div>
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-white/55">Brittix Pass</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-white/55">@{member.username}</p>
             <h1 className="mt-1 truncate text-[22px] font-semibold tracking-[-0.02em] sm:text-[26px]">{name}</h1>
             <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11.5px] font-semibold">
               <span className="h-1.5 w-1.5 rounded-full bg-[#ff5ac0] shadow-[0_0_8px_#ff5ac0]" />
@@ -137,6 +163,7 @@ export default function MyProfile() {
             <button onClick={() => setEditing(true)} className="h-10 rounded-[12px] bg-white/[0.09] text-[14px] font-medium transition-colors hover:bg-white/[0.14]">Edit profile</button>
             <Link href="/host" className="grid h-10 place-items-center rounded-[12px] bg-white/[0.09] text-[14px] font-medium transition-colors hover:bg-white/[0.14]">Host a party</Link>
           </div>
+          <button onClick={onLogOut} className="mt-2 text-[12.5px] text-white/45 underline-offset-2 hover:text-white/80 hover:underline">Log out</button>
         </>
       )}
 

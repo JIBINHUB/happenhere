@@ -1,8 +1,9 @@
 "use client";
 
 /**
- * Host's header button: only appears once this device has hosted a party (bx.myParty, saved by /host).
- * It opens the host's little dashboard: their party (invite, link, loves if listed), then parties nearby.
+ * Host's header button: only appears on a device that has hosted a party (bx.myParty, saved by /host) or
+ * is logged in as an organiser (bx.org, e.g. the Magic Star Night organiser). It opens their dashboard:
+ * their events (link to the organiser dashboard), their party (invite, link, loves if listed), then parties nearby.
  */
 import Link from "next/link";
 import clsx from "clsx";
@@ -10,7 +11,8 @@ import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { DEFAULT_CITY, fmtDate } from "@/lib/data";
+import { DEFAULT_CITY, dbToEvent, fmtDate, type EventItem } from "@/lib/data";
+import { orgOverview } from "@/lib/org-api";
 import { INVITE_PATH, listParties, loveParty, myCity, type PublicParty } from "@/lib/parties";
 import { Photo } from "./ui";
 import { IBookmark, ICheck, IParty, IPin, IPlus, IShare, IX } from "./icons";
@@ -71,8 +73,19 @@ export function PartiesNear() {
   const path = usePathname();
   const [mine, setMine] = useState<{ party: MyParty | null; listed: string[] }>({ party: null, listed: [] });
   const [copied, setCopied] = useState(false);
+  const [orgEvents, setOrgEvents] = useState<EventItem[] | null>(null);
   useEffect(() => {
     setMine(readMine());
+    let t: string | null = null;
+    try { t = localStorage.getItem("bx.org"); } catch {}
+    if (!t) return setOrgEvents(null);
+    let live = true;
+    orgOverview(t).then((r) => {
+      if (!live) return;
+      if (r.ok) setOrgEvents(r.data.events.map(dbToEvent).sort((a, b) => a.startsAt.localeCompare(b.startsAt)));
+      else setOrgEvents(r.error === "session" ? null : []);
+    });
+    return () => { live = false; };
   }, [path]);
   const [saved, flipSaved] = useSaved();
   const [open, setOpen] = useState(false);
@@ -120,9 +133,10 @@ export function PartiesNear() {
   };
 
   const myListed = parties?.find((p) => mine.listed.includes(p.id));
-  if (!mine.party) return null;
+  if (!mine.party && !orgEvents) return null;
   const party = mine.party;
   const copy = async () => {
+    if (!party) return;
     try {
       await navigator.clipboard.writeText(location.origin + party.href);
       setCopied(true);
@@ -132,7 +146,7 @@ export function PartiesNear() {
 
   return (
     <>
-      <button onClick={() => setOpen(true)} aria-label={`Your party${myListed ? `, ${myListed.loves} ${myListed.loves === 1 ? "love" : "loves"}` : ""}`} title="Your party" className="soft-btn relative grid h-[52px] w-[52px] place-items-center rounded-full">
+      <button onClick={() => setOpen(true)} aria-label={`${orgEvents ? "Your events" : "Your party"}${myListed ? `, ${myListed.loves} ${myListed.loves === 1 ? "love" : "loves"}` : ""}`} title={orgEvents ? "Your events" : "Your party"} className="soft-btn relative grid h-[52px] w-[52px] place-items-center rounded-full">
         <IParty size={23} />
         {myListed && (
           <span className="num absolute -right-1 -top-1 inline-flex h-[20px] min-w-[20px] items-center justify-center gap-0.5 rounded-full px-1.5 text-[10.5px] font-bold text-white ring-2 ring-[#0c0c16]" style={{ background: RED }}>
@@ -149,7 +163,7 @@ export function PartiesNear() {
             <button aria-label="Close" className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />
             <motion.section
               role="dialog"
-              aria-label="Your party"
+              aria-label={orgEvents ? "Your events" : "Your party"}
               initial={{ y: 16, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 12, opacity: 0 }}
@@ -160,11 +174,34 @@ export function PartiesNear() {
               <div className="flex items-start justify-between gap-3 px-6 pb-3 pt-6">
                 <h2 className="font-display text-[26px] leading-[1.05]">
                   Your<br />
-                  <span className="aurora-text font-normal">party</span>
+                  <span className="aurora-text font-normal">{orgEvents ? "events" : "party"}</span>
                 </h2>
                 <button onClick={() => setOpen(false)} aria-label="Close" className="-mr-2 grid h-10 w-10 place-items-center rounded-full text-fg-3 hover:bg-tint hover:text-white"><IX size={20} /></button>
               </div>
 
+              {orgEvents && (
+                <div className="mx-4 mb-4 rounded-[20px] border border-hair bg-white/[0.04] p-3">
+                  {orgEvents.length === 0 ? (
+                    <p className="px-1 py-2 text-[13.5px] text-fg-3">No events yet. Add one from your dashboard.</p>
+                  ) : (
+                    <ul className="space-y-2.5">
+                      {orgEvents.slice(0, 3).map((e) => (
+                        <li key={e.slug}>
+                          <Link href={`/events/${e.slug}`} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-[14px] transition-colors hover:bg-tint">
+                            <Photo id={e.thumb ?? e.cover} alt="" w={160} className="h-14 w-14 shrink-0 rounded-[12px]" />
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-[15px] font-semibold">{e.title}</span>
+                              <span className="num block truncate text-[13px] text-fg-3">{fmtDate(e.startsAt, { weekday: "short", day: "numeric", month: "short" })}</span>
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <Link href="/dashboard" onClick={() => setOpen(false)} className="aurora mt-3 flex h-10 items-center justify-center rounded-full text-[13.5px] font-semibold">Open dashboard</Link>
+                </div>
+              )}
+              {party && (
               <div className="mx-4 mb-4 rounded-[20px] border border-hair bg-white/[0.04] p-3">
                 <div className="flex items-center gap-3">
                   <Photo id={party.cover} alt="" w={160} className="h-16 w-16 shrink-0 rounded-[14px]" />
@@ -181,7 +218,7 @@ export function PartiesNear() {
                   </button>
                 </div>
               </div>
-
+              )}
               <p className="label px-6 pb-2.5">Parties {allUk ? "across the UK" : `near ${city}`}</p>
               <div className="flex gap-2 px-6 pb-4">
                 {[[false, "Nearby"], [true, "All UK"]].map(([v, l]) => {
