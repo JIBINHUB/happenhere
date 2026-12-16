@@ -418,9 +418,9 @@ const R2_KINDS: [string, string][] = [
 
 function Flow() {
   const steps = [
-    ["Database", "Supabase", "Accounts, passwords, follows, tickets, saved things, events and bookings. Small facts and the address of each picture."],
-    ["Picture storage", "Cloudflare R2 · brittix-images", "Every photo and poster file, in full size and small copies."],
-    ["Fast delivery", "Cloudflare network", "Pictures are cached close to each visitor, so pages load quickly everywhere."],
+    ["Database", "Brittix database", "Accounts, passwords, follows, tickets, saved things, events and bookings. Small facts and the address of each picture."],
+    ["Picture storage", "Brittix storage", "Every photo and poster file, in full size and small copies."],
+    ["Fast delivery", "Brittix network", "Pictures are cached close to each visitor, so pages load quickly everywhere."],
   ];
   return (
     <div className="card rounded-[22px] p-5 lg:col-span-2">
@@ -477,7 +477,7 @@ function PerEvent({ events, files, rows }: { events: EventItem[]; files: { key: 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[16px] font-semibold">Each event</p>
-          <p className="mt-1 text-[13px] text-fg-3">Its pictures in R2, and its details, bookings and seats in the database.</p>
+          <p className="mt-1 text-[13px] text-fg-3">Its pictures in Brittix storage, and its details, bookings and seats in the database.</p>
         </div>
         <p className="flex items-center gap-4 text-[12px] text-fg-3">
           <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[image:var(--aurora)]" />Pictures</span>
@@ -500,7 +500,7 @@ function PerEvent({ events, files, rows }: { events: EventItem[]; files: { key: 
                   <span className="h-full bg-sky" style={{ width: `${total ? (dataBytes / total) * 100 : 0}%` }} />
                 </div>
                 <p className="num mt-1 truncate text-[11.5px] text-fg-3">
-                  {pics ? `${pics} picture${pics === 1 ? "" : "s"} · ${size(picBytes)}` : "No pictures"}{files === null ? " (R2 on brittix.com)" : ""} — data {size(dataBytes || 0)} · {bookings} booking{bookings === 1 ? "" : "s"} · {seats} seat record{seats === 1 ? "" : "s"}
+                  {pics ? `${pics} picture${pics === 1 ? "" : "s"} · ${size(picBytes)}` : "No pictures"}{files === null ? " (shown on brittix.com)" : ""} — data {size(dataBytes || 0)} · {bookings} booking{bookings === 1 ? "" : "s"} · {seats} seat record{seats === 1 ? "" : "s"}
                 </p>
               </div>
             </li>
@@ -542,7 +542,7 @@ function Storage({ pin, events }: { pin: string; events: EventItem[] }) {
     setBusy(true);
     const r = await fetch("/api/backup", { method: "POST", headers: auth }).catch(() => null);
     setBusy(false);
-    setMsg(r?.ok ? "Backup saved in Leaf Storage." : "Couldn't make a backup. Please try again.");
+    setMsg(r?.ok ? "Backup saved in Brittix storage." : "Couldn't make a backup. Please try again.");
     load();
   };
   const download = async (key: string) => {
@@ -576,7 +576,7 @@ function Storage({ pin, events }: { pin: string; events: EventItem[] }) {
       <Flow />
       <PerEvent events={events} files={eventFiles} rows={perEvent} />
       {db ? (
-        <Meter title="Database · Supabase" used={db.db_bytes} limit={DB_LIMIT} note={`${db.tables.length} tables. Free plan allowance 500 MB.`}>
+        <Meter title="Brittix database" used={db.db_bytes} limit={DB_LIMIT} note={`${db.tables.length} tables. Free plan allowance 500 MB.`}>
           <div className="mt-4 space-y-3">
             {groups.map((g) => (
               <details key={g.title} className="group rounded-[14px] bg-white/[0.04] px-3.5 py-2.5" open={g.title === "Accounts" || g.title === "Saved things"}>
@@ -596,7 +596,7 @@ function Storage({ pin, events }: { pin: string; events: EventItem[] }) {
       ) : <div className="card rounded-[22px] p-5 text-fg-3">Loading the database…</div>}
       {leaf === undefined ? <div className="card rounded-[22px] p-5 text-fg-3">Loading picture storage…</div>
         : leaf ? (
-          <Meter title="Picture storage · R2" used={used} limit={R2_LIMIT} note={`${files.toLocaleString("en-GB")} files in brittix-images. Free plan allowance 10 GB.${latest ? ` Last upload ${new Date(latest).toLocaleString("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}.` : ""}`}>
+          <Meter title="Brittix storage" used={used} limit={R2_LIMIT} note={`${files.toLocaleString("en-GB")} pictures and files. Free plan allowance 10 GB.${latest ? ` Last upload ${new Date(latest).toLocaleString("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}.` : ""}`}>
             <ul className="mt-4 divide-y divide-white/8 text-[13.5px]">
               {R2_KINDS.filter(([k]) => leaf[k]).map(([k, name]) => (
                 <li key={k} className="flex justify-between py-2"><span>{name} <span className="num text-fg-3">· {leaf[k].files} file{leaf[k].files === 1 ? "" : "s"}</span></span><span className="num text-fg-2">{size(leaf[k].bytes)}</span></li>
@@ -615,7 +615,7 @@ function Storage({ pin, events }: { pin: string; events: EventItem[] }) {
           </Meter>
         ) : (
           <div className="card rounded-[22px] p-5">
-            <p className="text-[16px] font-semibold">Picture storage · R2</p>
+            <p className="text-[16px] font-semibold">Brittix storage</p>
             <p className="mt-3 text-[14px] text-fg-2">Picture storage isn&apos;t reachable here. It works on brittix.com.</p>
           </div>
         )}
@@ -623,7 +623,7 @@ function Storage({ pin, events }: { pin: string; events: EventItem[] }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-[16px] font-semibold">Data backups</p>
-            <p className="mt-1 text-[13px] text-fg-3">A full copy of events, bookings, customers, seats and organisers, saved in Leaf Storage.</p>
+            <p className="mt-1 text-[13px] text-fg-3">A full copy of events, bookings, customers, seats and organisers, saved in Brittix storage.</p>
           </div>
           <button type="button" onClick={backUp} disabled={busy || !leaf} className="rounded-full bg-white px-5 py-2.5 text-[14px] font-semibold text-[#111] disabled:opacity-40">{busy ? "Backing up…" : "Back up now"}</button>
         </div>
