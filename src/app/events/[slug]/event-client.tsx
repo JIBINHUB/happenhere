@@ -73,17 +73,23 @@ export function TicketCta({ event, fromPence, scarce }: { event: EventItem; from
   return (
     <>
       <div className="bx-cta fixed inset-x-0 bottom-0 z-40 lg:left-auto lg:right-8 lg:bottom-6 lg:w-[calc(50%-52px)] lg:max-w-[580px]">
-        <div className="flex items-center justify-between gap-4 nav-raised border-t border-line px-5 pb-[max(14px,env(safe-area-inset-bottom))] pt-3.5 lg:rounded-[22px] lg:border lg:p-3 lg:pl-6">
-          <div>
-            <p className="text-[11.5px] text-fg-3">from</p>
-            <p className="num text-[26px] font-semibold leading-none tracking-[-0.03em]">
-              {fromPence === 0 ? "Free" : gbp(fromPence)} {fromPence > 0 && <span className="text-[13px] font-normal text-fg-3">/ person</span>}
+        {/* Google-style (Material 3) bar: flat tonal surface, clear price, filled button */}
+        <div className="bx-m3-bar flex items-center justify-between gap-4 px-5 pb-[max(14px,env(safe-area-inset-bottom))] pt-3.5 lg:p-4 lg:pl-6">
+          <div className="min-w-0">
+            <p className="text-[12px] font-medium tracking-[0.5px] text-[#c4c7c5]">From</p>
+            <p className="num mt-0.5 flex items-baseline gap-1.5 whitespace-nowrap text-[24px] font-medium leading-[30px] tracking-[0]">
+              {fromPence === 0 ? "Free" : gbp(fromPence)} {fromPence > 0 && <span className="text-[14px] font-normal tracking-[0.25px] text-[#c4c7c5]">per person</span>}
             </p>
             {scarce && (
-              <p className="bx-shimmer mt-1 text-[12px] font-semibold tracking-[0.02em]">{scarce}</p>
+              <p className="mt-1.5 inline-flex h-6 items-center gap-1.5 rounded-[8px] bg-[#ff5a24]/[0.16] px-2 text-[12px] font-medium tracking-[0.5px] text-[#ffb59b]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#ff8a5c]" aria-hidden />{scarce}
+              </p>
             )}
           </div>
-          <Pill onClick={go} variant="flame" size="lg" arrow>Get tickets</Pill>
+          <button type="button" onClick={go} className="bx-m3-btn">
+            Get tickets
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M5 12h13.5M13 6l6 6-6 6" /></svg>
+          </button>
         </div>
       </div>
 

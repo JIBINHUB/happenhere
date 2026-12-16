@@ -81,9 +81,10 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       <div className="bx-sheet relative mt-4 px-5 lg:mt-0 lg:px-0">
         {/* TITLE */}
         <header>
-          <div className="flex flex-wrap gap-1.5">
-            <span className="rounded-md bg-white/[0.09] px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-fg-2">{e.category}</span>
-            <span className="flex items-center gap-1 rounded-md bg-white/[0.09] px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-fg-2"><IPin size={11} />{e.city}</span>
+          {/* Google-style (Material 3) chips: 32px, 8px corners, thin outline */}
+          <div className="flex flex-wrap gap-2">
+            <span className="bx-m3-chip">{e.category}</span>
+            <span className="bx-m3-chip pl-2"><span className="text-[#a8c7fa]"><IPin size={16} /></span>{e.city}</span>
           </div>
           <h1 className="mt-3 text-[28px] font-semibold leading-[1.1] tracking-[-0.03em] md:text-[38px]">
             {e.title}
