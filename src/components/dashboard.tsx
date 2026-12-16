@@ -317,25 +317,28 @@ export function Events({ api, dbEvents, reload, managed = [], defaultOrganiser =
               const ev = dbToEvent(e);
               const off = e.builtin ? "Coming soon" : "Hidden";
               return (
-              <li key={e.slug} className="flex flex-wrap items-center gap-4 px-5 py-4">
+              <li key={e.slug} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={ev.thumb ?? (e.image || "/photos/sm/party-arena.jpg")} alt="" className="h-14 w-14 shrink-0 rounded-[14px] object-cover" />
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 basis-[calc(100%-72px)] sm:basis-0">
                   <p className="truncate text-[15px] font-medium">{e.title} {e.subtitle}
                     {e.builtin && <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 align-middle text-[11.5px] font-normal text-fg-2">Built-in</span>}
                     {ownerOf && <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 align-middle text-[11.5px] font-normal text-fg-2">{ownerOf(e)}</span>}</p>
                   <p className="num truncate text-[12.5px] text-fg-3">{fmtDate(e.starts_at, { weekday: "short", day: "numeric", month: "short", year: "numeric" })} · {fmtTime(e.starts_at)} · {e.venue}, {e.city} · {e.seating === "reserved" ? "Seated" : "Standing"} · from {money(Math.min(...ev.tiers.map((t) => t.pricePence)))}</p>
                 </div>
+                {/* buttons: their own row on phones, beside the details on wider screens */}
+                <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
                 {mine(e) ? (
                   <button type="button" onClick={() => toggle(e)} aria-pressed={!!e.on_sale}
                     className={clsx("rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold", e.on_sale ? "bg-track text-track-fg" : "bg-white/10 text-fg-3")}>
                     {e.on_sale ? "On sale" : off}
                   </button>
                 ) : <span className={clsx("rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold", e.on_sale ? "bg-track text-track-fg" : "bg-white/10 text-fg-3")}>{e.on_sale ? "On sale" : off}</span>}
-                {(e.on_sale || e.builtin) && <a href={`/events/${e.slug}`} target="_blank" rel="noreferrer" className="text-[13px] underline">View</a>}
+                {(e.on_sale || e.builtin) && <a href={`/events/${e.slug}`} target="_blank" rel="noreferrer" className="rounded-full px-3.5 py-1.5 text-[13px]">View</a>}
                 {(mine(e) || can(access, e.slug, "edit_details")) && <button type="button" onClick={() => edit(e)} className="rounded-full bg-tint px-3.5 py-1.5 text-[13px] hover:bg-tint-2">Edit</button>}
-                {purge ? <button type="button" onClick={() => setPurging(e)} className="rounded-full px-3 py-1.5 text-[13px] text-flame-2 hover:bg-flame/10">Delete</button>
+                {purge ? <button type="button" onClick={() => setPurging(e)} className="ml-auto rounded-full px-3.5 py-1.5 text-[13px] text-flame-2 sm:ml-0">Delete</button>
                   : mine(e) && !e.builtin && <button type="button" onClick={() => remove(e)} className="rounded-full px-3 py-1.5 text-[13px] text-flame-2 hover:bg-flame/10">Delete</button>}
+                </div>
               </li>
               );
             })}
