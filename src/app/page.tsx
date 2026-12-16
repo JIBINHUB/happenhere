@@ -4,6 +4,7 @@ import { EVENTS, PHOTOS, REQUESTS, gbp } from "@/lib/data";
 import { AvatarStack, DemoBadge, Photo, Pill, SectionHead, SeeAll } from "@/components/ui";
 import { IChart, ICompass, IMegaphone, IParty } from "@/components/icons";
 import { Artists } from "@/components/artists";
+import { GetApp } from "@/components/get-app";
 import { Greeting } from "@/components/greeting";
 import { LocationPill } from "@/components/location-pill";
 import { Offers } from "@/components/offers";
@@ -141,6 +142,9 @@ export default function Home() {
 
       {/* ARTISTS */}
       <Artists />
+
+      {/* THE APP — coming soon, just above the footer */}
+      <GetApp />
     </div>
   );
 }

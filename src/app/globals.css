@@ -381,3 +381,10 @@ a, button, [role="button"], [role="tab"], label, summary { touch-action: manipul
 .bx-pop { animation: bx-pop 0.28s cubic-bezier(.2,1.4,.4,1) both; }
 @keyframes bx-pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .bx-scanline, .bx-pop { animation: none; } }
+
+/* Home "app coming soon": the phone and its notes drift gently */
+.bx-float { animation: bx-float 6s ease-in-out infinite; }
+.bx-float-2 { animation: bx-float 5s ease-in-out -1.5s infinite; }
+.bx-float-3 { animation: bx-float 7s ease-in-out -3s infinite; }
+@keyframes bx-float { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-10px) rotate(var(--r, 0deg)); } }
+@media (prefers-reduced-motion: reduce) { .bx-float, .bx-float-2, .bx-float-3 { animation: none; } }
