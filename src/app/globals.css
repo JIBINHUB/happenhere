@@ -226,10 +226,10 @@ body {
    The bottom bar stays put. data-nav is set while a transition runs. */
 .bx-dock > ul { view-transition-name: bx-dock; } /* on the glass itself: on a wrapper it would stop the blur seeing the page */
 ::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; transform-origin: 50% 40%; }
-::view-transition-old(root) { animation: bx-recede 0.44s cubic-bezier(0.32, 0.72, 0, 1) both; }
-::view-transition-new(root) { animation: bx-rise 0.52s cubic-bezier(0.32, 0.72, 0, 1) both; }
-html[data-nav="back"]::view-transition-old(root) { z-index: 2; animation: bx-drop 0.44s cubic-bezier(0.32, 0.72, 0, 1) both; }
-html[data-nav="back"]::view-transition-new(root) { animation: bx-return 0.48s cubic-bezier(0.32, 0.72, 0, 1) both; }
+::view-transition-old(root) { animation: bx-recede 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+::view-transition-new(root) { animation: bx-rise 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+html[data-nav="back"]::view-transition-old(root) { z-index: 2; animation: bx-drop 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+html[data-nav="back"]::view-transition-new(root) { animation: bx-return 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 /* the snapshot of a blurred element is a rectangle: clip it to the capsule */
 ::view-transition-group(bx-dock) { z-index: 10; animation: none; border-radius: 999px; overflow: clip; }
 ::view-transition-image-pair(bx-dock), ::view-transition-new(bx-dock) { border-radius: 999px; overflow: clip; }
@@ -362,3 +362,10 @@ html[data-flow="seats"] .bx-row { animation: bx-row-in 0.5s cubic-bezier(0.22, 1
 /* Sections fade and rise in as they scroll into view (added by SmoothScroll) */
 .bx-reveal { opacity: 0; transform: translateY(42px) scale(.985); filter: blur(8px); transition: opacity .9s cubic-bezier(.16,1,.3,1), transform 1.1s cubic-bezier(.16,1,.3,1), filter .9s cubic-bezier(.16,1,.3,1); will-change: opacity, transform; }
 .bx-reveal.is-in { opacity: 1; transform: none; filter: none; will-change: auto; }
+
+/* Taps feel instant: no double-tap-zoom wait, and every button and link dips the moment it's pressed */
+a, button, [role="button"], [role="tab"], label, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  a:active:not([data-seat]), button:active:not([data-seat]):not(:disabled), [role="tab"]:active { transform: scale(0.96); transition: transform 60ms ease-out; }
+}
+

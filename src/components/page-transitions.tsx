@@ -76,7 +76,7 @@ export function withTransition(navigate: () => void, dir: Dir = "forward") {
   const t = doc.startViewTransition(
     () =>
       new Promise<void>((resolve) => {
-        const timer = setTimeout(() => done?.(), 1200); // never hold the screen on a slow page: the loading screen takes over
+        const timer = setTimeout(() => done?.(), 300); // never hold the screen on a slow page: the loading screen takes over
         done = () => {
           clearTimeout(timer);
           done = null;
@@ -146,7 +146,7 @@ export function PageTransitions() {
     main.style.position = "relative";
     const anim = main.animate(
       [{ opacity: 0, top: dir === "back" ? "-18px" : "32px" }, { opacity: 1, top: "0px" }],
-      { duration: 420, easing: "cubic-bezier(0.32, 0.72, 0, 1)" },
+      { duration: 260, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
     );
     const clear = () => void (main.style.position = "");
     anim.onfinish = clear;
@@ -161,7 +161,7 @@ export function PageTransitions() {
     currentPath = path;
     endProgress();
     if (!done) return;
-    const t = setTimeout(() => done?.(), 40);
+    const t = setTimeout(() => done?.(), 16);
     return () => clearTimeout(t);
   }, [path]);
 
