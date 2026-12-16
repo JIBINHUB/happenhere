@@ -3,7 +3,7 @@
   "name": "brittix",
   // Brittix Cloudflare account (happenhereuk). Deploys can only go here.
   "account_id": "8407d04076870e2394a4af78bc94faa2",
-  "main": ".open-next/worker.js",
+  "main": "custom-worker.ts",
   // brittix.com is a zone on this account; these routes send all of its traffic to this Worker
   "workers_dev": true,
   "preview_urls": false,
