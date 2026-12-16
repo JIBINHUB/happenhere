@@ -17,9 +17,11 @@ import { useBooking, type IssuedTicket } from "@/lib/booking";
 import { Photo } from "@/components/ui";
 import { MemberAuth } from "@/components/member-auth";
 import { MEMBER_KEY, memberLogout, memberMe, type Member } from "@/lib/member-api";
-import { IBookmark, IClock, IParty, IPlus, ITicket, IX, ICheck } from "@/components/icons";
+import { orgLogout, orgOverview } from "@/lib/org-api";
+import { dbToEvent } from "@/lib/data";
+import { IBookmark, IClock, IParty, IPlus, ITicket, IX, ICheck, IVerified } from "@/components/icons";
 
-type Tab = "tickets" | "hosting" | "saved" | "joined";
+type Tab = "events" | "tickets" | "hosting" | "saved" | "joined";
 type Profile = { name: string; bio: string };
 type MyParty = { title: string; cover: string; date?: string; time?: string; href: string };
 
@@ -35,6 +37,12 @@ const read = <T,>(key: string, fallback: T): T => {
 const IRepost = ({ size = 22, className }: { size?: number; className?: string }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden className={className} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
     <path d="M17 3l3 3-3 3" /><path d="M4 11V9.5A3.5 3.5 0 0 1 7.5 6H20" /><path d="M7 21l-3-3 3-3" /><path d="M20 13v1.5a3.5 3.5 0 0 1-3.5 3.5H4" />
+  </svg>
+);
+
+const IGrid = ({ size = 22, className }: { size?: number; className?: string }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden className={className} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinejoin="round">
+    <rect x="3.5" y="3.5" width="7" height="7" rx="1.6" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.6" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.6" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.6" />
   </svg>
 );
 
@@ -70,8 +78,10 @@ export default function MyProfile() {
   }, []);
   const logOut = useCallback(() => {
     const t = localStorage.getItem(MEMBER_KEY);
+    const org = localStorage.getItem("bx.org");
     localStorage.removeItem(MEMBER_KEY); // saves any last changes to the account, then clears them from this device
     if (t) window.setTimeout(() => void memberLogout(t), 1500);
+    if (org) { localStorage.removeItem("bx.org"); void orgLogout(org); window.dispatchEvent(new Event("bx:org")); } // one login: the dashboard logs out too
     setMember(null);
   }, []);
   if (checking) return <div className="min-h-[60dvh]" aria-busy="true" />;
@@ -89,6 +99,28 @@ function ProfileBody({ member, onLogOut }: { member: Member; onLogOut: () => voi
   const [choices, setChoices] = useState<Record<string, string>>({});
   const [follows, setFollows] = useState(0);
   const [party, setParty] = useState<MyParty | null>(null);
+  // Professional profile (organisers): their events and sales, from the organiser login
+  const pro = !!member.organiser;
+  const [proEvents, setProEvents] = useState<EventItem[]>([]);
+  const [sold, setSold] = useState<{ tickets: number; customers: number; month: number }>({ tickets: 0, customers: 0, month: 0 });
+  useEffect(() => {
+    if (!pro) return;
+    setTab("events");
+    const t = localStorage.getItem("bx.org");
+    if (!t) return;
+    orgOverview(t).then((r) => {
+      if (!r.ok) return;
+      setProEvents(r.data.events.map(dbToEvent).sort((a, b) => a.startsAt.localeCompare(b.startsAt)));
+      const live = r.data.bookings.filter((b) => b.status !== "cancelled");
+      const monthAgo = Date.now() - 30 * 86_400_000;
+      setSold({
+        tickets: live.reduce((n, b) => n + (b.quantity || b.seats.length || 1), 0),
+        customers: new Set(live.map((b) => b.email.toLowerCase())).size,
+        month: live.filter((b) => +new Date(b.created_at) > monthAgo).reduce((n, b) => n + (b.quantity || b.seats.length || 1), 0),
+      });
+    });
+  }, [pro]);
+  const tabs = pro ? [{ id: "events" as Tab, label: "Events", Icon: IGrid }, ...TABS] : TABS;
 
   useEffect(() => {
     setProfile(read("bx.profile", { name: "", bio: "" }));
@@ -128,22 +160,26 @@ function ProfileBody({ member, onLogOut }: { member: Member; onLogOut: () => voi
           <div className="min-w-0 flex-1">
             <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-white/55">@{member.username}</p>
             <h1 className="mt-1 truncate text-[22px] font-semibold tracking-[-0.02em] sm:text-[26px]">{name}</h1>
-            <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11.5px] font-semibold">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#ff5ac0] shadow-[0_0_8px_#ff5ac0]" />
-              {level(upcoming.length + went.length + (party ? 1 : 0))}
-            </span>
+            {pro ? (
+              <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11.5px] font-semibold">
+                <IVerified size={14} className="text-sky" /> Event organiser
+              </span>
+            ) : (
+              <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11.5px] font-semibold">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#ff5ac0] shadow-[0_0_8px_#ff5ac0]" />
+                {level(upcoming.length + went.length + (party ? 1 : 0))}
+              </span>
+            )}
           </div>
         </div>
         <span aria-hidden className="my-5 block border-t border-dashed border-white/20" />
         <dl className="relative grid grid-cols-4 text-center">
-          {[
-            ["Tickets", upcoming.length],
-            ["Went", went.length],
-            ["Hosted", party ? 1 : 0],
-            ["Following", follows],
-          ].map(([l, n], i) => (
+          {(pro
+            ? [["Events", proEvents.length], ["Tickets sold", sold.tickets], ["Customers", sold.customers], ["Following", follows]]
+            : [["Tickets", upcoming.length], ["Went", went.length], ["Hosted", party ? 1 : 0], ["Following", follows]]
+          ).map(([l, n], i) => (
             <div key={l} className={clsx(i > 0 && "border-l border-white/10")}>
-              <dd className="num text-[20px] font-semibold leading-tight sm:text-[24px]">{n}</dd>
+              <dd className="num text-[20px] font-semibold leading-tight sm:text-[24px]">{(n as number).toLocaleString("en-GB")}</dd>
               <dt className="mt-0.5 text-[10.5px] uppercase tracking-[0.12em] text-white/55">{l}</dt>
             </div>
           ))}
@@ -158,10 +194,23 @@ function ProfileBody({ member, onLogOut }: { member: Member; onLogOut: () => voi
         <ProfileForm initial={profile} onCancel={() => setEditing(false)} onSave={(p) => { saveProfile(p); setEditing(false); }} />
       ) : (
         <>
-          <p className="mt-4 whitespace-pre-line text-[14px] leading-relaxed text-fg-2">{profile.bio.trim() || "Nights out, booked on Brittix."}</p>
+          <p className="mt-4 whitespace-pre-line text-[14px] leading-relaxed text-fg-2">{profile.bio.trim() || (pro ? "Events on Brittix." : "Nights out, booked on Brittix.")}</p>
+          {pro && (
+            <Link href="/dashboard" className="mt-4 flex items-center justify-between gap-3 rounded-[14px] bg-white/[0.06] px-4 py-3 transition-colors hover:bg-white/[0.1]">
+              <span>
+                <span className="block text-[14px] font-semibold">Professional dashboard</span>
+                <span className="num block text-[12.5px] text-fg-3">{sold.month.toLocaleString("en-GB")} {sold.month === 1 ? "ticket" : "tickets"} sold in the last 30 days</span>
+              </span>
+              <span aria-hidden className="text-[18px] text-fg-3">›</span>
+            </Link>
+          )}
           <div className="mt-4 grid grid-cols-2 gap-2">
             <button onClick={() => setEditing(true)} className="h-10 rounded-[12px] bg-white/[0.09] text-[14px] font-medium transition-colors hover:bg-white/[0.14]">Edit profile</button>
-            <Link href="/host" className="grid h-10 place-items-center rounded-[12px] bg-white/[0.09] text-[14px] font-medium transition-colors hover:bg-white/[0.14]">Host a party</Link>
+            {pro ? (
+              <button onClick={() => { const url = location.origin; if (navigator.share) void navigator.share({ title: name, url }).catch(() => {}); else void navigator.clipboard?.writeText(url); }} className="h-10 rounded-[12px] bg-white/[0.09] text-[14px] font-medium transition-colors hover:bg-white/[0.14]">Share profile</button>
+            ) : (
+              <Link href="/host" className="grid h-10 place-items-center rounded-[12px] bg-white/[0.09] text-[14px] font-medium transition-colors hover:bg-white/[0.14]">Host a party</Link>
+            )}
           </div>
           <button onClick={onLogOut} className="mt-2 text-[12.5px] text-white/45 underline-offset-2 hover:text-white/80 hover:underline">Log out</button>
         </>
@@ -169,13 +218,13 @@ function ProfileBody({ member, onLogOut }: { member: Member; onLogOut: () => voi
 
       {/* tabs: a floating glass pill, the highlight slides to the chosen one */}
       <div className="sticky top-3 z-20 mt-6">
-        <div role="tablist" aria-label="Profile" className="relative grid grid-cols-4 rounded-full border border-white/12 bg-[rgb(10_9_30/.55)] p-1 shadow-[0_16px_40px_-18px_rgb(0_0_0/.8)] backdrop-blur-xl">
+        <div role="tablist" aria-label="Profile" className={clsx("relative grid rounded-full border border-white/12 bg-[rgb(10_9_30/.55)] p-1 shadow-[0_16px_40px_-18px_rgb(0_0_0/.8)] backdrop-blur-xl", pro ? "grid-cols-5" : "grid-cols-4")}>
           <span
             aria-hidden
             className="absolute bottom-1 top-1 rounded-full bg-white/[0.13] shadow-[inset_0_0_0_1px_rgb(255_255_255/.14)] transition-[left] duration-500 ease-[cubic-bezier(.34,1.3,.64,1)]"
-            style={{ width: "calc((100% - 8px) / 4)", left: `calc(4px + (100% - 8px) / 4 * ${TABS.findIndex((x) => x.id === tab)})` }}
+            style={{ width: `calc((100% - 8px) / ${tabs.length})`, left: `calc(4px + (100% - 8px) / ${tabs.length} * ${Math.max(0, tabs.findIndex((x) => x.id === tab))})` }}
           />
-          {TABS.map(({ id, label, Icon }) => {
+          {tabs.map(({ id, label, Icon }) => {
             const on = tab === id;
             return (
               <button key={id} role="tab" aria-selected={on} onClick={() => setTab(id)} className={clsx("relative flex h-[52px] flex-col items-center justify-center gap-0.5 rounded-full transition-colors", on ? "text-white" : "text-white/50 hover:text-white/80")}>
@@ -188,6 +237,13 @@ function ProfileBody({ member, onLogOut }: { member: Member; onLogOut: () => voi
       </div>
 
       <div className="mt-4">
+        {tab === "events" && pro && (
+          <Grid empty={<Empty icon={<IGrid size={30} />} title="No events yet" text="Add your first event in the professional dashboard." href="/dashboard" cta="Open dashboard" />}>
+            {proEvents.map((e) => (
+              <Tile key={e.slug} href={`/events/${e.slug}`} e={e} badge={new Date(e.startsAt).getTime() < Date.now() ? <><ICheck size={12} /> Past</> : countdown(e.startsAt)} foot={fmtDate(e.startsAt, { day: "numeric", month: "short", year: "numeric" })} />
+            ))}
+          </Grid>
+        )}
         {tab === "tickets" && (
           upcoming.length + went.length === 0 ? (
             <Empty icon={<ITicket size={30} />} title="No tickets yet" text="Book a night out and your tickets with QR codes show up here. After the night, they move to Went." href="/discover" cta="Find an event" />

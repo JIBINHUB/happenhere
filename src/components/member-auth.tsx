@@ -8,7 +8,8 @@ import { useState } from "react";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
 import { Logo } from "./nav";
-import { memberLogin, memberSignup, type Member } from "@/lib/member-api";
+import { memberLogin, memberSignup, memberViaOrg, type Member } from "@/lib/member-api";
+import { orgLogin } from "@/lib/org-api";
 import type { ApiError } from "@/lib/admin-api";
 
 const input =
@@ -39,6 +40,20 @@ export function MemberAuth({ onIn }: { onIn: (token: string, m: Member) => void 
     if (!ready || busy) return;
     setBusy(true);
     const r = mode === "login" ? await memberLogin(f.login, f.password) : await memberSignup(f);
+    if (!r.ok && mode === "login" && r.error === "password") {
+      // not a customer login: try it as an organiser login (one login for Profile and the dashboard)
+      const o = await orgLogin(f.login, f.password);
+      if (o.ok) {
+        localStorage.setItem("bx.org", o.data.token);
+        window.dispatchEvent(new Event("bx:org"));
+        const m = await memberViaOrg(o.data.token);
+        setBusy(false);
+        if (m.ok) return onIn(m.data.token, m.data.member);
+        return setError(message(m.error, m.message));
+      }
+      setBusy(false);
+      return setError(message(o.error === "blocked" ? "invalid" : o.error, o.error === "blocked" ? "this account is switched off. Ask Brittix" : undefined));
+    }
     setBusy(false);
     if (!r.ok) return setError(message(r.error, r.message));
     onIn(r.data.token, r.data.member);

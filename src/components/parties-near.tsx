@@ -74,6 +74,7 @@ export function PartiesNear() {
   const [mine, setMine] = useState<{ party: MyParty | null; listed: string[] }>({ party: null, listed: [] });
   const [copied, setCopied] = useState(false);
   const [orgEvents, setOrgEvents] = useState<EventItem[] | null>(null);
+  const [orgTick, setOrgTick] = useState(0);
   useEffect(() => {
     setMine(readMine());
     let t: string | null = null;
@@ -86,7 +87,12 @@ export function PartiesNear() {
       else setOrgEvents(r.error === "session" ? null : []);
     });
     return () => { live = false; };
-  }, [path]);
+  }, [path, orgTick]);
+  useEffect(() => {
+    const on = () => setOrgTick((n) => n + 1);
+    window.addEventListener("bx:org", on);
+    return () => window.removeEventListener("bx:org", on);
+  }, []);
   const [saved, flipSaved] = useSaved();
   const [open, setOpen] = useState(false);
   const [city, setCity] = useState<string>(DEFAULT_CITY);

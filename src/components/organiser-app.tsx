@@ -11,6 +11,7 @@ import clsx from "clsx";
 import { DbEvent, EventItem, dbToEvent } from "@/lib/data";
 import type { Booking, Organiser, Perm } from "@/lib/admin-api";
 import { orgUpdateProgramme, orgChangePassword, orgDeleteEvent, orgLogin, orgLogoutAll, orgLogout, orgMe, orgOverview, orgSaveEvent, orgSeats, orgSetSeats, orgSignup } from "@/lib/org-api";
+import { MEMBER_KEY, memberViaOrg } from "@/lib/member-api";
 import { Customers, DashApi, DashboardFrame, Events, Field, Overview, Seats, errorText, inputCls } from "@/components/dashboard";
 
 const TOKEN_KEY = "bx.org";
@@ -27,6 +28,8 @@ export function OrganiserApp({ loginOnly = false }: { loginOnly?: boolean }) {
     const t = localStorage.getItem(TOKEN_KEY);
     if (t) orgLogout(t);
     localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(MEMBER_KEY); // one login: Profile logs out too
+    window.dispatchEvent(new Event("bx:org"));
     setToken(null);
     setMe(null);
   }, []);
@@ -47,7 +50,14 @@ export function OrganiserApp({ loginOnly = false }: { loginOnly?: boolean }) {
   useEffect(() => { if (token && me && path === "/login") router.replace("/dashboard"); }, [token, me, path, router]);
 
   if (checking) return <p className="mx-auto max-w-[1240px] px-4 pt-16 text-fg-3 md:px-8">Loading…</p>;
-  if (!token || !me) return <AuthScreen loginOnly={loginOnly} onIn={(t, o) => { localStorage.setItem(TOKEN_KEY, t); setToken(t); setMe(o); }} />;
+  if (!token || !me) return <AuthScreen loginOnly={loginOnly} onIn={(t, o) => {
+    localStorage.setItem(TOKEN_KEY, t);
+    setToken(t);
+    setMe(o);
+    window.dispatchEvent(new Event("bx:org"));
+    // one login: the organiser's Profile is logged in too
+    if (!localStorage.getItem(MEMBER_KEY)) void memberViaOrg(t).then((r) => r.ok && localStorage.setItem(MEMBER_KEY, r.data.token));
+  }} />;
   if (me.status !== "approved") return <Waiting me={me} onRefresh={() => check(token)} onSignOut={signOut} />;
   return <Dashboard token={token} me={me} onSignOut={signOut} />;
 }
