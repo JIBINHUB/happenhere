@@ -390,20 +390,39 @@ a, button, [role="button"], [role="tab"], label, summary { touch-action: manipul
 @keyframes bx-float { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-10px) rotate(var(--r, 0deg)); } }
 @media (prefers-reduced-motion: reduce) { .bx-float, .bx-float-2, .bx-float-3 { animation: none; } }
 
-/* Owner dashboard: minimal buttons (thin outline, flat, no glass) */
+/* Owner dashboard: Google-style buttons (Material 3: 40px pill, outlined / tonal / filled, hover layer, tap ripple) */
 .bx-quiet button.rounded-full:not([data-tab]), .bx-quiet a.rounded-full {
-  background: transparent; color: rgb(255 255 255 / 0.86); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
-  text-decoration: none; transition: background-color .15s, box-shadow .15s, color .15s, transform .12s;
+  position: relative; overflow: hidden; isolation: isolate;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 40px; padding: 0 16px; border-radius: 20px;
+  font-size: 14px; font-weight: 500; letter-spacing: 0.1px; line-height: 20px; text-decoration: none;
+  background: transparent; color: #a8c7fa; box-shadow: inset 0 0 0 1px #8e918f;
+  -webkit-tap-highlight-color: transparent; transition: box-shadow .2s, background-color .2s;
 }
-.bx-quiet button.rounded-full:not([data-tab]):hover, .bx-quiet a.rounded-full:hover { background: rgb(255 255 255 / 0.06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3); color: #fff; }
-.bx-quiet button.rounded-full:not([data-tab]):active, .bx-quiet a.rounded-full:active { transform: scale(.97); }
-.bx-quiet button.rounded-full:disabled { opacity: .4; transform: none; }
-/* on / chosen (e.g. On sale): plain white */
-.bx-quiet button.rounded-full[aria-pressed="true"]:not([data-tab]) { background: #fff; color: #111; box-shadow: none; }
-/* main action: flat brand colour */
-.bx-quiet button.rounded-full.bg-flame { background: var(--color-flame, #f012b4); color: #fff; box-shadow: none; }
-.bx-quiet button.rounded-full.bg-flame:hover { filter: brightness(1.08); }
-/* delete: red text, faint red outline */
-.bx-quiet button.rounded-full.text-flame-2 { color: #ff7d9b; box-shadow: inset 0 0 0 1px rgb(255 110 145 / 0.32); }
-.bx-quiet button.rounded-full.text-flame-2:hover { background: rgb(255 90 130 / 0.08); color: #ff9db4; }
-@media (prefers-reduced-motion: reduce) { .bx-quiet button.rounded-full, .bx-quiet a.rounded-full { transition: none; transform: none; } }
+@media (min-width: 640px) { .bx-quiet button.rounded-full:not([data-tab]), .bx-quiet a.rounded-full { padding: 0 24px; } }
+/* state layer: 8% on hover, 12% when focused or pressed */
+.bx-quiet button.rounded-full:not([data-tab])::before, .bx-quiet a.rounded-full::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; background: currentColor; opacity: 0; transition: opacity .15s;
+}
+.bx-quiet button.rounded-full:not([data-tab]):hover::before, .bx-quiet a.rounded-full:hover::before { opacity: .08; }
+.bx-quiet button.rounded-full:not([data-tab]):focus-visible::before, .bx-quiet button.rounded-full:not([data-tab]):active::before, .bx-quiet a.rounded-full:active::before { opacity: .12; }
+.bx-quiet button.rounded-full:not([data-tab]):focus-visible, .bx-quiet a.rounded-full:focus-visible { outline: 2px solid #a8c7fa; outline-offset: 2px; }
+/* tap ripple */
+.bx-quiet button.rounded-full:not([data-tab])::after, .bx-quiet a.rounded-full::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 220%; aspect-ratio: 1; z-index: -1; border-radius: 50%;
+  background: radial-gradient(circle, currentColor 0 30%, transparent 62%); opacity: 0; transform: translate(-50%, -50%) scale(.15);
+  transition: transform .45s cubic-bezier(.2,0,0,1), opacity .5s;
+}
+.bx-quiet button.rounded-full:not([data-tab]):active::after, .bx-quiet a.rounded-full:active::after { opacity: .16; transform: translate(-50%, -50%) scale(1); transition: transform .25s cubic-bezier(.2,0,0,1), opacity 0s; }
+.bx-quiet button.rounded-full:disabled { color: rgb(227 227 227 / .38); box-shadow: inset 0 0 0 1px rgb(227 227 227 / .12); pointer-events: none; }
+/* chosen / on (e.g. On sale): tonal */
+.bx-quiet button.rounded-full[aria-pressed="true"]:not([data-tab]) { background: #004a77; color: #c2e7ff; box-shadow: none; }
+/* main action: filled, in Brittix orange */
+.bx-quiet button.rounded-full.bg-flame { background: #ff5a24; color: #fff; box-shadow: none; }
+.bx-quiet button.rounded-full.bg-flame:hover { box-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 1px 3px 1px rgb(0 0 0 / .15); }
+.bx-quiet button.rounded-full.bg-flame:disabled { background: rgb(227 227 227 / .12); color: rgb(227 227 227 / .38); }
+/* delete: Google's error colour */
+.bx-quiet button.rounded-full.text-flame-2 { color: #f2b8b5; box-shadow: inset 0 0 0 1px #8e918f; }
+@media (prefers-reduced-motion: reduce) { .bx-quiet button.rounded-full::after, .bx-quiet a.rounded-full::after { display: none; } }
+/* buttons inside list rows on phones: slightly narrower so a row's buttons fit on one line */
+@media (max-width: 639px) { .bx-quiet li button.rounded-full:not([data-tab]), .bx-quiet li a.rounded-full { padding: 0 13px; } }
