@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { use, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
@@ -44,6 +44,18 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
   const name = ("name" in t && t.name) || "";
   const tierName = t.label.replace(/^\d+×\s*/, "").split(",")[0];
   const [saving, setSaving] = useState(false);
+  // the side notches sit exactly on the dashed tear line, whatever the picture's height
+  const shell = useRef<HTMLDivElement>(null);
+  const tear = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const sh = shell.current, tl = tear.current;
+    if (!sh || !tl) return;
+    const set = () => sh.style.setProperty("--notch-y", `${tl.offsetTop + tl.offsetHeight / 2}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(sh);
+    return () => ro.disconnect();
+  }, []);
   const [saveError, setSaveError] = useState("");
 
   // Save every ticket in the order as a picture (works offline at the door)
@@ -56,7 +68,7 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
           ref: t.ref, index: k, count, tier: tierName, title: `${e.title} ${e.subtitle ?? ""}`.trim(), place: `${e.venue} · ${e.city}`,
           date: fmtDate(t.performance, { weekday: "short", day: "numeric", month: "short" }), time: fmtTime(t.performance),
           seatLabel: t.seats.length ? "Seat" : "Zone", seat: t.seats[k] ?? "GA Floor", guest: name || "Ticket holder",
-          doors: e.doors ?? "—", paid: gbp(Math.round(t.totalPence / count)), photo: img(e.thumb ?? e.cover, 900, 300),
+          doors: e.doors ?? "—", paid: gbp(Math.round(t.totalPence / count)), photo: img(e.thumb ?? e.cover, 900),
         });
         await saveTicketImage(blob, `brittix-ticket-${t.ref}${count > 1 ? `-${k + 1}` : ""}.png`);
       }
@@ -98,9 +110,18 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
         <div className="mt-6">
         <TicketPrinter printKey={`${t.ref}-${i}`}>
         <div
-          className="ticket-shell rounded-[22px] bg-paper p-2.5 text-black"
+          ref={shell}
+          className="ticket-shell relative isolate overflow-hidden rounded-[22px] bg-paper p-2.5 text-black"
           style={{ ["--notch-y" as string]: "67.5%" }}
         >
+          {/* Brittix watermark, faint and tilted, behind everything */}
+          <div aria-hidden className="pointer-events-none absolute -inset-16 -z-10 flex rotate-[-24deg] flex-col justify-center gap-7 opacity-[0.055]">
+            {Array.from({ length: 9 }).map((_, r) => (
+              <div key={r} className="flex gap-6 whitespace-nowrap" style={{ marginLeft: r % 2 ? -30 : -80 }}>
+                {Array.from({ length: 5 }).map((__, c) => <Wordmark key={c} className="h-[22px] w-auto shrink-0 text-black" />)}
+              </div>
+            ))}
+          </div>
           <div className="flex items-center justify-between px-1.5 pb-2.5 pt-1">
             <span className="flex flex-col gap-1.5">
               <Wordmark className="h-[17px] w-auto text-black" />
@@ -108,14 +129,15 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
             </span>
             <Barcode value={t.ref} className="h-9 w-[150px]" />
           </div>
-          <div className="relative isolate h-[132px] overflow-hidden rounded-[22px]">
-            <Photo id={e.thumb ?? e.cover} alt="" w={900} h={300} className="absolute inset-0 -z-10 h-full w-full" />
-            <div className="absolute inset-0 -z-10 bg-black/40" />
-            <div className="flex items-start justify-between p-3">
-              <span className="rounded-[22px] bg-flame px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-white">{tierName}</span>
-              <span className="num rounded-[22px] bg-black/40 px-2.5 py-1 text-[11px] text-white ">{String(i + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}</span>
+          {/* the event picture, full width and whole, with the details on top of it */}
+          <div className="relative isolate overflow-hidden rounded-[18px] bg-[#1d1410]">
+            <Photo id={e.thumb ?? e.cover} alt={`${e.title} poster`} w={900} className="block h-auto w-full" />
+            <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
+            <div className="absolute inset-x-0 top-0 flex items-start justify-between p-2.5">
+              <span className="rounded-[22px] bg-flame px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-white shadow-[0_2px_8px_rgb(0_0_0/.25)]">{tierName}</span>
+              <span className="num rounded-[22px] bg-black/55 px-2.5 py-1 text-[11px] text-white backdrop-blur">{String(i + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}</span>
             </div>
-            <p className="absolute bottom-3 left-4 right-4 truncate text-[21px] font-semibold tracking-[-0.03em] text-white">{e.title} {e.subtitle}</p>
+            <p className="absolute inset-x-0 bottom-0 px-4 pb-3.5 text-[21px] font-semibold leading-[1.12] tracking-[-0.03em] text-white [text-shadow:0_1px_8px_rgb(0_0_0/.45)]">{e.title} <span className="text-white/70">{e.subtitle}</span></p>
           </div>
 
           <div className="px-3.5 pt-3.5">
@@ -130,7 +152,7 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
             </dl>
           </div>
 
-          <div className="mx-3 my-4 border-t-2 border-dashed border-black/12" aria-hidden />
+          <div ref={tear} className="mx-3 my-4 border-t-2 border-dashed border-black/12" aria-hidden />
 
           <div className="flex items-center gap-4 px-3.5 pb-3.5">
             <AnimatePresence mode="wait">

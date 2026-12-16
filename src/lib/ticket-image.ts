@@ -56,29 +56,72 @@ function fit(c: CanvasRenderingContext2D, text: string, max: number) {
   return t + "…";
 }
 
+function wrap(c: CanvasRenderingContext2D, text: string, max: number, lines: number) {
+  const words = text.split(/\s+/);
+  const out: string[] = [];
+  let line = "";
+  for (const w of words) {
+    const next = line ? `${line} ${w}` : w;
+    if (c.measureText(next).width <= max) line = next;
+    else { out.push(line); line = w; }
+  }
+  if (line) out.push(line);
+  if (out.length > lines) { out.length = lines; out[lines - 1] = fit(c, out[lines - 1] + " …", max); }
+  return out;
+}
+
+function drawMark(c: CanvasRenderingContext2D, x: number, y: number, h: number) {
+  const [vbX, vbY, , vbH] = WORDMARK_VIEWBOX.split(/\s+/).map(Number);
+  const s = h / vbH;
+  c.save();
+  c.translate(x, y);
+  c.scale(s, s);
+  c.translate(-vbX, -vbY);
+  for (const l of WORDMARK_LETTERS) c.fill(new Path2D(l.d), "evenodd");
+  c.restore();
+}
+
 export async function drawTicket(t: TicketImage): Promise<Blob> {
   await document.fonts?.ready;
-  const H = 1720;
+  const inner = W - PAD * 2;
+  const im = await loadImage(t.photo);
+
+  // measure first: the picture is shown whole, so its height sets the layout
+  const py = 210;
+  const ph = im ? Math.min(Math.round((im.height / im.width) * inner), 1400) : 420;
+  const probe = document.createElement("canvas").getContext("2d")!;
+  probe.font = font(700, 54);
+  const titleLines = wrap(probe, t.title, inner - 72, 2);
+  const placeY = py + ph + 80;
+  const gridY = placeY + 92;
+  const tearY = gridY + 128 + 110;
+  const qs = 400;
+  const qy = tearY + 70;
+  const H = qy + qs + 100;
+
   const cv = document.createElement("canvas");
   cv.width = W;
   cv.height = H;
   const c = cv.getContext("2d")!;
-  const inner = W - PAD * 2;
 
   // the ticket paper, with the two side notches at the tear line
-  const tearY = 1130;
   c.fillStyle = FLAME;
   c.fillRect(0, 0, W, H);
-  c.fillStyle = "#fff";
+  c.save();
   rounded(c, 30, 30, W - 60, H - 60, 60);
-  c.fill();
-  c.globalCompositeOperation = "destination-out";
-  for (const x of [30, W - 30]) {
-    c.beginPath();
-    c.arc(x, tearY, 34, 0, Math.PI * 2);
-    c.fill();
-  }
-  c.globalCompositeOperation = "source-over";
+  c.clip();
+  c.fillStyle = "#fff";
+  c.fillRect(0, 0, W, H);
+  // Brittix watermark, faint and tilted
+  c.save();
+  c.globalAlpha = 0.055;
+  c.fillStyle = INK;
+  c.translate(W / 2, H / 2);
+  c.rotate((-24 * Math.PI) / 180);
+  for (let row = -9; row <= 9; row++)
+    for (let col = -4; col <= 4; col++) drawMark(c, col * 250 + (row % 2 ? 0 : 125) - 100, row * 115, 46);
+  c.restore();
+  c.restore();
   c.fillStyle = FLAME;
   for (const x of [30, W - 30]) {
     c.beginPath();
@@ -87,23 +130,13 @@ export async function drawTicket(t: TicketImage): Promise<Blob> {
   }
 
   // Brittix mark + "Admit one"
-  const [, , vbW, vbH] = WORDMARK_VIEWBOX.split(/\s+/).map(Number);
-  const [vbX, vbY] = WORDMARK_VIEWBOX.split(/\s+/).map(Number);
-  const markH = 46;
-  const scale = markH / vbH;
-  c.save();
-  c.translate(PAD + 12, 78);
-  c.scale(scale, scale);
-  c.translate(-vbX, -vbY);
   c.fillStyle = INK;
-  for (const l of WORDMARK_LETTERS) c.fill(new Path2D(l.d), "evenodd");
-  c.restore();
+  drawMark(c, PAD + 12, 78, 46);
   c.fillStyle = "rgba(0,0,0,.6)";
   c.font = font(700, 22);
   c.letterSpacing = "4px";
-  c.fillText("ADMIT ONE", PAD + 12, 78 + markH + 34);
+  c.fillText("ADMIT ONE", PAD + 12, 78 + 46 + 34);
   c.letterSpacing = "0px";
-  void vbW;
 
   // barcode
   const bc = barcodeBars(t.ref);
@@ -112,20 +145,22 @@ export async function drawTicket(t: TicketImage): Promise<Blob> {
   c.fillStyle = INK;
   for (const b of bc.bars) c.fillRect(bcX + (b.x / bc.width) * bcW, 74, (b.w / bc.width) * bcW, 100);
 
-  // event photo panel
-  const py = 210;
-  const ph = 360;
+  // event picture, whole, over a blurred copy of itself
   c.save();
-  rounded(c, PAD, py, inner, ph, 52);
+  rounded(c, PAD, py, inner, ph, 44);
   c.clip();
-  c.fillStyle = "#2a1a14";
+  c.fillStyle = "#1d1410";
   c.fillRect(PAD, py, inner, ph);
-  const im = await loadImage(t.photo);
   if (im) {
     const s = Math.max(inner / im.width, ph / im.height);
     c.drawImage(im, PAD + (inner - im.width * s) / 2, py + (ph - im.height * s) / 2, im.width * s, im.height * s);
   }
-  c.fillStyle = "rgba(0,0,0,.42)";
+  // darken the bottom so the name reads on any picture
+  const g = c.createLinearGradient(0, py + ph * 0.33, 0, py + ph);
+  g.addColorStop(0, "rgba(0,0,0,0)");
+  g.addColorStop(0.5, "rgba(0,0,0,.35)");
+  g.addColorStop(1, "rgba(0,0,0,.8)");
+  c.fillStyle = g;
   c.fillRect(PAD, py, inner, ph);
   c.restore();
   // tier and count pills
@@ -134,26 +169,32 @@ export async function drawTicket(t: TicketImage): Promise<Blob> {
   const tier = t.tier.toUpperCase();
   const tw = c.measureText(tier).width + 48;
   c.fillStyle = FLAME;
-  rounded(c, PAD + 28, py + 28, tw, 58, 29);
+  rounded(c, PAD + 24, py + 24, tw, 58, 29);
   c.fill();
   c.fillStyle = "#fff";
-  c.fillText(tier, PAD + 52, py + 66);
+  c.fillText(tier, PAD + 48, py + 62);
   const cnt = `${String(t.index + 1).padStart(2, "0")} / ${String(t.count).padStart(2, "0")}`;
   c.font = font(600, 26);
   const cw = c.measureText(cnt).width + 44;
-  c.fillStyle = "rgba(0,0,0,.45)";
-  rounded(c, W - PAD - 28 - cw, py + 28, cw, 58, 29);
+  c.fillStyle = "rgba(0,0,0,.55)";
+  rounded(c, W - PAD - 24 - cw, py + 24, cw, 58, 29);
   c.fill();
   c.fillStyle = "#fff";
-  c.fillText(cnt, W - PAD - 28 - cw + 22, py + 66);
+  c.fillText(cnt, W - PAD - 24 - cw + 22, py + 62);
   c.letterSpacing = "0px";
-  c.font = font(700, 50);
-  c.fillText(fit(c, t.title, inner - 72), PAD + 36, py + ph - 40);
+
+  // event name on the picture
+  c.fillStyle = "#fff";
+  c.font = font(700, 54);
+  c.shadowColor = "rgba(0,0,0,.45)";
+  c.shadowBlur = 16;
+  titleLines.forEach((l, k) => c.fillText(l, PAD + 36, py + ph - 44 - (titleLines.length - 1 - k) * 64));
+  c.shadowBlur = 0;
 
   // place + details grid
   c.fillStyle = "rgba(0,0,0,.5)";
   c.font = font(400, 31);
-  c.fillText(fit(c, t.place, inner - 40), PAD + 24, py + ph + 70);
+  c.fillText(fit(c, t.place, inner - 40), PAD + 24, placeY);
   const cells: [string, string][] = [
     ["Date", t.date], ["Starts", t.time], [t.seatLabel, t.seat],
     ["Guest", t.guest], ["Doors", t.doors], ["Paid", t.paid],
@@ -161,11 +202,9 @@ export async function drawTicket(t: TicketImage): Promise<Blob> {
   const colW = (inner - 48) / 3;
   cells.forEach(([k, v], n) => {
     const col = n % 3;
-    const row = Math.floor(n / 3);
-    const y = py + ph + 150 + row * 128;
-    const align: CanvasTextAlign = col === 0 ? "left" : col === 1 ? "center" : "right";
+    const y = gridY + Math.floor(n / 3) * 128;
     const x = col === 0 ? PAD + 24 : col === 1 ? PAD + 24 + colW * 1.5 : W - PAD - 24;
-    c.textAlign = align;
+    c.textAlign = col === 0 ? "left" : col === 1 ? "center" : "right";
     c.fillStyle = "rgba(0,0,0,.45)";
     c.font = font(400, 27);
     c.fillText(k, x, y);
@@ -185,13 +224,13 @@ export async function drawTicket(t: TicketImage): Promise<Blob> {
   c.stroke();
   c.setLineDash([]);
 
-  // QR code (same payload as on screen)
+  // QR code (same payload as on screen), on clean white so it always scans
   const qr = QRCode.create(`hh:t:${t.ref}:${t.index + 1}`, { errorCorrectionLevel: "M" });
   const n = qr.modules.size;
-  const qs = 400;
   const qx = PAD + 24;
-  const qy = tearY + 70;
   const m = qs / (n + 2);
+  c.fillStyle = "#fff";
+  c.fillRect(qx, qy, qs, qs);
   c.fillStyle = INK;
   for (let y = 0; y < n; y++)
     for (let x = 0; x < n; x++)

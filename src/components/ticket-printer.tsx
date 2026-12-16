@@ -92,20 +92,20 @@ export function TicketPrinter({ children, printKey, onPrinted }: { children: Rea
           boxShadow: "inset 0 2px 1px rgb(255 255 255/.95), inset 0 -6px 12px rgb(120 110 95/.2), 0 2px 3px rgb(60 40 30/.2), 0 26px 44px -10px rgb(70 25 5/.55)",
         }} />
         {/* lid seam */}
-        <div className="absolute left-6 right-6 h-[2px] rounded" style={{ top: 92, background: "rgb(120 110 95/.25)", boxShadow: "0 1px 0 rgb(255 255 255/.8)" }} />
+        <div className="absolute left-6 right-6 h-[2px] rounded" style={{ top: 78, background: "rgb(120 110 95/.25)", boxShadow: "0 1px 0 rgb(255 255 255/.8)" }} />
         {/* paper slot */}
         <div className="absolute rounded-full" style={{ left: INSET - 8, right: INSET - 8, top: SLOT - 7, height: 14, background: "linear-gradient(180deg,#1b1a18,#3a3833)", boxShadow: "inset 0 2px 3px rgb(0 0 0/.8), 0 1px 0 rgb(255 255 255/.85)" }} />
         {/* paper waiting in the slot */}
         {phase === "idle" && <div className="absolute bg-white" style={{ left: INSET, right: INSET, top: SLOT - 9, height: 9, WebkitMask: ZIGZAG_TOP, mask: ZIGZAG_TOP }} />}
 
         {/* Brittix mark, pressed into the plastic */}
-        <div className="absolute left-7" style={{ top: 110 }}>
+        <div className="absolute left-7" style={{ top: 106 }}>
           <Wordmark className="h-[20px] w-auto text-[#26262a] [filter:drop-shadow(0_1px_0_rgb(255_255_255/.9))]" />
           <p className="mt-1.5 text-[8.5px] font-semibold uppercase tracking-[0.22em] text-[#8c8678]">Ticket printer · BX-01</p>
         </div>
 
         {/* status light */}
-        <motion.span className="absolute block h-[9px] w-[9px] rounded-full" style={{ right: 104, top: 130 }}
+        <motion.span className="absolute block h-[9px] w-[9px] rounded-full" style={{ right: 98, top: 119 }}
           animate={phase === "printing"
             ? { backgroundColor: ["#ffb340", "#7a5310", "#ffb340"], boxShadow: ["0 0 8px #ffb340", "0 0 0 #ffb340", "0 0 8px #ffb340"] }
             : { backgroundColor: "#4fd27a", boxShadow: "0 0 7px rgb(79 210 122/.8)" }}
@@ -113,9 +113,10 @@ export function TicketPrinter({ children, printKey, onPrinted }: { children: Rea
 
         {/* PRINT button */}
         <button type="button" onClick={press} aria-label={phase === "printing" ? "Stop printing" : "Print the ticket again"}
-          className="absolute grid h-[70px] w-[70px] cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-          style={{ right: 22, top: 99, background: "radial-gradient(circle at 50% 45%,#2f2d29,#1a1917)", boxShadow: "inset 0 2px 3px rgb(0 0 0/.6), 0 1px 0 rgb(255 255 255/.9)" }}>
-          <span className="grid h-[58px] w-[58px] place-items-center rounded-full text-[11px] font-bold tracking-[0.14em] text-white transition-[transform,box-shadow,filter] duration-100"
+          className="absolute grid h-[64px] w-[64px] cursor-pointer touch-manipulation place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+          style={{ right: 22, top: 91, background: "conic-gradient(from 210deg,#cfd2d8,#f7f8fa,#9ea3ab,#eef0f3,#b9bdc4,#cfd2d8)", boxShadow: "0 1px 0 rgb(255 255 255/.9), 0 3px 6px rgb(60 40 30/.25)" }}>
+          <span className="absolute inset-[4px] rounded-full" style={{ background: "radial-gradient(circle at 50% 45%,#2f2d29,#141311)", boxShadow: "inset 0 2px 3px rgb(0 0 0/.7)" }} />
+          <span className="relative grid h-[46px] w-[46px] place-items-center rounded-full text-[9.5px] font-bold tracking-[0.16em] text-white transition-[transform,box-shadow,filter] duration-100"
             style={{
               background: "radial-gradient(circle at 38% 30%,#ffb08f 0%,#ff6a35 38%,#e2430f 75%,#a92c06 100%)",
               boxShadow: pressed ? "inset 0 3px 6px rgb(80 20 0/.55)" : "inset 0 -3px 5px rgb(80 20 0/.45), inset 0 2px 2px rgb(255 220 200/.7), 0 4px 6px rgb(0 0 0/.45)",
