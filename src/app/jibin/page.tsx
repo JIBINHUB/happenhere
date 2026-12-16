@@ -10,7 +10,10 @@ import { DbEvent, EventItem, fmtDate, fmtTime, mergeEvents } from "@/lib/data";
 import {
   Booking, Organiser, StorageInfo, adminDeleteEvent, adminLogin, adminOverview, adminResetPassword, adminSaveEvent, adminSeats, adminSetOrganiser, adminSetSeats, adminStorage, adminCreateOrganiser, adminDeleteOrganiser, adminSetAccess, adminCancelBooking, adminActivity, adminUpdateProgramme, Grant, LogEntry, PERMS, PRESETS, Perm, presetOf,
 } from "@/lib/admin-api";
-import { Customers, DashApi, DashboardFrame, Events, Field, Overview, Seats, errorText, inputCls } from "@/components/dashboard";
+import { adminStorageEvents, type EventStorage } from "@/lib/admin-api";
+import { OwnerAnalytics } from "@/components/owner-analytics";
+import { img } from "@/lib/data";
+import { Customers, DashApi, DashboardFrame, Events, Field, Seats, errorText, inputCls } from "@/components/dashboard";
 
 const PIN_KEY = "bx.owner";
 
@@ -149,12 +152,12 @@ function Dashboard({ pin, onSignOut }: { pin: string; onSignOut: () => void }) {
           {waiting} organiser{waiting > 1 ? "s are" : " is"} waiting for approval. Tap to review.
         </button>
       )}
-      {tab === "overview" && <Overview bookings={bookings} events={allEvents} dbCount={dbEvents.filter((e) => !e.builtin).length} eventName={eventName} />}
+      {tab === "overview" && <OwnerAnalytics bookings={bookings} events={allEvents} organisers={organisers.length} />}
       {tab === "events" && <Events api={api} dbEvents={dbEvents} reload={reload} ownerOf={ownerOf} defaultOrganiser="Brittix" />}
       {tab === "seats" && <Seats api={api} events={allEvents.filter((e) => e.seating === "reserved")} dbEvents={dbEvents} reload={reload} />}
       {tab === "customers" && <Customers bookings={bookings} eventName={eventName} onCancel={cancelBooking} />}
       {tab === "activity" && <Activity pin={pin} eventName={eventName} />}
-      {tab === "storage" && <Storage pin={pin} />}
+      {tab === "storage" && <Storage pin={pin} events={allEvents} />}
       {tab === "organisers" && <Organisers pin={pin} organisers={organisers} grants={grants} dbEvents={dbEvents} bookings={bookings} reload={reload} eventName={eventName} />}
     </DashboardFrame>
   );
@@ -435,7 +438,84 @@ function Flow() {
   );
 }
 
-function Storage({ pin }: { pin: string }) {
+/** Every R2 file an event uses: pictures named in its details, plus anything in its own poster folder. */
+function eventKeys(e: EventItem): Set<string> {
+  const out = new Set<string>();
+  const text = JSON.stringify(e);
+  for (const m of text.matchAll(/\/(img\/[^"\s?]+|(?:photos|people|artists)\/[^"\s?]+|events\/[a-z0-9-]+\/[a-z0-9-]+\.(?:jpg|png|webp))/g)) {
+    const p = m[1];
+    if (p.startsWith("img/")) out.add(p.slice(4));
+    else if (p.startsWith("events/")) out.add(`site/${p}`);
+    else {
+      out.add(`site/${p}`);
+      const [dir, ...rest] = p.split("/");
+      out.add(`site/${dir}/sm/${rest.join("/")}`);
+    }
+  }
+  return out;
+}
+
+function PerEvent({ events, files, rows }: { events: EventItem[]; files: { key: string; bytes: number }[] | null; rows: EventStorage[] | null }) {
+  const [open, setOpen] = useState(false);
+  const byKey = new Map((files ?? []).map((f) => [f.key, f.bytes]));
+  const used = new Set<string>();
+  const list = events.map((e) => {
+    const keys = eventKeys(e);
+    (files ?? []).forEach((f) => f.key.startsWith(`site/events/${e.slug}/`) && keys.add(f.key));
+    let picBytes = 0, pics = 0;
+    keys.forEach((k) => { const b = byKey.get(k); if (b != null) { picBytes += b; pics++; used.add(k); } });
+    const r = rows?.find((x) => x.slug === e.slug);
+    const dataBytes = r ? r.event_bytes + r.booking_bytes + r.seat_bytes : 0;
+    return { e, pics, picBytes, dataBytes, bookings: r?.booking_rows ?? 0, seats: r?.seat_rows ?? 0, total: picBytes + dataBytes };
+  }).sort((a, b) => b.total - a.total);
+  const shared = (files ?? []).filter((f) => !used.has(f.key));
+  const sharedBytes = shared.reduce((n, f) => n + f.bytes, 0);
+  const max = Math.max(1, ...list.map((x) => x.total));
+  const shown = open ? list : list.slice(0, 6);
+  return (
+    <div className="card rounded-[22px] p-5 lg:col-span-2">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-[16px] font-semibold">Each event</p>
+          <p className="mt-1 text-[13px] text-fg-3">Its pictures in R2, and its details, bookings and seats in the database.</p>
+        </div>
+        <p className="flex items-center gap-4 text-[12px] text-fg-3">
+          <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[image:var(--aurora)]" />Pictures</span>
+          <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-sky" />Data</span>
+        </p>
+      </div>
+      {files === null && rows === null ? <p className="mt-4 text-[14px] text-fg-3">Loading…</p> : (
+        <ul className="mt-4 divide-y divide-white/8">
+          {shown.map(({ e, pics, picBytes, dataBytes, bookings, seats, total }) => (
+            <li key={e.slug} className="flex items-center gap-3 py-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={img(e.thumb || e.cover, 120)} alt="" className="h-11 w-11 shrink-0 rounded-[10px] bg-white/10 object-cover" onError={(ev) => { ev.currentTarget.src = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="; }} />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="truncate text-[14px] font-semibold">{e.title}</span>
+                  <span className="num shrink-0 text-[13px] text-fg-2">{total ? size(total) : "—"}</span>
+                </div>
+                <div className="mt-1.5 flex h-[6px] overflow-hidden rounded-full bg-white/[0.06]" style={{ width: `${Math.max(4, (total / max) * 100)}%` }}>
+                  <span className="h-full bg-[image:var(--aurora)]" style={{ width: `${total ? (picBytes / total) * 100 : 0}%` }} />
+                  <span className="h-full bg-sky" style={{ width: `${total ? (dataBytes / total) * 100 : 0}%` }} />
+                </div>
+                <p className="num mt-1 truncate text-[11.5px] text-fg-3">
+                  {pics ? `${pics} picture${pics === 1 ? "" : "s"} · ${size(picBytes)}` : "No pictures"}{files === null ? " (R2 on brittix.com)" : ""} — data {size(dataBytes || 0)} · {bookings} booking{bookings === 1 ? "" : "s"} · {seats} seat record{seats === 1 ? "" : "s"}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {list.length > 6 && <button type="button" onClick={() => setOpen(!open)} className="mt-2 text-[13px] text-fg-2 hover:text-white">{open ? "Show fewer" : `Show all ${list.length} events`}</button>}
+      {files && <p className="num mt-3 border-t border-white/8 pt-3 text-[12.5px] text-fg-3">Shared site pictures (people, artists, home page and other photos not tied to one event): {shared.length.toLocaleString("en-GB")} files · {size(sharedBytes)}</p>}
+    </div>
+  );
+}
+
+function Storage({ pin, events }: { pin: string; events: EventItem[] }) {
+  const [eventFiles, setEventFiles] = useState<{ key: string; bytes: number }[] | null>(null);
+  const [perEvent, setPerEvent] = useState<EventStorage[] | null>(null);
   const [db, setDb] = useState<StorageInfo | null>(null);
   const [leaf, setLeaf] = useState<Leaf | null | undefined>(undefined);
   const [biggest, setBiggest] = useState<{ key: string; bytes: number }[]>([]);
@@ -448,9 +528,10 @@ function Storage({ pin }: { pin: string }) {
 
   const load = useCallback(() => {
     adminStorage(pin).then((r) => (r.ok ? setDb(r.data) : setError(errorText(r.error))));
+    adminStorageEvents(pin).then((r) => setPerEvent(r.ok ? r.data.events : []));
     fetch("/api/storage", { headers: auth, cache: "no-store" })
       .then((r) => r.json())
-      .then((j: { r2?: Leaf | null; biggest?: { key: string; bytes: number }[]; latest?: string | null }) => { setLeaf(j.r2 ?? null); setBiggest(j.biggest ?? []); setLatest(j.latest ?? null); })
+      .then((j: { r2?: Leaf | null; biggest?: { key: string; bytes: number }[]; latest?: string | null; files?: { key: string; bytes: number }[] }) => { setLeaf(j.r2 ?? null); setBiggest(j.biggest ?? []); setLatest(j.latest ?? null); setEventFiles(j.files ?? null); })
       .catch(() => setLeaf(null));
     fetch("/api/backup", { headers: auth, cache: "no-store" })
       .then((r) => r.json()).then((j: { backups?: { key: string; bytes: number }[] }) => setBackups(j.backups ?? [])).catch(() => {});
@@ -493,6 +574,7 @@ function Storage({ pin }: { pin: string }) {
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
       <Flow />
+      <PerEvent events={events} files={eventFiles} rows={perEvent} />
       {db ? (
         <Meter title="Database · Supabase" used={db.db_bytes} limit={DB_LIMIT} note={`${db.tables.length} tables. Free plan allowance 500 MB.`}>
           <div className="mt-4 space-y-3">

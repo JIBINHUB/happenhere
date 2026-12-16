@@ -60,3 +60,5 @@ export const adminCancelBooking = (pin: string, ref: string) => call<{ ok: true 
 export const adminActivity = (pin: string) => call<{ log: LogEntry[] }>("admin_activity", { p_pin: pin });
 export const adminDeleteOrganiser = (pin: string, id: string) => call<{ ok: true }>("admin_delete_organiser", { p_pin: pin, p_id: id });
 export const adminUpdateProgramme = (pin: string, slug: string, patch: object) => call<{ ok: true }>("admin_update_programme", { p_pin: pin, p_slug: slug, p_patch: patch });
+export type EventStorage = { slug: string; event_bytes: number; booking_rows: number; booking_bytes: number; seat_rows: number; seat_bytes: number };
+export const adminStorageEvents = (pin: string) => call<{ events: EventStorage[] }>("admin_storage_events", { p_pin: pin });

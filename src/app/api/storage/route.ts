@@ -21,6 +21,8 @@ export async function GET(req: Request) {
     : "other";
   const parts: Record<string, { bytes: number; files: number }> = {};
   const biggest: { key: string; bytes: number }[] = [];
+  // Event pictures (posters and uploads) listed by name, so the dashboard can add them up per event
+  const eventFiles: { key: string; bytes: number }[] = [];
   let latest = 0;
   let cursor: string | undefined;
   do {
@@ -30,13 +32,14 @@ export async function GET(req: Request) {
       p.bytes += o.size;
       p.files++;
       biggest.push({ key: o.key, bytes: o.size });
+      if (!o.key.startsWith("backups/")) eventFiles.push({ key: o.key, bytes: o.size });
       if (o.uploaded) latest = Math.max(latest, new Date(o.uploaded).getTime());
     });
     cursor = page.truncated ? page.cursor : undefined;
   } while (cursor);
   biggest.sort((a, b) => b.bytes - a.bytes);
   return Response.json(
-    { r2: parts, biggest: biggest.slice(0, 5), latest: latest ? new Date(latest).toISOString() : null },
+    { r2: parts, biggest: biggest.slice(0, 5), latest: latest ? new Date(latest).toISOString() : null, files: eventFiles },
     { headers: { "cache-control": "no-store" } },
   );
 }
