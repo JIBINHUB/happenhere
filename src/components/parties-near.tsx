@@ -133,7 +133,9 @@ export function PartiesNear() {
   };
 
   const myListed = parties?.find((p) => mine.listed.includes(p.id));
-  if (!mine.party && !orgEvents) return null;
+  // Only for people who have hosted a party or run an event, and never on the login / dashboard pages themselves
+  const hasEvents = !!orgEvents && orgEvents.length > 0;
+  if ((!mine.party && !hasEvents) || /^\/(login|dashboard|organise\/dashboard|jibin)(\/|$)/.test(path)) return null;
   const party = mine.party;
   const copy = async () => {
     if (!party) return;
@@ -146,7 +148,7 @@ export function PartiesNear() {
 
   return (
     <>
-      <button onClick={() => setOpen(true)} aria-label={`${orgEvents ? "Your events" : "Your party"}${myListed ? `, ${myListed.loves} ${myListed.loves === 1 ? "love" : "loves"}` : ""}`} title={orgEvents ? "Your events" : "Your party"} className="soft-btn relative grid h-[52px] w-[52px] place-items-center rounded-full">
+      <button onClick={() => setOpen(true)} aria-label={`${hasEvents ? "Your events" : "Your party"}${myListed ? `, ${myListed.loves} ${myListed.loves === 1 ? "love" : "loves"}` : ""}`} title={hasEvents ? "Your events" : "Your party"} className="soft-btn relative grid h-[52px] w-[52px] place-items-center rounded-full">
         <IParty size={23} />
         {myListed && (
           <span className="num absolute -right-1 -top-1 inline-flex h-[20px] min-w-[20px] items-center justify-center gap-0.5 rounded-full px-1.5 text-[10.5px] font-bold text-white ring-2 ring-[#0c0c16]" style={{ background: RED }}>
@@ -163,7 +165,7 @@ export function PartiesNear() {
             <button aria-label="Close" className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />
             <motion.section
               role="dialog"
-              aria-label={orgEvents ? "Your events" : "Your party"}
+              aria-label={hasEvents ? "Your events" : "Your party"}
               initial={{ y: 16, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 12, opacity: 0 }}
@@ -174,12 +176,12 @@ export function PartiesNear() {
               <div className="flex items-start justify-between gap-3 px-6 pb-3 pt-6">
                 <h2 className="font-display text-[26px] leading-[1.05]">
                   Your<br />
-                  <span className="aurora-text font-normal">{orgEvents ? "events" : "party"}</span>
+                  <span className="aurora-text font-normal">{hasEvents ? "events" : "party"}</span>
                 </h2>
                 <button onClick={() => setOpen(false)} aria-label="Close" className="-mr-2 grid h-10 w-10 place-items-center rounded-full text-fg-3 hover:bg-tint hover:text-white"><IX size={20} /></button>
               </div>
 
-              {orgEvents && (
+              {hasEvents && orgEvents && (
                 <div className="mx-4 mb-4 rounded-[20px] border border-hair bg-white/[0.04] p-3">
                   {orgEvents.length === 0 ? (
                     <p className="px-1 py-2 text-[13.5px] text-fg-3">No events yet. Add one from your dashboard.</p>
