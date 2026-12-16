@@ -70,8 +70,8 @@ export default function MyProfile() {
   }, []);
   const logOut = useCallback(() => {
     const t = localStorage.getItem(MEMBER_KEY);
-    if (t) void memberLogout(t);
-    localStorage.removeItem(MEMBER_KEY);
+    localStorage.removeItem(MEMBER_KEY); // saves any last changes to the account, then clears them from this device
+    if (t) window.setTimeout(() => void memberLogout(t), 1500);
     setMember(null);
   }, []);
   if (checking) return <div className="min-h-[60dvh]" aria-busy="true" />;

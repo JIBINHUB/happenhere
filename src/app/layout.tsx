@@ -3,6 +3,7 @@ import { Analytics } from "@/components/analytics";
 import { Splash } from "@/components/splash";
 import { PageTransitions } from "@/components/page-transitions";
 import { SmoothScroll } from "@/components/smooth-scroll";
+import { AccountSync } from "@/components/account-sync";
 import { EdgeFades } from "@/components/edge-fades";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <EdgeFades />
         <PageTransitions />
         <SmoothScroll />
+        <AccountSync />
         <Analytics />
         <EventsProvider>
         <BookingProvider>

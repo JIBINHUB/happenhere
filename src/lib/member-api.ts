@@ -10,3 +10,6 @@ export const memberSignup = (f: { name: string; username: string; email: string;
 export const memberLogin = (login: string, password: string) => call<Session>("member_login", { p_login: login, p_password: password });
 export const memberLogout = (token: string) => call<{ ok: true }>("member_logout", { p_token: token });
 export const memberMe = (token: string) => call<{ member: Member }>("member_me", { p_token: token });
+export const memberDataGet = (token: string) => call<{ data: Record<string, unknown> }>("member_data_get", { p_token: token });
+export const memberDataPut = (token: string, key: string, value: unknown) =>
+  call<{ ok: true }>("member_data_put", { p_token: token, p_key: key, p_value: value === undefined ? null : value });
