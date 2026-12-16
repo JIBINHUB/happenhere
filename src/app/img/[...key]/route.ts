@@ -5,7 +5,7 @@ import { imagesBucket } from "@/lib/r2";
  * (events/<random>.jpg, never change, cached a year) and the website's own photos (site/..., cached a day).
  * The old addresses (/photos/..., /people/..., /artists/..., /events/<slug>/<file>.jpg) are rewritten here in next.config.ts.
  */
-const UPLOAD = /^events\/[0-9a-f-]{36}\.(jpg|png|webp)$/;
+const UPLOAD = /^(events|avatars)\/[0-9a-f-]{36}\.(jpg|png|webp)$/;
 const SITE = /^site\/((photos|people)\/(sm\/)?[a-z0-9-]+|artists\/[a-z0-9-]+|events\/[a-z0-9-]+\/[a-z0-9-]+)\.(jpg|png|webp)$/;
 const TYPES: Record<string, string> = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" };
 

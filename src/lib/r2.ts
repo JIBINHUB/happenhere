@@ -7,6 +7,7 @@ export type ImagesBucket = {
   put(key: string, body: ArrayBuffer, opts?: { httpMetadata?: { contentType?: string; cacheControl?: string } }): Promise<unknown>;
   get(key: string): Promise<{ body: ReadableStream; size: number; httpEtag: string; httpMetadata?: { contentType?: string } } | null>;
   list(opts?: { cursor?: string; limit?: number; prefix?: string }): Promise<{ objects: R2Object[]; truncated: boolean; cursor?: string }>;
+  delete(key: string): Promise<void>;
 };
 
 export async function imagesBucket(): Promise<ImagesBucket | null> {

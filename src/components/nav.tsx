@@ -1,13 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { WORDMARK_LETTERS, WORDMARK_VIEWBOX } from "./wordmark-paths";
 import { IChart, IUser, IHome, IMegaphone, IParty, ISearch } from "./icons";
 import { PartiesNear } from "./parties-near";
+import { AVATAR_KEY, MEMBER_KEY } from "@/lib/member-api";
+
+/** The logged-in member's picture, for the Profile tab (like Instagram's bottom bar). */
+function useAvatar() {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    const read = () => setUrl(localStorage.getItem(MEMBER_KEY) ? localStorage.getItem(AVATAR_KEY) : null);
+    read();
+    window.addEventListener("bx:avatar", read);
+    window.addEventListener("storage", read);
+    return () => { window.removeEventListener("bx:avatar", read); window.removeEventListener("storage", read); };
+  }, []);
+  return url;
+}
 
 const NAV = [
   { href: "/", label: "Home", icon: IHome },
@@ -85,6 +99,7 @@ export function Nav() {
  */
 export function BottomNav() {
   const path = usePathname();
+  const avatar = useAvatar();
   if (isImmersive(path)) return null;
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   const at = NAV.findIndex((t) => active(t.href));
@@ -106,7 +121,12 @@ export function BottomNav() {
                   on ? "text-white" : "text-white/70 hover:text-white",
                 )}
               >
-                <span className="relative grid place-items-center"><Icon size={25} /></span>
+                <span className="relative grid place-items-center">
+                  {t.href === "/tickets" && avatar ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={avatar} alt="" className={clsx("h-[26px] w-[26px] rounded-full object-cover", on ? "ring-2 ring-white ring-offset-1 ring-offset-transparent" : "ring-1 ring-white/40")} />
+                  ) : <Icon size={25} />}
+                </span>
                 <span className={clsx("relative text-[10.5px] leading-none sm:text-[12px]", on ? "font-semibold" : "font-medium")}>{t.label}</span>
               </Link>
             </li>

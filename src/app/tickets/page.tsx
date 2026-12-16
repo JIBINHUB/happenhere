@@ -10,13 +10,13 @@
  */
 import Link from "next/link";
 import clsx from "clsx";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fmtDate, fmtTime, type EventItem } from "@/lib/data";
 import { useEvents } from "@/lib/events";
 import { useBooking, type IssuedTicket } from "@/lib/booking";
 import { Photo } from "@/components/ui";
 import { MemberAuth } from "@/components/member-auth";
-import { MEMBER_KEY, memberLogout, memberMe, type Member } from "@/lib/member-api";
+import { MEMBER_KEY, memberLogout, memberMe, rememberAvatar, type Member } from "@/lib/member-api";
 import { orgLogout, orgOverview } from "@/lib/org-api";
 import { dbToEvent } from "@/lib/data";
 import { IBookmark, IClock, IParty, IPlus, ITicket, IX, ICheck, IVerified } from "@/components/icons";
@@ -82,14 +82,17 @@ export default function MyProfile() {
     localStorage.removeItem(MEMBER_KEY); // saves any last changes to the account, then clears them from this device
     if (t) window.setTimeout(() => void memberLogout(t), 1500);
     if (org) { localStorage.removeItem("bx.org"); void orgLogout(org); window.dispatchEvent(new Event("bx:org")); } // one login: the dashboard logs out too
+    rememberAvatar(null);
     setMember(null);
   }, []);
+  // the bottom bar shows the profile picture, like Instagram
+  useEffect(() => { if (member) rememberAvatar(member.avatar); }, [member]);
   if (checking) return <div className="min-h-[60dvh]" aria-busy="true" />;
   if (!member) return <MemberAuth onIn={(t, m) => { localStorage.setItem(MEMBER_KEY, t); setMember(m); window.scrollTo(0, 0); }} />;
-  return <ProfileBody member={member} onLogOut={logOut} />;
+  return <ProfileBody member={member} onLogOut={logOut} onAvatar={(avatar) => setMember({ ...member, avatar })} />;
 }
 
-function ProfileBody({ member, onLogOut }: { member: Member; onLogOut: () => void }) {
+function ProfileBody({ member, onLogOut, onAvatar }: { member: Member; onLogOut: () => void; onAvatar: (url: string | null) => void }) {
   const { tickets } = useBooking();
   const events = useEvents();
   const [tab, setTab] = useState<Tab>("tickets");
@@ -152,11 +155,7 @@ function ProfileBody({ member, onLogOut }: { member: Member; onLogOut: () => voi
       {/* the Brittix Pass: avatar, name, level and counts, straight on the background */}
       <section className="relative">
         <div className="relative flex items-center gap-4 sm:gap-6">
-          <div className="shrink-0 rounded-full bg-[image:var(--aurora)] p-[3px] shadow-[0_0_30px_-4px_rgb(240_18_180/.6)]">
-            <div className="grid h-[76px] w-[76px] place-items-center rounded-full bg-[#0c0b22] sm:h-[96px] sm:w-[96px]">
-              <span className="font-display text-[32px] leading-none text-white sm:text-[40px]">{name[0].toUpperCase()}</span>
-            </div>
-          </div>
+          <AvatarPicker url={member.avatar ?? null} letter={name[0].toUpperCase()} onChange={onAvatar} />
           <div className="min-w-0 flex-1">
             <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-white/55">@{member.username}</p>
             <h1 className="mt-1 truncate text-[22px] font-semibold tracking-[-0.02em] sm:text-[26px]">{name}</h1>
@@ -402,4 +401,76 @@ function ProfileForm({ initial, onSave, onCancel }: { initial: Profile; onSave: 
       </div>
     </form>
   );
+}
+
+/** Profile picture: tap to choose a photo (squared and shrunk on the phone first), or remove it. */
+function AvatarPicker({ url, letter, onChange }: { url: string | null; letter: string; onChange: (url: string | null) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [error, setError] = useState("");
+  const pick = async (file: File) => {
+    setError("");
+    setBusy(true);
+    try {
+      const blob = await squareJpeg(file, 480);
+      const r = await fetch("/api/avatar", { method: "POST", headers: { "content-type": "image/jpeg", "x-member-token": localStorage.getItem(MEMBER_KEY) ?? "" }, body: blob });
+      const j = (await r.json().catch(() => ({}))) as { url?: string; error?: string };
+      if (!r.ok || !j.url) throw new Error(j.error ?? "Couldn't upload that photo");
+      onChange(j.url);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't upload that photo");
+    }
+    setBusy(false);
+  };
+  const remove = async () => {
+    setMenu(false);
+    setBusy(true);
+    const r = await fetch("/api/avatar", { method: "DELETE", headers: { "x-member-token": localStorage.getItem(MEMBER_KEY) ?? "" } }).catch(() => null);
+    setBusy(false);
+    if (r?.ok) onChange(null);
+    else setError("Couldn't remove the photo");
+  };
+  return (
+    <div className="relative shrink-0">
+      <button type="button" aria-label={url ? "Change profile photo" : "Add profile photo"} onClick={() => (url ? setMenu(!menu) : input.current?.click())}
+        className="block rounded-full bg-[image:var(--aurora)] p-[3px] shadow-[0_0_30px_-4px_rgb(240_18_180/.6)] transition-transform active:scale-95">
+        <span className="relative grid h-[76px] w-[76px] place-items-center overflow-hidden rounded-full bg-[#0c0b22] sm:h-[96px] sm:w-[96px]">
+          {url
+            ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={url} alt="" className="h-full w-full object-cover" />
+            : <span className="font-display text-[32px] leading-none text-white sm:text-[40px]">{letter}</span>}
+          {busy && <span className="absolute inset-0 grid place-items-center bg-black/55"><span className="h-6 w-6 animate-spin rounded-full border-2 border-white/30 border-t-white" /></span>}
+        </span>
+        <span aria-hidden className="absolute bottom-0.5 right-0.5 grid h-6 w-6 place-items-center rounded-full border-2 border-[#0c0b22] bg-sky text-white">
+          <IPlus size={13} />
+        </span>
+      </button>
+      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void pick(f); }} />
+      {menu && (
+        <div className="absolute left-0 top-full z-30 mt-2 w-44 overflow-hidden rounded-[14px] border border-white/12 bg-[rgb(14_12_40/.96)] text-[13.5px] shadow-[0_18px_40px_-12px_rgba(0,0,0,.8)] backdrop-blur-xl">
+          <button type="button" onClick={() => { setMenu(false); input.current?.click(); }} className="block w-full px-4 py-3 text-left hover:bg-white/[0.06]">Change photo</button>
+          <button type="button" onClick={remove} className="block w-full border-t border-white/8 px-4 py-3 text-left text-flame-2 hover:bg-white/[0.06]">Remove photo</button>
+        </div>
+      )}
+      {error && <p role="alert" className="absolute left-0 top-full mt-2 w-52 text-[12px] text-flame-2">{error}</p>}
+    </div>
+  );
+}
+
+/** Crops the middle square of a photo and saves it as a small JPEG. */
+function squareJpeg(file: File, size: number): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    const src = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = () => {
+      const s = Math.min(im.width, im.height);
+      const c = document.createElement("canvas");
+      c.width = c.height = Math.min(size, s);
+      c.getContext("2d")!.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(src);
+      c.toBlob((b) => (b ? resolve(b) : reject(new Error("That photo couldn't be read"))), "image/jpeg", 0.85);
+    };
+    im.onerror = () => { URL.revokeObjectURL(src); reject(new Error("That photo couldn't be read")); };
+    im.src = src;
+  });
 }

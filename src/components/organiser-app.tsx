@@ -11,7 +11,7 @@ import clsx from "clsx";
 import { DbEvent, EventItem, dbToEvent } from "@/lib/data";
 import type { Booking, Organiser, Perm } from "@/lib/admin-api";
 import { orgUpdateProgramme, orgChangePassword, orgDeleteEvent, orgLogin, orgLogoutAll, orgLogout, orgMe, orgOverview, orgSaveEvent, orgSeats, orgSetSeats, orgSignup } from "@/lib/org-api";
-import { MEMBER_KEY, memberViaOrg } from "@/lib/member-api";
+import { MEMBER_KEY, memberViaOrg, rememberAvatar } from "@/lib/member-api";
 import { Customers, DashApi, DashboardFrame, Events, Field, Overview, Seats, errorText, inputCls } from "@/components/dashboard";
 
 const TOKEN_KEY = "bx.org";
@@ -29,6 +29,7 @@ export function OrganiserApp({ loginOnly = false }: { loginOnly?: boolean }) {
     if (t) orgLogout(t);
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(MEMBER_KEY); // one login: Profile logs out too
+    rememberAvatar(null);
     window.dispatchEvent(new Event("bx:org"));
     setToken(null);
     setMe(null);
@@ -56,7 +57,7 @@ export function OrganiserApp({ loginOnly = false }: { loginOnly?: boolean }) {
     setMe(o);
     window.dispatchEvent(new Event("bx:org"));
     // one login: the organiser's Profile is logged in too
-    if (!localStorage.getItem(MEMBER_KEY)) void memberViaOrg(t).then((r) => r.ok && localStorage.setItem(MEMBER_KEY, r.data.token));
+    if (!localStorage.getItem(MEMBER_KEY)) void memberViaOrg(t).then((r) => { if (r.ok) { localStorage.setItem(MEMBER_KEY, r.data.token); rememberAvatar(r.data.member.avatar); } });
   }} />;
   if (me.status !== "approved") return <Waiting me={me} onRefresh={() => check(token)} onSignOut={signOut} />;
   return <Dashboard token={token} me={me} onSignOut={signOut} />;

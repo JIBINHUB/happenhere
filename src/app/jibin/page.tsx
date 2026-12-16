@@ -413,7 +413,7 @@ const DB_GROUPS: { title: string; note: string; tables: Record<string, string> }
 ];
 const R2_KINDS: [string, string][] = [
   ["photos", "Website photos"], ["smallPhotos", "Small photo copies"], ["people", "People photos"], ["smallPeople", "Small people copies"],
-  ["artists", "Artist photos"], ["posters", "Event posters"], ["uploads", "Posters uploaded in dashboards"], ["backups", "Data backups"], ["other", "Other files"],
+  ["artists", "Artist photos"], ["posters", "Event posters"], ["uploads", "Posters uploaded in dashboards"], ["avatars", "Profile pictures"], ["backups", "Data backups"], ["other", "Other files"],
 ];
 
 function Flow() {

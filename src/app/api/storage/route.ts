@@ -17,6 +17,7 @@ export async function GET(req: Request) {
     : key.startsWith("site/artists/") ? "artists"
     : key.startsWith("site/events/") ? "posters"
     : key.startsWith("events/") ? "uploads"
+    : key.startsWith("avatars/") ? "avatars"
     : key.startsWith("backups/") ? "backups"
     : "other";
   const parts: Record<string, { bytes: number; files: number }> = {};
