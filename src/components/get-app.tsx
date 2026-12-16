@@ -1,48 +1,52 @@
 "use client";
 
 /**
- * "Brittix in your pocket": the apps are coming soon. A phone (drawn in CSS, no pictures) shows a pass
- * with a QR code, with small notes floating around it, beside App Store and Google Play badges that
- * say "Coming soon" when tapped. Sits at the end of the home page, just above the footer.
+ * "Get the Brittix app — soon!": a bold Brittix-blue poster at the end of the home page, just above
+ * the footer. Big headline with a tilted dark "soon!" tag, Google Play and App Store pills that say
+ * "Coming soon" when tapped, a "Scan to open" QR code with a hand-drawn arrow, and a tilted phone
+ * whose home screen shows the Brittix app icon (the same picture as the site's favicon).
  */
-import { useState } from "react";
-import clsx from "clsx";
+import { useMemo, useState } from "react";
+import QRCode from "qrcode";
 import { Wordmark } from "./nav";
+
+const BLUE = "#2c47c1";
 
 export function GetApp() {
   return (
-    <section aria-labelledby="get-app" className="relative mt-20 md:mt-28">
-      <div className="relative isolate overflow-hidden rounded-[32px] border border-white/10 bg-[#0d0a1f]/70 px-6 py-10 backdrop-blur-sm md:px-14 md:py-14">
-        {/* soft brand light behind */}
-        <div aria-hidden className="pointer-events-none absolute -right-24 -top-32 -z-10 h-[420px] w-[420px] rounded-full bg-flame/35 blur-[110px]" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-40 left-1/3 -z-10 h-[360px] w-[360px] rounded-full bg-[#5b3cff]/30 blur-[110px]" />
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-[0.06] [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:22px_22px]" />
+    <section aria-labelledby="get-app" className="mt-20 md:mt-28">
+      <div className="relative isolate overflow-hidden rounded-[32px] px-5 pt-12 text-white md:px-12 md:pt-16" style={{ background: BLUE }}>
+        {/* soft light sweep behind the lower half, like a horizon */}
+        <div aria-hidden className="pointer-events-none absolute -left-[20%] top-[52%] -z-10 h-[140%] w-[140%] rounded-[50%] bg-white/[0.07]" />
+        <div aria-hidden className="pointer-events-none absolute -left-[10%] top-[60%] -z-10 h-[140%] w-[120%] rounded-[50%] bg-white/[0.06]" />
 
-        <div className="grid items-center gap-12 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-          <div>
-            <p className="leading-none">
-              <span className="block text-[11px] font-medium uppercase tracking-[0.5em] text-white/55">Coming</span>
-              <span className="mt-1 block text-[44px] font-light tracking-[-0.04em] text-white md:text-[56px]">soon<span className="text-[#ff5ac0]">.</span></span>
-            </p>
-            <h2 id="get-app" className="font-display mt-6 text-[32px] leading-[1.02] md:text-[46px]">
-              Brittix, in your <span className="text-flame">pocket.</span>
-            </h2>
-            <p className="mt-4 max-w-[440px] text-[15.5px] leading-relaxed text-fg-2">
-              Your tickets offline at the door, party invites in one tap, and a heads-up when the events you love go on sale. The Brittix app is on its way to iPhone and Android.
-            </p>
+        <div className="relative z-10 text-center">
+          <Wordmark className="mx-auto h-7 w-auto text-white md:h-9" />
+          <p className="mt-5 text-[14px] text-white/85 md:text-[17px]">Coming to iPhone and Android</p>
+          <h2 id="get-app" className="mx-auto mt-3 max-w-[900px] text-[44px] font-bold leading-[1.02] tracking-[-0.04em] md:text-[92px]">
+            Get the Brittix app
+          </h2>
+          <span className="mt-3 inline-block -rotate-[4deg] rounded-[18px] bg-[#0b1230] px-6 pb-3 pt-1.5 text-[42px] font-extrabold leading-none tracking-[-0.03em] shadow-[0_16px_30px_-12px_rgb(0_0_0/.5)] md:rounded-[26px] md:px-9 md:pb-4 md:pt-2.5 md:text-[80px]">
+            soon!
+          </span>
 
-            <div className="mt-8 flex flex-wrap gap-3">
-              <StoreBadge store="apple" />
-              <StoreBadge store="google" />
-            </div>
-
-            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-fg-3">
-              {["Tickets that work offline", "Scan in at the door", "Free for everyone"].map((t) => (
-                <li key={t} className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-flame" />{t}</li>
-              ))}
-            </ul>
+          <div className="mt-9 flex flex-wrap justify-center gap-3 md:mt-12 md:gap-5">
+            <StoreBadge store="google" />
+            <StoreBadge store="apple" />
           </div>
+        </div>
 
+        {/* lower half: QR on the left, phone on the right */}
+        <div className="relative mt-10 h-[330px] md:mt-14 md:h-[430px]">
+          <div className="absolute bottom-8 left-1 z-10 md:bottom-12 md:left-8">
+            <p className="relative pl-6 text-[15px] font-semibold md:text-[22px]">Scan to open Brittix</p>
+            <svg aria-hidden width="92" height="58" viewBox="0 0 92 58" fill="none" className="ml-3 mt-0.5 h-[44px] w-auto md:h-[58px]">
+              <path d="M8 2c-4 10-2 22 10 26 12 4 32 6 44-2 10-7-4-18-16-10-10 7-20 18-32 30" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
+              <path d="M10 39l3 9 8-4" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <SiteQR />
+            <p className="mt-4 text-[13px] font-medium text-white/85 md:mt-6 md:text-[16px]">brittix.com</p>
+          </div>
           <Phone />
         </div>
       </div>
@@ -56,93 +60,89 @@ function StoreBadge({ store }: { store: "apple" | "google" }) {
   return (
     <button type="button" onClick={() => { setAsked(true); setTimeout(() => setAsked(false), 2400); }}
       aria-label={`${name}: coming soon`}
-      className="group relative flex h-[58px] items-center gap-3 rounded-[16px] border border-white/20 bg-black pl-4 pr-5 text-left transition-[transform,border-color] duration-300 hover:-translate-y-0.5 hover:border-white/40 active:scale-[0.98]">
+      className="flex h-[60px] items-center gap-3 rounded-full border-2 border-white/90 bg-black pl-6 pr-8 text-left transition-transform duration-300 hover:-translate-y-0.5 active:scale-[0.98] md:h-[76px] md:gap-4 md:pl-8 md:pr-11">
       {store === "apple" ? <AppleMark /> : <PlayMark />}
       <span className="leading-none">
-        <span className="block text-[10.5px] text-white/65" aria-live="polite">{asked ? "Opening soon" : store === "apple" ? "Coming soon on the" : "Coming soon on"}</span>
-        <span className="mt-1 block text-[19px] font-semibold tracking-[-0.02em] text-white">{name}</span>
+        <span className="block text-[10px] font-medium uppercase tracking-[0.06em] text-white md:text-[12.5px]" aria-live="polite">{asked ? "Opening soon" : "Coming soon to"}</span>
+        <span className="mt-1 block text-[21px] font-medium tracking-[-0.01em] text-white md:text-[28px]">{name}</span>
       </span>
-      <span className="absolute -right-2 -top-2 rounded-full bg-gradient-to-r from-[#ff5ac0] to-flame px-2 py-[3px] text-[9px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_4px_12px_rgb(255_90_36/.45)]">Soon</span>
     </button>
   );
 }
 
 function AppleMark() {
   return (
-    <svg width="26" height="30" viewBox="0 0 384 470" aria-hidden className="shrink-0">
+    <svg viewBox="0 0 384 470" aria-hidden className="h-[28px] w-auto shrink-0 md:h-[36px]">
       <path fill="#fff" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z" />
     </svg>
   );
 }
 
+/** Play triangle drawn as a white outline, like the poster */
 function PlayMark() {
   return (
-    <svg width="26" height="28" viewBox="0 0 512 545" aria-hidden className="shrink-0">
-      <path fill="#00d7fe" d="M17 12C8 21 3 36 3 55v435c0 19 5 34 14 43l2 2 244-244v-6L19 10z" />
-      <path fill="#ffce00" d="M344 373l-81-81v-6l81-81 2 1 96 55c28 16 28 41 0 57l-96 55z" />
-      <path fill="#ff3a44" d="M346 372l-83-83L17 535c9 10 24 11 41 1z" />
-      <path fill="#00f076" d="M346 206L58 43c-17-10-32-9-41 1l246 245z" />
+    <svg viewBox="0 0 40 44" aria-hidden className="h-[28px] w-auto shrink-0 md:h-[36px]" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinejoin="round">
+      <path d="M4 3.5v37a1 1 0 0 0 1.5.9l32-18.5a1 1 0 0 0 0-1.8l-32-18.5A1 1 0 0 0 4 3.5z" />
+      <path d="M4.5 3.5L26 25M4.5 40.5L26 19" />
     </svg>
   );
 }
 
-/** A phone in CSS showing a Brittix pass, gently floating, with notes around it */
-function Phone() {
+/** A real QR code for brittix.com on a white card */
+function SiteQR() {
+  const cells = useMemo(() => {
+    const q = QRCode.create("https://brittix.com", { errorCorrectionLevel: "M" });
+    return { n: q.modules.size, on: (r: number, c: number) => q.modules.get(r, c) === 1 };
+  }, []);
+  const rects: React.ReactNode[] = [];
+  for (let r = 0; r < cells.n; r++) for (let c = 0; c < cells.n; c++) if (cells.on(r, c)) rects.push(<rect key={`${r}-${c}`} x={c} y={r} width="1.02" height="1.02" />);
   return (
-    <div className="relative mx-auto h-[430px] w-[260px] md:h-[470px] md:w-[280px]" aria-hidden>
-      <div className="bx-float absolute inset-0 rounded-[46px] bg-gradient-to-b from-[#3a3550] to-[#16131f] p-[10px] shadow-[0_40px_80px_-20px_rgb(0_0_0/.7),inset_0_1px_1px_rgb(255_255_255/.25)] ring-1 ring-white/10">
-        <div className="relative h-full w-full overflow-hidden rounded-[37px] bg-flame">
-          {/* dynamic island */}
-          <div className="absolute left-1/2 top-2.5 z-10 h-[22px] w-[86px] -translate-x-1/2 rounded-full bg-black" />
-          <div className="px-4 pt-11 text-white">
-            <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-white/75">My pass</p>
-            <p className="mt-1 text-[19px] font-bold leading-[1.05] tracking-[-0.03em]">You&apos;re in.</p>
-          </div>
-          <div className="mx-3.5 mt-4 rounded-[18px] bg-white p-3 text-black shadow-[0_10px_24px_rgb(80_20_0/.3)]">
-            <div className="flex items-center justify-between">
-              <Wordmark className="h-[12px] w-auto text-black" />
-              <span className="flex h-5 gap-[1.5px]">{Array.from({ length: 18 }).map((_, i) => <span key={i} className="bg-black" style={{ width: [1, 2, 1, 3][i % 4] }} />)}</span>
-            </div>
-            <div className="mt-2.5 h-[84px] rounded-[12px] bg-gradient-to-br from-[#2a1a5e] via-[#7b2d8b] to-flame p-2.5">
-              <span className="rounded-full bg-black/30 px-2 py-0.5 text-[7.5px] font-semibold uppercase tracking-[0.14em] text-white ring-1 ring-white/25">VIP</span>
-              <p className="mt-8 text-[11px] font-semibold text-white">Your next night out</p>
-            </div>
-            <div className="mt-2.5 grid grid-cols-3 text-[7.5px] text-black/45">
-              <span>Date<b className="block text-[9.5px] font-semibold text-black">Sat 19</b></span>
-              <span className="text-center">Starts<b className="block text-[9.5px] font-semibold text-black">7:00 PM</b></span>
-              <span className="text-right">Seat<b className="block text-[9.5px] font-semibold text-black">M14</b></span>
-            </div>
-            <div className="my-2.5 border-t border-dashed border-black/15" />
-            <div className="flex items-center gap-2.5">
-              <MiniQR />
-              <p className="text-[10px] font-semibold leading-tight">Scan at<br />the door</p>
-            </div>
-          </div>
-        </div>
-      </div>
-      {/* floating notes */}
-      <Note className="bx-float-2 -left-5 top-20 md:-left-20">🎟️ Works offline</Note>
-      <Note className="bx-float-3 -right-5 top-48 md:-right-16">🔔 On sale now</Note>
-      <Note className="bx-float-2 -left-4 bottom-16 md:-left-14">🎉 Party invite</Note>
+    <div className="mt-1 w-[128px] rounded-[12px] bg-white p-2.5 shadow-[0_14px_30px_-10px_rgb(0_0_0/.45)] md:w-[176px] md:rounded-[14px] md:p-3">
+      <svg viewBox={`0 0 ${cells.n} ${cells.n}`} className="block h-auto w-full" fill="#111" shapeRendering="crispEdges" role="img" aria-label="QR code for brittix.com">{rects}</svg>
     </div>
   );
 }
 
-function Note({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <span className={clsx("absolute whitespace-nowrap rounded-full bg-white/95 px-3.5 py-2 text-[12px] font-semibold text-[#111] shadow-[0_12px_30px_-8px_rgb(0_0_0/.55)]", className)}>{children}</span>;
+/** The top corner of a tilted phone, its home screen showing the Brittix app */
+function Phone() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute left-[47%] top-[40px] h-[560px] w-[520px] origin-top-left max-md:scale-[0.6] md:left-[36%] md:top-[95px] md:h-[700px] md:w-[780px]">
+      <div className="absolute inset-0 origin-top-left -rotate-[12deg] rounded-[90px] bg-gradient-to-br from-[#e9ebf2] via-[#8b8f9c] to-[#3b3e47] p-[7px] shadow-[0_40px_80px_-20px_rgb(0_0_0/.6)] md:rounded-[110px] md:p-[9px]">
+        <div className="h-full w-full rounded-[84px] bg-[#0c0c0f] p-[14px] md:rounded-[102px] md:p-[18px]">
+          <div className="relative h-full w-full overflow-hidden rounded-[72px] bg-black md:rounded-[86px]">
+            {/* camera */}
+            <span className="absolute left-1/2 top-[26px] h-[26px] w-[26px] -translate-x-1/2 rounded-full bg-[#15161b] ring-4 ring-[#0a0a0c] md:top-[34px] md:h-[34px] md:w-[34px]" />
+            <p className="absolute left-[64px] top-[78px] text-[30px] font-semibold tracking-[-0.02em] text-white md:left-[92px] md:top-[100px] md:text-[42px]">9:41</p>
+            <div className="absolute left-[70px] top-[160px] flex gap-[38px] md:left-[110px] md:top-[200px] md:gap-[52px]">
+              <AppIcon label="Brittix">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/brittix-app-icon.png" alt="" className="h-full w-full object-cover" />
+              </AppIcon>
+              <AppIcon label="Camera">
+                <div className="grid h-full w-full place-items-center bg-gradient-to-b from-[#e8e8ea] to-[#a9a9ae]">
+                  <svg viewBox="0 0 48 40" className="w-[58%]"><rect x="2" y="8" width="44" height="30" rx="6" fill="#222" /><path d="M15 8l4-6h10l4 6z" fill="#222" /><circle cx="24" cy="23" r="10" fill="#e8e8ea" /><circle cx="24" cy="23" r="7" fill="#222" /><circle cx="38" cy="14" r="2" fill="#f5c04a" /></svg>
+                </div>
+              </AppIcon>
+              <AppIcon label="">
+                <div className="h-full w-full bg-white" />
+              </AppIcon>
+            </div>
+            <div className="absolute left-[70px] top-[330px] flex gap-[38px] md:left-[110px] md:top-[420px] md:gap-[52px]">
+              <span className="h-[92px] w-[92px] rounded-[24px] bg-[#2c47c1] md:h-[124px] md:w-[124px] md:rounded-[30px]" />
+              <span className="h-[92px] w-[92px] rounded-[24px] bg-[#f7c948] md:h-[124px] md:w-[124px] md:rounded-[30px]" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
 
-/** A small decorative QR-like grid (not a real code) */
-function MiniQR() {
-  const cells = "1110111100101011101110100111010100111011011010011100101101".split("");
+function AppIcon({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <span className="grid h-[46px] w-[46px] shrink-0 grid-cols-7 gap-[1.5px] rounded-[6px] bg-white p-[3px] ring-1 ring-black/10">
-      {Array.from({ length: 49 }).map((_, i) => {
-        const r = Math.floor(i / 7), c = i % 7;
-        const finder = (r < 3 && c < 3) || (r < 3 && c > 3) || (r > 3 && c < 3);
-        const on = finder || cells[i] === "1";
-        return <span key={i} className={clsx("rounded-[1px]", on ? "bg-black" : "bg-transparent")} />;
-      })}
-    </span>
+    <div className="flex flex-col items-center">
+      <div className="h-[92px] w-[92px] overflow-hidden rounded-[24px] shadow-[0_6px_16px_rgb(0_0_0/.4)] md:h-[124px] md:w-[124px] md:rounded-[30px]">{children}</div>
+      <span className="mt-2.5 text-[17px] font-medium text-white md:text-[22px]">{label}</span>
+    </div>
   );
 }
