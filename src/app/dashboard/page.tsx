@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { OrganiserApp } from "@/components/organiser-app";
 
-export const metadata: Metadata = { title: "Dashboard", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Organiser dashboard", robots: { index: false, follow: false } };
 
-/** The organiser dashboard. Accounts are made by Brittix (or on /organise/dashboard). */
+/** The one organiser address: log in or create an account (?new=1), then the dashboard. */
 export default function Page() {
-  return <OrganiserApp loginOnly />;
+  return <Suspense><OrganiserApp /></Suspense>;
 }

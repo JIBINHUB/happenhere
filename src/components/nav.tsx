@@ -61,7 +61,6 @@ export function Logo({ className }: { className?: string; gapColor?: string }) {
 /** Pages that bring their own header/footer bar (photo heroes, checkout, seat map). */
 function isImmersive(path: string) {
   return (
-    path === "/onboarding" ||
     path === "/checkout" ||
     path.startsWith("/invite/") ||
     /^\/events\/[^/]+/.test(path) ||

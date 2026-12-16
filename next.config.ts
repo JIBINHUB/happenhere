@@ -7,10 +7,14 @@ initOpenNextCloudflareForDev();
 const nextConfig: NextConfig = {
   // Keep pages you've just seen for a moment, so Back and re-opening an event are instant
   experimental: { staleTimes: { dynamic: 30, static: 180 } },
-  images: {
-    // Unsplash placeholder photography for the demo. Replace with licensed R2-hosted assets before launch.
-    remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
-    unoptimized: true,
+  images: { unoptimized: true },
+  // Old addresses go to their one current page
+  async redirects() {
+    return [
+      { source: "/login", destination: "/dashboard", permanent: true },
+      { source: "/organise/dashboard", destination: "/dashboard?new=1", permanent: true },
+      { source: "/onboarding", destination: "/tickets", permanent: true },
+    ];
   },
   // The website's photos live in Leaf Storage (the brittix-images bucket, under site/); keep their old addresses working
   async rewrites() {

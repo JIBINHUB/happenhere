@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   const { data } = await supabase.rpc("admin_backup", { p_pin: pin });
   if (!data || typeof data !== "object" || "error" in data) return Response.json({ error: "Not allowed" }, { status: 401 });
   const bucket = await imagesBucket();
-  if (!bucket) return Response.json({ error: "Leaf Storage isn't switched on yet" }, { status: 503 });
+  if (!bucket) return Response.json({ error: "Brittix storage isn't available here" }, { status: 503 });
   const key = `backups/brittix-${new Date().toISOString().slice(0, 19).replace(/:/g, "-")}.json`;
   const body = new TextEncoder().encode(JSON.stringify(data, null, 1));
   await bucket.put(key, body.buffer as ArrayBuffer, { httpMetadata: { contentType: "application/json" } });

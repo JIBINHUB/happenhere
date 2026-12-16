@@ -27,8 +27,8 @@ export default function Organise() {
             Reserved seating with a visual seat map, general admission, early bird, VIP and group tickets. Payouts through Stripe once you&apos;re verified. Card processing fees still apply.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Pill variant="white" size="lg" href="/organise/dashboard">Start selling</Pill>
-            <Pill variant="ghost" size="lg" href="/organise/dashboard">Organiser login</Pill>
+            <Pill variant="white" size="lg" href="/dashboard?new=1">Start selling</Pill>
+            <Pill variant="ghost" size="lg" href="/dashboard">Organiser login</Pill>
             <Pill variant="ghost" size="lg" href="/make-it-happen">See community demand</Pill>
           </div>
         </div>

@@ -1,12 +1,13 @@
 "use client";
 
 /**
- * Organiser dashboard, shown at brittix.com/login and /dashboard (login only) and /organise/dashboard (sign up too). Organisers sign up with email + password; the owner
+ * Organiser dashboard at brittix.com/dashboard: log in or create an account (/dashboard?new=1 opens sign up), then the dashboard. The owner
  * approves them in /jibin. Supabase checks the login token on every call and only returns their own events.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Logo } from "./nav";
 import clsx from "clsx";
 import { DbEvent, EventItem, dbToEvent } from "@/lib/data";
 import type { Booking, Organiser, Perm } from "@/lib/admin-api";
@@ -16,9 +17,8 @@ import { Customers, DashApi, DashboardFrame, Events, Field, Overview, Seats, err
 
 const TOKEN_KEY = "bx.org";
 
-/** loginOnly: a plain login page (accounts are made by Brittix or on /organise/dashboard) */
-export function OrganiserApp({ loginOnly = false }: { loginOnly?: boolean }) {
-  const path = usePathname();
+export function OrganiserApp() {
+  const startSignup = useSearchParams().get("new") === "1";
   const router = useRouter();
   const [token, setToken] = useState<string | null>(null);
   const [me, setMe] = useState<Organiser | null>(null);
@@ -33,7 +33,8 @@ export function OrganiserApp({ loginOnly = false }: { loginOnly?: boolean }) {
     window.dispatchEvent(new Event("bx:org"));
     setToken(null);
     setMe(null);
-  }, []);
+    router.replace("/dashboard"); // after logging out, show the log in (not sign up)
+  }, [router]);
 
   const check = useCallback(async (t: string) => {
     const r = await orgMe(t);
@@ -47,11 +48,8 @@ export function OrganiserApp({ loginOnly = false }: { loginOnly?: boolean }) {
     if (t) check(t); else setChecking(false);
   }, [check]);
 
-  // Logged in on /login: move to the dashboard address
-  useEffect(() => { if (token && me && path === "/login") router.replace("/dashboard"); }, [token, me, path, router]);
-
-  if (checking) return <p className="mx-auto max-w-[1240px] px-4 pt-16 text-fg-3 md:px-8">Loading…</p>;
-  if (!token || !me) return <AuthScreen loginOnly={loginOnly} onIn={(t, o) => {
+  if (checking) return <div className="min-h-[60dvh]" aria-busy="true" />;
+  if (!token || !me) return <AuthScreen startSignup={startSignup} onIn={(t, o) => {
     localStorage.setItem(TOKEN_KEY, t);
     setToken(t);
     setMe(o);
@@ -65,81 +63,76 @@ export function OrganiserApp({ loginOnly = false }: { loginOnly?: boolean }) {
 
 /* ---------- Log in / create account ---------- */
 
-function AuthScreen({ onIn, loginOnly }: { onIn: (token: string, o: Organiser) => void; loginOnly: boolean }) {
-  const [mode, setMode] = useState<"login" | "signup">("login");
+// Same minimal look as the Profile log in: logo, underline fields, one white button
+const line = "h-12 w-full border-b border-white/15 bg-transparent px-0.5 text-[15px] text-white placeholder:text-white/40 outline-none transition-colors focus:border-white/70";
+
+function AuthScreen({ onIn, startSignup }: { onIn: (token: string, o: Organiser) => void; startSignup: boolean }) {
+  const [mode, setMode] = useState<"login" | "signup">(startSignup ? "signup" : "login");
   const [f, setF] = useState({ name: "", company: "", email: "", phone: "", password: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [showPw, setShowPw] = useState(false);
-  const set = (k: keyof typeof f, v: string) => setF({ ...f, [k]: v });
+  const [show, setShow] = useState(false);
+  const set = (k: keyof typeof f, v: string) => { setF({ ...f, [k]: v }); setError(""); };
+  const ready = mode === "login"
+    ? f.email.trim().length > 0 && f.password.length > 0
+    : f.name.trim().length > 0 && /\S+@\S+\.\S+/.test(f.email) && f.password.length >= 8;
 
-  const submit = async () => {
-    setError("");
-    if (mode === "signup" && f.password.length < 8) return setError("Choose a password with at least 8 characters.");
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!ready || busy) return;
     setBusy(true);
     const r = mode === "login" ? await orgLogin(f.email, f.password) : await orgSignup(f);
     setBusy(false);
     if (r.ok) onIn(r.data.token, r.data.organiser);
     else setError(errorText(r.error, r.message));
   };
+  const flip = () => { setMode(mode === "login" ? "signup" : "login"); setError(""); setShow(false); };
 
   return (
-    <div className="mx-auto grid min-h-[78vh] max-w-[440px] place-items-center px-4 py-10">
-      <form className="card w-full space-y-4 rounded-[26px] p-6 md:p-8" onSubmit={(e) => { e.preventDefault(); submit(); }}>
-        <div>
-          <p className="label">Brittix for organisers</p>
-          <h1 className="font-display mt-2 text-[30px] leading-[1.05]">{mode === "signup" ? "Start selling tickets" : loginOnly ? "Log in to your dashboard" : "Welcome back"}</h1>
-          {loginOnly && <p className="mt-2 text-[14px] text-fg-2">See your event, tickets, seats and customers.</p>}
-        </div>
-        {!loginOnly && <div className="grid grid-cols-2 gap-1 rounded-full bg-tint p-1" role="tablist">
-          {(["signup", "login"] as const).map((m) => (
-            <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setError(""); }}
-              className={clsx("h-10 rounded-full text-[14px] font-medium", mode === m ? "bg-white text-[#111]" : "text-fg-2")}>
-              {m === "signup" ? "Create account" : "Log in"}
-            </button>
-          ))}
-        </div>}
+    <div className="mx-auto flex min-h-[calc(100dvh-180px)] max-w-[340px] flex-col justify-center px-6 pb-16 pt-8">
+      <div className="text-center">
+        <div className="flex justify-center"><Logo className="h-9 w-auto" /></div>
+        <p className="mt-3 text-[12px] font-semibold uppercase tracking-[0.22em] text-white/45">For organisers</p>
+      </div>
+      <form key={mode} onSubmit={submit} className="bx-fade mt-10 space-y-3">
         {mode === "signup" && (
           <>
-            <Field label="Your name *"><input className={inputCls} required autoComplete="name" value={f.name} onChange={(e) => set("name", e.target.value)} /></Field>
-            <Field label="Company or promoter name"><input className={inputCls} autoComplete="organization" value={f.company} onChange={(e) => set("company", e.target.value)} placeholder="Shown on your events" /></Field>
+            <p className="pb-1 text-center text-[14px] leading-snug text-white/55">Sell tickets with seats, see every customer.</p>
+            <input className={line} placeholder="Your name" autoComplete="name" value={f.name} onChange={(e) => set("name", e.target.value)} aria-label="Your name" />
+            <input className={line} placeholder="Company or promoter name (optional)" autoComplete="organization" value={f.company} onChange={(e) => set("company", e.target.value)} aria-label="Company or promoter name" />
           </>
         )}
-        <Field label={mode === "signup" ? "Email *" : "Email or login ID"}>
-          <input type={mode === "signup" ? "email" : "text"} className={inputCls} required autoCapitalize="none" autoComplete={mode === "signup" ? "email" : "username"} value={f.email} onChange={(e) => set("email", e.target.value)} />
-        </Field>
-        {mode === "signup" && <Field label="Phone"><input type="tel" className={inputCls} autoComplete="tel" value={f.phone} onChange={(e) => set("phone", e.target.value)} /></Field>}
-        <Field label={mode === "signup" ? "Password * (8+ characters)" : "Password"}>
-          <div className="relative">
-            <input type={showPw ? "text" : "password"} className={clsx(inputCls, "pr-20")} required autoComplete={mode === "signup" ? "new-password" : "current-password"} value={f.password} onChange={(e) => set("password", e.target.value)} />
-            <button type="button" onClick={() => setShowPw(!showPw)} aria-pressed={showPw} className="absolute inset-y-0 right-2 my-auto h-8 rounded-full px-3 text-[12.5px] text-fg-2 hover:bg-white/10">{showPw ? "Hide" : "Show"}</button>
-          </div>
-        </Field>
-        {error && <p role="alert" className="text-[14px] text-flame-2">{error}</p>}
-        <button type="submit" disabled={busy} className="h-12 w-full rounded-full bg-flame text-[15px] font-semibold text-white hover:bg-flame-2 disabled:opacity-50">
-          {busy ? "Please wait…" : mode === "signup" ? "Create account" : "Log in"}
+        <input className={line} type={mode === "signup" ? "email" : "text"} placeholder={mode === "signup" ? "Email" : "Email or login ID"} autoCapitalize="none"
+          autoComplete={mode === "signup" ? "email" : "username"} value={f.email} onChange={(e) => set("email", e.target.value)} aria-label={mode === "signup" ? "Email" : "Email or login ID"} />
+        {mode === "signup" && <input className={line} type="tel" placeholder="Phone (optional)" autoComplete="tel" value={f.phone} onChange={(e) => set("phone", e.target.value)} aria-label="Phone" />}
+        <div className="relative">
+          <input className={clsx(line, "pr-16")} type={show ? "text" : "password"} placeholder={mode === "signup" ? "Password (8+ characters)" : "Password"}
+            autoComplete={mode === "signup" ? "new-password" : "current-password"} value={f.password} onChange={(e) => set("password", e.target.value)} aria-label="Password" />
+          {f.password && <button type="button" onClick={() => setShow(!show)} className="absolute right-0.5 top-1/2 -translate-y-1/2 text-[13px] font-semibold text-white/70 hover:text-white">{show ? "Hide" : "Show"}</button>}
+        </div>
+        <button type="submit" disabled={!ready || busy} className={clsx("!mt-8 h-12 w-full rounded-full bg-white text-[15px] font-semibold text-[#111] transition-opacity", (!ready || busy) && "opacity-35")}>
+          {busy ? "One moment…" : mode === "login" ? "Log in" : "Create account"}
         </button>
-        {mode === "login" && <p className="text-center text-[12.5px] text-fg-3">Forgot your password? Ask Brittix to set a new one.</p>}
-        {loginOnly && <p className="text-center text-[12.5px] text-fg-3">New organiser? <Link href="/organise/dashboard" className="underline">Create an account</Link></p>}
+        {error && <p role="alert" className="pt-1 text-center text-[13px] text-[#ff8a6a]">{error}</p>}
+        {mode === "login" && <p className="pt-2 text-center text-[12px] text-white/40">Forgot your password? Ask Brittix to set a new one.</p>}
+        {mode === "signup" && <p className="pt-2 text-center text-[11.5px] leading-relaxed text-white/45">Brittix checks new organisers before events go live. By signing up you agree to the <a href="/privacy" className="underline">privacy policy</a>.</p>}
       </form>
+      <div className="mt-10 text-center text-[14px] text-white/55">
+        {mode === "login" ? "New organiser? " : "Have an account? "}
+        <button type="button" onClick={flip} className="font-semibold text-white underline-offset-4 hover:underline">{mode === "login" ? "Create an account" : "Log in"}</button>
+      </div>
     </div>
   );
 }
 
 function Waiting({ me, onRefresh, onSignOut }: { me: Organiser; onRefresh: () => void; onSignOut: () => void }) {
   return (
-    <div className="mx-auto grid min-h-[70vh] max-w-[480px] place-items-center px-4 py-10 text-center">
-      <div className="card w-full rounded-[26px] p-8">
-        <p className="label">Brittix for organisers</p>
-        <h1 className="font-display mt-2 text-[28px] leading-[1.1]">Thanks, {me.name.split(" ")[0]}</h1>
-        <p className="mt-4 text-[15px] leading-relaxed text-fg-2">
-          Your account is waiting for approval from Brittix. Once it&apos;s approved you can create events, set up seats and see your customers here.
-        </p>
-        <div className="mt-6 flex justify-center gap-3">
-          <button type="button" onClick={onRefresh} className="rounded-full bg-white px-5 py-2.5 text-[14px] font-semibold text-[#111]">Check again</button>
-          <button type="button" onClick={onSignOut} className="rounded-full bg-tint px-5 py-2.5 text-[14px]">Log out</button>
-        </div>
-      </div>
+    <div className="mx-auto flex min-h-[calc(100dvh-180px)] max-w-[360px] flex-col justify-center px-6 pb-16 text-center">
+      <div className="flex justify-center"><Logo className="h-9 w-auto" /></div>
+      <h1 className="mt-10 text-[22px] font-semibold tracking-[-0.02em]">Thanks, {me.name.split(" ")[0]}</h1>
+      <p className="mt-3 text-[14.5px] leading-relaxed text-white/60">Your account is waiting for approval from Brittix. Once it&apos;s approved you can create events, set up seats and see your customers here.</p>
+      <button type="button" onClick={onRefresh} className="mt-8 h-12 w-full rounded-full bg-white text-[15px] font-semibold text-[#111]">Check again</button>
+      <button type="button" onClick={onSignOut} className="mt-4 text-[13.5px] text-white/55 hover:text-white">Log out</button>
     </div>
   );
 }

@@ -141,7 +141,7 @@ export function PartiesNear() {
   const myListed = parties?.find((p) => mine.listed.includes(p.id));
   // Only for people who have hosted a party or run an event, and never on the login / dashboard pages themselves
   const hasEvents = !!orgEvents && orgEvents.length > 0;
-  if ((!mine.party && !hasEvents) || /^\/(login|dashboard|organise\/dashboard|jibin)(\/|$)/.test(path)) return null;
+  if ((!mine.party && !hasEvents) || /^\/(dashboard|jibin)(\/|$)/.test(path)) return null;
   const party = mine.party;
   const copy = async () => {
     if (!party) return;

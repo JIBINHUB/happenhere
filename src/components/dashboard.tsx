@@ -2,7 +2,7 @@
 
 /**
  * Dashboard screens shared by the owner dashboard (/jibin, PIN) and the organiser dashboard
- * (/organise/dashboard, email login). Each page passes its own `api`, which Supabase checks on every call.
+ * (/dashboard, email login). Each page passes its own `api`, which Supabase checks on every call.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
