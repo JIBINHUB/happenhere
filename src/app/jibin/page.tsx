@@ -146,7 +146,7 @@ function Dashboard({ pin, onSignOut }: { pin: string; onSignOut: () => void }) {
   const waiting = organisers.filter((o) => o.status === "pending").length;
 
   return (
-    <DashboardFrame label="Brittix owner" title="Dashboard" tabs={TABS} tab={tab} setTab={setTab} onSignOut={onSignOut} error={error} loaded={loaded}>
+    <DashboardFrame minimal label="Owner" title="Brittix" tabs={TABS} tab={tab} setTab={setTab} onSignOut={onSignOut} error={error} loaded={loaded}>
       {waiting > 0 && tab !== "organisers" && (
         <button type="button" onClick={() => setTab("organisers")} className="mb-5 w-full rounded-[16px] bg-sun/15 px-4 py-3 text-left text-[14px] text-sun">
           {waiting} organiser{waiting > 1 ? "s are" : " is"} waiting for approval. Tap to review.

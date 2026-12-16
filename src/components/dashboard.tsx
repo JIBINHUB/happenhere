@@ -51,10 +51,30 @@ export const errorText = (e: ApiError, m?: string) =>
   : "Couldn't reach the database. Check your connection.";
 
 /** Page frame with the title, sign-out button and section tabs. */
-export function DashboardFrame<T extends string>({ label, title, tabs, tab, setTab, onSignOut, signOutLabel = "Lock", error, loaded, children }: {
+export function DashboardFrame<T extends string>({ label, title, tabs, tab, setTab, onSignOut, signOutLabel = "Lock", error, loaded, minimal, children }: {
   label: string; title: string; tabs: readonly T[]; tab: T; setTab: (t: T) => void; onSignOut: () => void; signOutLabel?: string;
-  error: string; loaded: boolean; children: React.ReactNode;
+  error: string; loaded: boolean; minimal?: boolean; children: React.ReactNode;
 }) {
+  // Quiet version for the owner dashboard: small title, text tabs with a thin line under the chosen one
+  if (minimal) return (
+    <div className="bx-quiet mx-auto max-w-[1180px] px-5 pb-40 pt-10 md:px-10">
+      <header className="flex items-baseline justify-between gap-4">
+        <h1 className="text-[22px] font-semibold tracking-[-0.02em]">{title} <span className="text-[13px] font-normal text-fg-3">{label}</span></h1>
+        <button type="button" onClick={onSignOut} className="text-[13px] text-fg-3 hover:text-white">{signOutLabel}</button>
+      </header>
+      <nav className="no-scrollbar mt-6 flex gap-6 overflow-x-auto border-b border-white/8" aria-label="Dashboard sections">
+        {tabs.map((t) => (
+          <button key={t} type="button" onClick={() => setTab(t)} aria-pressed={tab === t}
+            className={clsx("-mb-px shrink-0 border-b pb-3 text-[13.5px] capitalize transition-colors", tab === t ? "border-white text-white" : "border-transparent text-fg-3 hover:text-white/80")}>
+            {t}
+          </button>
+        ))}
+      </nav>
+      {error && <p role="alert" className="mt-5 text-[14px] text-flame-2">{error}</p>}
+      {!loaded && !error && <p className="mt-10 text-fg-3">Loading…</p>}
+      {loaded && <div className="mt-8">{children}</div>}
+    </div>
+  );
   return (
     <div className="mx-auto max-w-[1240px] px-4 pb-40 pt-8 md:px-8">
       <header className="flex flex-wrap items-end justify-between gap-4">

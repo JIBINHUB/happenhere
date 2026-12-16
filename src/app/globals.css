@@ -362,3 +362,9 @@ a, button, [role="button"], [role="tab"], label, summary { touch-action: manipul
   a:active:not([data-seat]), button:active:not([data-seat]):not(:disabled), [role="tab"]:active { transform: scale(0.96); transition: transform 60ms ease-out; }
 }
 
+
+/* Owner dashboard, minimal: boxes become plain sections with a thin line on top */
+.bx-quiet .card {
+  background: transparent; border: 0; border-top: 1px solid rgb(255 255 255 / 0.08); border-radius: 0;
+  box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding-left: 0; padding-right: 0;
+}
