@@ -1,0 +1,11 @@
+# Next.js build files have a unique name per build, so browsers can keep them for a year.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The site's own pictures and icons: keep for a day.
+/*.webp
+  Cache-Control: public, max-age=86400
+/*.png
+  Cache-Control: public, max-age=86400
+/*.svg
+  Cache-Control: public, max-age=86400

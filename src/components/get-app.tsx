@@ -116,7 +116,7 @@ function Phone() {
   return (
     <div aria-hidden className="pointer-events-none absolute bottom-0 right-0 h-[863px] w-[1151px] origin-bottom-right scale-[0.37] sm:scale-[0.5] md:scale-[0.64] lg:scale-[0.82]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brittix-phone.png" alt="" width={1151} height={863} className="absolute inset-0 h-full w-full" />
+      <img src="/brittix-phone.webp" alt="" width={1151} height={863} className="absolute inset-0 h-full w-full" />
       <div className="absolute left-0 top-0 h-[2418px] w-[1000px] origin-top-left" style={{ transform: SCREEN }}>
         <div className="absolute inset-[26px] overflow-hidden rounded-[118px]">
           {/* status bar either side of the Dynamic Island */}

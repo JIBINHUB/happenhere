@@ -6,8 +6,12 @@
  * The real source of truth will be the Neon PostgreSQL API.
  */
 
+/** Pictures that also have a much smaller WebP copy in the picture storage (same look, a third of the size). */
+const WEBP = new Set(["/events/magic-star-night/cover.jpg", "/events/magic-star-night/poster-sky.jpg"]);
+
 /** Local images: small sizes use the resized copies in /sm so cards and avatars stay light. */
 export const img = (id: string, w = 1200, _h?: number) => {
+  if (WEBP.has(id)) return id.replace(/\.jpg$/, ".webp");
   if (id.startsWith("/people/")) return w <= 320 ? id.replace("/people/", "/people/sm/") : id;
   return w <= 900 ? id.replace("/photos/", "/photos/sm/") : id;
 };
@@ -117,8 +121,8 @@ export const EVENTS: EventItem[] = [
     venue: "Plymouth Marjon University Hall",
     address: "Plymouth Marjon University, Plymouth PL6 8BH",
     startsAt: "2027-01-10T16:00:00Z",
-    cover: "/events/magic-star-night/poster-sky.jpg",
-    thumb: "/events/magic-star-night/cover.jpg",
+    cover: "/events/magic-star-night/poster-sky.webp",
+    thumb: "/events/magic-star-night/cover.webp",
     coverAspect: 1500 / 2000,
     gallery: [],
     host: { name: "Devon Star Limited", avatar: "/events/magic-star-night/samraj.jpg", verified: true },
