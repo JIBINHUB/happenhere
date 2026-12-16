@@ -4,12 +4,14 @@ import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
-import { EVENTS, fmtDate, fmtTime, gbp } from "@/lib/data";
+import { EVENTS, fmtDate, fmtTime, gbp, img } from "@/lib/data";
 import { useEvent } from "@/lib/events";
 import { useBooking } from "@/lib/booking";
 import { DotQR } from "@/components/qr";
-import { IChevronLeft, IMore, ISend, IWallet } from "@/components/icons";
+import { IChevronLeft, IMore, ISend } from "@/components/icons";
 import { Photo } from "@/components/ui";
+import { TicketPrinter } from "@/components/ticket-printer";
+import { drawTicket, saveTicketImage } from "@/lib/ticket-image";
 import { Barcode } from "@/components/barcode";
 import { Wordmark } from "@/components/nav";
 
@@ -41,6 +43,28 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
   const startsIn = useStartsIn(t.performance);
   const name = ("name" in t && t.name) || "";
   const tierName = t.label.replace(/^\d+×\s*/, "").split(",")[0];
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+
+  // Save every ticket in the order as a picture (works offline at the door)
+  const save = async () => {
+    setSaving(true);
+    setSaveError("");
+    try {
+      for (let k = 0; k < count; k++) {
+        const blob = await drawTicket({
+          ref: t.ref, index: k, count, tier: tierName, title: `${e.title} ${e.subtitle ?? ""}`.trim(), place: `${e.venue} · ${e.city}`,
+          date: fmtDate(t.performance, { weekday: "short", day: "numeric", month: "short" }), time: fmtTime(t.performance),
+          seatLabel: t.seats.length ? "Seat" : "Zone", seat: t.seats[k] ?? "GA Floor", guest: name || "Ticket holder",
+          doors: e.doors ?? "—", paid: gbp(Math.round(t.totalPence / count)), photo: img(e.thumb ?? e.cover, 900, 300),
+        });
+        await saveTicketImage(blob, `brittix-ticket-${t.ref}${count > 1 ? `-${k + 1}` : ""}.png`);
+      }
+    } catch {
+      setSaveError("Couldn't save the ticket. Try again, or take a screenshot.");
+    }
+    setSaving(false);
+  };
 
   return (
     <div className="relative isolate min-h-dvh overflow-hidden">
@@ -71,11 +95,10 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
         </div>
 
         </div>
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="ticket-shell mt-6 rounded-[22px] bg-paper p-2.5 text-black"
+        <div className="mt-6">
+        <TicketPrinter printKey={`${t.ref}-${i}`}>
+        <div
+          className="ticket-shell rounded-[22px] bg-paper p-2.5 text-black"
           style={{ ["--notch-y" as string]: "67.5%" }}
         >
           <div className="flex items-center justify-between px-1.5 pb-2.5 pt-1">
@@ -128,16 +151,19 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
               )}
             </div>
           </div>
-        </motion.div>
+        </div>
+        </TicketPrinter>
+        </div>
 
         <div className="mt-5 grid grid-cols-[1.4fr_minmax(0,1fr)] gap-3">
-          <button className="flex h-14 items-center justify-center gap-2 rounded-full bg-fg text-[15px] font-semibold text-ink" onClick={() => window.print()}>
-            <IWallet size={19} /> Add to Wallet
+          <button className="flex h-14 items-center justify-center gap-2 rounded-full bg-fg text-[15px] font-semibold text-ink disabled:opacity-60" onClick={save} disabled={saving}>
+            <IDownload /> {saving ? "Saving…" : count > 1 ? `Save ${count} tickets` : "Save ticket"}
           </button>
           <button className="soft-btn flex h-14 items-center justify-center gap-2 rounded-full text-[15px] font-semibold">
             <ISend size={18} /> Transfer
           </button>
         </div>
+        {saveError && <p role="alert" className="mt-3 text-center text-[13px] font-medium text-white">{saveError}</p>}
         <p className="mt-3 text-center text-[11.5px] text-fg-3">The QR code holds an opaque reference only — no personal details. Transfers depend on the organiser&apos;s terms.</p>
       </div>
     </div>
@@ -150,5 +176,13 @@ function Cell({ k, v, center, right }: { k: string; v: string; center?: boolean;
       <dt className="text-[11.5px] text-black/45">{k}</dt>
       <dd className="num truncate text-[15px] font-medium tracking-[-0.01em]">{v}</dd>
     </div>
+  );
+}
+
+function IDownload() {
+  return (
+    <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" />
+    </svg>
   );
 }
