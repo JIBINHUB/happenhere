@@ -6,7 +6,6 @@
 import clsx from "clsx";
 import type { EventItem } from "@/lib/data";
 import { Wordmark } from "./nav";
-import { FrostVeil } from "./frost-veil";
 
 /** Only events marked on sale open; everything else shows as coming soon. */
 export const isSoon = (e: EventItem) => !e.onSale;
@@ -36,9 +35,13 @@ export function ComingSoon({ size = "md", title, image, className }: { size?: "s
     >
       {/* the blur layer reaches past the card so its edges and corners blur fully, then gets clipped */}
       <span aria-hidden className={clsx("absolute bg-[rgb(8_6_24/.55)]", sm ? "-inset-5 backdrop-blur-[14px]" : "-inset-10 backdrop-blur-[22px]")} />
-      {/* frosted glass over the poster: frost creeps in from the edges and melts under a finger or the mouse */}
-      {image && <FrostVeil image={image} small={sm} />}
-      {image && <span aria-hidden className="pointer-events-none absolute inset-0 bg-[rgb(8_6_24/.18)]" />}
+      {/* the poster, softly blurred edge to edge: drawn larger than the card so the corners blur too */}
+      {image && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={image} alt="" aria-hidden loading="lazy" decoding="async"
+          className={clsx("pointer-events-none absolute max-w-none object-cover", sm ? "-inset-4 h-[calc(100%+32px)] w-[calc(100%+32px)] blur-[10px]" : "-inset-12 h-[calc(100%+96px)] w-[calc(100%+96px)] blur-[30px]")} />
+      )}
+      {image && <span aria-hidden className="pointer-events-none absolute inset-0 bg-[rgb(8_6_24/.45)]" />}
       <div className="pointer-events-none relative flex flex-col items-center">
         <Wordmark className={clsx("w-auto text-white", sm ? "h-[11px]" : size === "lg" ? "h-[22px]" : "h-[18px]")} />
         <span className={clsx("block h-px bg-white/30", sm ? "my-1.5 w-5" : "my-3 w-8")} aria-hidden />
