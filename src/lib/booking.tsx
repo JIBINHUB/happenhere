@@ -25,6 +25,8 @@ export type IssuedTicket = {
   label: string;
   totalPence: number;
   name?: string;
+  /** set when the customer cancelled this booking */
+  cancelled?: boolean;
 };
 
 type Ctx = {
@@ -32,6 +34,7 @@ type Ctx = {
   setDraft: (d: BookingDraft | null) => void;
   tickets: IssuedTicket[];
   addTicket: (t: IssuedTicket) => void;
+  markCancelled: (ref: string) => void;
 };
 
 const BookingCtx = createContext<Ctx | null>(null);
@@ -90,7 +93,16 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
-  return <BookingCtx.Provider value={{ draft, setDraft, tickets, addTicket }}>{children}</BookingCtx.Provider>;
+  const markCancelled = (ref: string) => {
+    setTickets((prev) => {
+      const next = prev.map((p) => (p.ref === ref ? { ...p, cancelled: true } : p));
+      save("hh.tickets", next);
+      keep(next);
+      return next;
+    });
+  };
+
+  return <BookingCtx.Provider value={{ draft, setDraft, tickets, addTicket, markCancelled }}>{children}</BookingCtx.Provider>;
 }
 
 /**

@@ -38,7 +38,16 @@ function rounded(c: CanvasRenderingContext2D, x: number, y: number, w: number, h
   c.roundRect(x, y, w, h, r);
 }
 
-function loadImage(src: string) {
+async function loadImage(src: string) {
+  for (let k = 0; k < 3; k++) {
+    const im = await loadOnce(k ? `${src}${src.includes("?") ? "&" : "?"}r=${k}` : src);
+    if (im) return im;
+    await new Promise((r) => setTimeout(r, 500 * (k + 1)));
+  }
+  return null;
+}
+
+function loadOnce(src: string) {
   return new Promise<HTMLImageElement | null>((res) => {
     const im = new Image();
     im.crossOrigin = "anonymous";
@@ -162,40 +171,6 @@ export async function drawTicket(t: TicketImage): Promise<Blob> {
   c.fillStyle = g;
   c.fillRect(PAD, py, inner, ph);
   c.restore();
-  // tier and count pills
-  c.font = font(700, 23);
-  c.letterSpacing = "4px";
-  const tier = t.tier.toUpperCase();
-  const tw = c.measureText(tier).width + 90;
-  c.fillStyle = "rgba(0,0,0,.4)";
-  rounded(c, PAD + 24, py + 24, tw, 58, 29);
-  c.fill();
-  c.strokeStyle = "rgba(255,255,255,.3)";
-  c.lineWidth = 2;
-  c.stroke();
-  // flame jewel with a star
-  const jx = PAD + 24 + 29, jy = py + 24 + 29;
-  const jg = c.createLinearGradient(jx - 18, jy - 18, jx + 18, jy + 18);
-  jg.addColorStop(0, "#ffb08f"); jg.addColorStop(0.5, FLAME); jg.addColorStop(1, "#c2380c");
-  c.fillStyle = jg;
-  c.beginPath(); c.arc(jx, jy, 18, 0, Math.PI * 2); c.fill();
-  c.fillStyle = "#fff";
-  c.beginPath();
-  for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 5; const rr = k % 2 ? 4.5 : 10; c.lineTo(jx + Math.cos(a) * rr, jy + Math.sin(a) * rr); }
-  c.closePath(); c.fill();
-  c.fillText(tier, PAD + 24 + 62, py + 61);
-  const cnt = `${String(t.index + 1).padStart(2, "0")} / ${String(t.count).padStart(2, "0")}`;
-  c.font = font(600, 26);
-  const cw = c.measureText(cnt).width + 44;
-  c.fillStyle = "rgba(0,0,0,.4)";
-  rounded(c, W - PAD - 24 - cw, py + 24, cw, 58, 29);
-  c.fill();
-  c.strokeStyle = "rgba(255,255,255,.3)";
-  c.stroke();
-  c.fillStyle = "#fff";
-  c.fillText(cnt, W - PAD - 24 - cw + 22, py + 62);
-  c.letterSpacing = "0px";
-
   // event name on the picture
   c.fillStyle = "#fff";
   c.font = font(700, 54);

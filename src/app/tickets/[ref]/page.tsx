@@ -9,7 +9,7 @@ import { useEvent } from "@/lib/events";
 import { useBooking } from "@/lib/booking";
 import { DotQR } from "@/components/qr";
 import { IChevronLeft, IMore, ISend } from "@/components/icons";
-import { Photo } from "@/components/ui";
+import { customerCancelBooking } from "@/lib/seats-api";
 import { TicketPrinter } from "@/components/ticket-printer";
 import { drawTicket, saveTicketImage } from "@/lib/ticket-image";
 import { Barcode } from "@/components/barcode";
@@ -32,7 +32,7 @@ function useStartsIn(iso: string) {
 
 export default function PassPage({ params }: { params: Promise<{ ref: string }> }) {
   const { ref } = use(params);
-  const { tickets } = useBooking();
+  const { tickets, markCancelled } = useBooking();
   // Demo fallback so the design can be previewed directly
   const t =
     tickets.find((x) => x.ref === ref) ?? { ref, eventSlug: EVENTS[0].slug, performance: EVENTS[0].startsAt, seats: ["M14", "M13"], label: "2× Royal Circle", totalPence: 19800, name: "" };
@@ -42,6 +42,9 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
   const [i, setI] = useState(0);
   const startsIn = useStartsIn(t.performance);
   const name = ("name" in t && t.name) || "";
+  const cancelled = "cancelled" in t && !!t.cancelled;
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const isDemo = !tickets.some((x) => x.ref === ref);
   const tierName = t.label.replace(/^\d+×\s*/, "").split(",")[0];
   const [saving, setSaving] = useState(false);
   // the side notches sit exactly on the dashed tear line, whatever the picture's height
@@ -68,7 +71,7 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
           ref: t.ref, index: k, count, tier: tierName, title: `${e.title} ${e.subtitle ?? ""}`.trim(), place: `${e.venue} · ${e.city}`,
           date: fmtDate(t.performance, { weekday: "short", day: "numeric", month: "short" }), time: fmtTime(t.performance),
           seatLabel: t.seats.length ? "Seat" : "Zone", seat: t.seats[k] ?? "GA Floor", guest: name || "Ticket holder",
-          doors: e.doors ?? "—", paid: gbp(Math.round(t.totalPence / count)), photo: img(e.thumb ?? e.cover, 900),
+          doors: e.doors ?? "—", paid: gbp(Math.round(t.totalPence / count)), photo: img(e.thumb ?? e.cover, 1200),
         });
         await saveTicketImage(blob, `brittix-ticket-${t.ref}${count > 1 ? `-${k + 1}` : ""}.png`);
       }
@@ -107,7 +110,7 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
         </div>
 
         </div>
-        <div className="mt-6">
+        <div className={clsx("mt-6 transition-opacity", cancelled && "pointer-events-none opacity-45 grayscale")}>
         <TicketPrinter printKey={`${t.ref}-${i}`}>
         <div
           ref={shell}
@@ -131,17 +134,8 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
           </div>
           {/* the event picture, full width and whole, with the details on top of it */}
           <div className="relative isolate overflow-hidden rounded-[18px] bg-[#1d1410]">
-            <Photo id={e.thumb ?? e.cover} alt={`${e.title} poster`} w={900} className="block h-auto w-full" />
+            <TicketPhoto src={img(e.thumb ?? e.cover, 1200)} alt={`${e.title} poster`} />
             <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
-            <div className="absolute inset-x-0 top-0 flex items-start justify-between p-2.5">
-              <span className="flex items-center gap-1.5 rounded-full bg-black/35 py-1 pl-1.5 pr-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-white ring-1 ring-white/25 backdrop-blur-md">
-                <span className="grid h-4 w-4 place-items-center rounded-full bg-gradient-to-br from-[#ffb08f] via-flame to-[#c2380c] shadow-[0_0_8px_rgb(255_90_36/.7)]">
-                  <svg width="9" height="9" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2.5l2.6 6.3 6.9.6-5.2 4.5 1.6 6.7L12 17l-5.9 3.6 1.6-6.7L2.5 9.4l6.9-.6z" /></svg>
-                </span>
-                {tierName}
-              </span>
-              <span className="num rounded-full bg-black/35 px-2.5 py-1 text-[11px] text-white ring-1 ring-white/25 backdrop-blur-md">{String(i + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}</span>
-            </div>
             <p className="absolute inset-x-0 bottom-0 px-4 pb-3.5 text-[21px] font-semibold leading-[1.12] tracking-[-0.03em] text-white [text-shadow:0_1px_8px_rgb(0_0_0/.45)]">{e.title} <span className="text-white/70">{e.subtitle}</span></p>
           </div>
 
@@ -182,6 +176,13 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
         </TicketPrinter>
         </div>
 
+        {cancelled ? (
+          <div className="mt-5 rounded-[22px] bg-black/25 p-5 text-center">
+            <p className="text-[17px] font-semibold">This booking is cancelled</p>
+            <p className="mt-1 text-[13px] text-white/75">The seats are back on sale and these tickets won&apos;t scan at the door.</p>
+            <Link href="/discover" className="mt-4 inline-flex h-11 items-center rounded-full bg-white px-6 text-[14px] font-semibold text-[#111]">Find another event</Link>
+          </div>
+        ) : (<>
         <div className="mt-5 grid grid-cols-[1.4fr_minmax(0,1fr)] gap-3">
           <button className="flex h-14 items-center justify-center gap-2 rounded-full bg-fg text-[15px] font-semibold text-ink disabled:opacity-60" onClick={save} disabled={saving}>
             <IDownload /> {saving ? "Saving…" : count > 1 ? `Save ${count} tickets` : "Save ticket"}
@@ -191,6 +192,13 @@ export default function PassPage({ params }: { params: Promise<{ ref: string }> 
           </button>
         </div>
         {saveError && <p role="alert" className="mt-3 text-center text-[13px] font-medium text-white">{saveError}</p>}
+        {!isDemo && (
+          <button type="button" onClick={() => setCancelOpen(true)} className="mx-auto mt-4 block text-[13.5px] font-medium text-white/80 underline decoration-white/40 underline-offset-4 hover:text-white">
+            Cancel booking
+          </button>
+        )}
+        </>)}
+        {cancelOpen && <CancelSheet bookingRef={t.ref} title={e.title} onClose={() => setCancelOpen(false)} onDone={() => { markCancelled(t.ref); setCancelOpen(false); }} />}
         <p className="mt-3 text-center text-[11.5px] text-fg-3">The QR code holds an opaque reference only — no personal details. Transfers depend on the organiser&apos;s terms.</p>
       </div>
     </div>
@@ -211,5 +219,71 @@ function IDownload() {
     <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
       <path fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" />
     </svg>
+  );
+}
+
+/** The event picture on the pass: tries again if it doesn't arrive, then shows a neat placeholder. */
+function TicketPhoto({ src, alt }: { src: string; alt: string }) {
+  const [tries, setTries] = useState(0);
+  const [state, setState] = useState<"loading" | "ok" | "failed">("loading");
+  const url = tries ? `${src}${src.includes("?") ? "&" : "?"}r=${tries}` : src;
+  return state === "failed" ? (
+    <div aria-label={alt} role="img" className="grid aspect-[16/10] w-full place-items-center bg-gradient-to-br from-[#2a1a5e] via-[#7b2d8b] to-flame">
+      <Wordmark className="h-7 w-auto text-white/35" />
+    </div>
+  ) : (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img key={url} src={url} alt={alt} decoding="async"
+      onLoad={() => setState("ok")}
+      onError={() => (tries < 2 ? setTimeout(() => setTries((n) => n + 1), 600 * (tries + 1)) : setState("failed"))}
+      className={clsx("block w-full object-cover", state === "ok" ? "h-auto" : "aspect-[16/10] text-transparent")} />
+  );
+}
+
+/** "Cancel booking": the customer confirms with the email they booked with. */
+function CancelSheet({ bookingRef, title, onClose, onDone }: { bookingRef: string; title: string; onClose: () => void; onDone: () => void }) {
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const submit = async (ev: React.FormEvent) => {
+    ev.preventDefault();
+    setBusy(true);
+    setError("");
+    const r = await customerCancelBooking(bookingRef, email);
+    setBusy(false);
+    if (r.ok) onDone();
+    else setError(r.message || (r.error === "network" ? "No connection. Try again." : "Couldn't cancel. Try again."));
+  };
+  return (
+    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/65 p-3 backdrop-blur-md sm:items-center" role="dialog" aria-modal="true" aria-labelledby="cancel-title" onClick={onClose}>
+      <form onSubmit={submit} onClick={(ev) => ev.stopPropagation()} className="bx-pop w-full max-w-[400px] [filter:drop-shadow(0_24px_50px_rgb(0_0_0/.55))]">
+        <div className="ticket-shell relative overflow-hidden rounded-[24px] bg-paper text-black" style={{ ["--notch-y" as string]: "118px" }}>
+          {/* top of the stub: what is being torn up */}
+          <div className="relative h-[118px] px-6 pt-5">
+            <div className="flex items-center justify-between">
+              <Wordmark className="h-[15px] w-auto text-black" />
+              <span className="num text-[11px] font-semibold tracking-[0.12em] text-black/45">#{bookingRef}</span>
+            </div>
+            <p className="mt-3 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-black/45">Cancelling</p>
+            <p className="mt-0.5 truncate pr-24 text-[19px] font-semibold tracking-[-0.02em]">{title}</p>
+            <span aria-hidden className="absolute right-5 top-[46px] rotate-[-14deg] rounded-[8px] border-[2.5px] border-[#e5484d] px-2.5 py-0.5 text-[20px] font-black tracking-[0.2em] text-[#e5484d] opacity-85 mix-blend-multiply">VOID</span>
+          </div>
+          <div className="mx-4 border-t-2 border-dashed border-black/15" />
+          {/* bottom of the stub: confirm */}
+          <div className="px-6 pb-6 pt-5">
+            <p id="cancel-title" className="text-[21px] font-semibold tracking-[-0.03em]">Tear up these tickets?</p>
+            <p className="mt-1.5 text-[13.5px] leading-relaxed text-black/60">They stop working at the door and the seats go straight back on sale. This can&apos;t be undone.</p>
+            <label className="mt-5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-black/45" htmlFor="cancel-email">Email you booked with</label>
+            <input id="cancel-email" type="email" required autoComplete="email" value={email} onChange={(ev) => setEmail(ev.target.value)}
+              className="mt-2 h-12 w-full rounded-[14px] border-2 border-black/10 bg-white px-4 text-[15px] text-black outline-none transition-colors placeholder:text-black/30 focus:border-flame" placeholder="you@example.com" />
+            {error && <p role="alert" className="mt-2.5 text-[13px] font-medium text-[#d03a3f]">{error}</p>}
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <button type="button" onClick={onClose} className="h-12 rounded-full bg-black text-[14.5px] font-semibold text-white">Keep tickets</button>
+              <button type="submit" disabled={busy || !email} className="h-12 rounded-full bg-[#e5484d] text-[14.5px] font-semibold text-white shadow-[0_6px_18px_rgb(229_72_77/.35)] disabled:opacity-50">{busy ? "Cancelling…" : "Cancel booking"}</button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
   );
 }

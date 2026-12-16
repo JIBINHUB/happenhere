@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { call } from "@/lib/admin-api";
 
 /** Seats that are sold or held by someone else for this performance. */
 export async function fetchTaken(slug: string, performance: string): Promise<Set<string>> {
@@ -52,3 +53,7 @@ export async function fetchSales(slug: string): Promise<EventSales> {
   if (error) throw error;
   return data as EventSales;
 }
+
+/** A customer cancels their own booking: they prove it's theirs with the email they booked with. */
+export const customerCancelBooking = (ref: string, email: string) =>
+  call<{ ok: true }>("customer_cancel_booking", { p_ref: ref, p_email: email });

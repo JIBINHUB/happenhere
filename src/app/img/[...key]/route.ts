@@ -16,7 +16,11 @@ export async function GET(_req: Request, { params }: { params: Promise<{ key: st
   if (!upload && !SITE.test(path)) return new Response("Not found", { status: 404 });
   const bucket = await imagesBucket();
   const obj = bucket && (await bucket.get(path));
-  if (!obj) return new Response("Not found", { status: 404 });
+  if (!obj) {
+    // on this computer the picture storage is an empty test copy: show the real pictures from the live site
+    if (process.env.NODE_ENV === "development") return fetch(`https://brittix.com/img/${path}`);
+    return new Response("Not found", { status: 404 });
+  }
   return new Response(obj.body, {
     headers: {
       "content-type": obj.httpMetadata?.contentType ?? TYPES[path.split(".").pop()!] ?? "image/jpeg",
